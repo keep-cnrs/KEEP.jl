@@ -74,7 +74,7 @@ function run_10d(; fast::Bool=false)
     plot(; xscale=:log10, xticks=xticks_, xlabel="Time (s)", ylim, yscale=:log10, yticks=yticks_, ylabel="Residual on speed (m/s)")
     plot!(ts, norm.(getindex.(res, Ref(4:6))))
     fig_speed = plot!(ts, norm.(getindex.(res_cb, Ref(4:6))))
-    plot(fig_pos, fig_speed, layout=(2, 1), size=SIZE_HALF .* (1, 1.5))
+    plot(fig_pos, fig_speed, layout=(2, 1), size=SIZE_HALF .* (2, 1.5))  # full text width
     plot!(bottommargin=3Plots.mm, leftmargin=6Plots.mm)
     append!(files, save_figure(current(), "residuals_10D_interp"))
     #endregion

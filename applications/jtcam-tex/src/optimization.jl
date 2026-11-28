@@ -38,6 +38,7 @@ const MAX_ITER = 300
 const SWEEP_MAX_ITER = 150
 const DTHETA_MAX_ITER = 300   # per continuation step of `dtheta_opt_sweep` (warm start)
 const DTHETA_STEP = 0.5       # largest continuation step in Δθ (deg)
+const TRUST = 0.5             # relative half-width of the trust box of each continuation step
 const DTHETA_MIN_STEP = 0.05  # a step that fails is halved down to this (deg)
 const WALL_SAFETY = 3600.0
 const WIND_REF = 9.0
@@ -244,8 +245,7 @@ degrees) in `angles_deg` with Θ fixed. Starting from the same
 `u0 = (α, τ, dα, dτ) = (0, τ0, 0, 1)` picks the same (dτ > 0) pumping cycle at
 every point.
 """
-function dtheta_study(p, angles_deg; n=2001)
-    u0 = PM4.build_u(; dτ=1)
+function dtheta_study(p, angles_deg; n=2001, u0=PM4.build_u(; dτ=1))
     return map(angles_deg) do a
         q = copy(p)
         q.Δθ = deg2rad(a)
@@ -272,12 +272,18 @@ point, i.e. from the same dτ > 0 cycle as the fixed curve.
 """
 function dtheta_opt_sweep(p_ref, syms, angles_deg, lower, upper; nominal,
     step=DTHETA_STEP, min_step=DTHETA_MIN_STEP, iters=DTHETA_MAX_ITER, rtol=1e-3)
-    function attempt(a, p0, g)
+    # One Ipopt solve at angle `a` from `p0` (warm start `g`), inside the trust box
+    # [θ/(1+ρ), θ(1+ρ)] ∩ [lower, upper] around the previous optimum θ = p0[syms]: from
+    # a good warm start, Ipopt sometimes wanders to the corners of the loose global box
+    # (b, I up to 1e6) and fails (local diagnosis, scratchpad dth/diag.log). A solution
+    # on a face of the trust box that is not a face of the global box is not a local
+    # optimum of the problem: the box is recentred there and the solve repeated.
+    function solve_once(a, p0, g, lo, up)
         q = copy(p0)
         q.Δθ = deg2rad(a)
         try
             solution, st, _ = with_logger(NullLogger()) do
-                OPT.optimize(q, syms, lower, upper; sense=SENSE, tol=TOL,
+                OPT.optimize(q, syms, lo, up; sense=SENSE, tol=TOL,
                     max_iter=iters, max_wall_time=WALL_SAFETY, initial_guess=g)
             end
             p = copy(q)
@@ -287,12 +293,33 @@ function dtheta_opt_sweep(p_ref, syms, angles_deg, lower, upper; nominal,
             return (p=copy(p0), ok=false, sol=nothing, P=NaN, iter=0)
         end
     end
+    function attempt(a, p0, g; ρ=TRUST, recentre=5)
+        r = nothing
+        for _ in 0:recentre
+            θ = collect(p0[syms])
+            lo, up = max.(lower, θ ./ (1 + ρ)), min.(upper, θ .* (1 + ρ))
+            r = solve_once(a, p0, g, lo, up)
+            r.ok || return r
+            x = collect(r.p[syms])
+            on_trust = any(i -> (isapprox(x[i], lo[i]; rtol=1e-6) && lo[i] > lower[i]) ||
+                                (isapprox(x[i], up[i]; rtol=1e-6) && up[i] < upper[i]), eachindex(x))
+            on_trust || return r
+            p0, g = r.p, clamp_guess(r.sol)
+        end
+        return (; r..., ok=false)  # still on the trust box: give up this step
+    end
+    # the cycle of the solved point, settled from the solver's own initial state (a
+    # fixed u0 can settle on another cycle of the re-optimized system)
+    u0_of(r) = PM4.build_u(; α=r.sol.α0, dα=r.sol.dα0, dτ=r.sol.dτ0)
     failed(a) = (; Δθ=a, P=NaN, Tmin=NaN, Tmax=NaN, amax=NaN, period=NaN)
     function record(a, cur)
         fixed = only(dtheta_study(p_ref, [a]))   # Θ held at the nominal
         cur.P < fixed.P * (1 - rtol) &&
             @warn "re-optimization at Δθ = $(a)° is below the fixed Θ ($(round(fixed.P / 1000; digits=3)) kW): another branch" cur.P
-        return only(dtheta_study(cur.p, [a]))
+        st = only(dtheta_study(cur.p, [a]; u0=u0_of(cur)))
+        abs(st.P - cur.P) <= rtol * abs(cur.P) ||
+            @warn "Δθ = $(a)°: the recomputed cycle ($(round(st.P / 1000; digits=3)) kW) is not the solver's ($(round(cur.P / 1000; digits=3)) kW)"
+        return st
     end
     # the nominal point itself: p_ref is the optimum there, solve once for its cycle states
     start = attempt(nominal, p_ref, (;))
@@ -542,11 +569,12 @@ eight, pulsation ω, then the optimal design under the amplitude constraint |α|
 and the power per unit kite area (`pto`; `pto0` is its supremum as `Imin → 0`; `Iseq` the
 inertia of the sequential argument "b = Iω, then smallest admissible I").
 """
-function pto_estimate(p; Ts=PTO_TS, Imin=I_BOUNDS[1], n=100_000)
+function pto_estimate(p; Ts=PTO_TS, Imin=I_BOUNDS[1], n=100_000, approx=false)
     G = p.C_L / p.C_D
     Vk = p.w0 * (p.l * cos(p.θ0) / p.z0)^(1 / p.n_wind) * sqrt((1 + G^2) * sin(p.θ0)^2 - 1)
     τs = range(0, 2π, n + 1)[1:end-1]
-    L81 = 2π / n * sum(τ -> sqrt((2p.Δθ * cos(2τ))^2 +
+    L81 = approx ? l81_approx(p) :
+          2π / n * sum(τ -> sqrt((2p.Δθ * cos(2τ))^2 +
                                  sin(p.θ0 + p.Δθ * sin(2τ))^2 * (p.Δφ * cos(τ))^2), τs)
     ω = 2π * Vk / (p.l * L81)
     CM = Ts * p.S * p.a * sin(p.θ0)
@@ -560,7 +588,53 @@ function pto_estimate(p; Ts=PTO_TS, Imin=I_BOUNDS[1], n=100_000)
     b = 2CM / (π * ω) * sqrt(1 - ε^2)
     W = b * CM^2 / (2 * (I^2 * ω^2 + b^2))
     W ≈ π * CM * ω / 4 * sqrt(1 - ε^2) || error("PTO estimate: closed form")
-    return (; I, b, ε, pto=W / p.S, pto0=π * CM * ω / 4 / p.S, Iseq=sqrt(2) * CM / (π * ω^2))
+    return (; I, b, ε, pto=W / p.S, pto0=π * CM * ω / 4 / p.S, Iseq=sqrt(2) * CM / (π * ω^2),
+        L81, ω, CM, Wseq=π * CM * ω / (4sqrt(2)) / p.S)
+end
+
+"Estimate (eq:L81_PTO_approx) of the length of the spherical eight (appendix-eight)."
+function l81_approx(p)
+    s = p.Δφ * sin(p.θ0)
+    return 4s + 8p.Δθ^2 / s * (log(2s / p.Δθ) - 5 / 6 - 2 / 15 * s^2)
+end
+
+"""
+Table 6 (`tab:pto`): the power take-off estimate of section "Estimation of power
+take-off" for the parameters `p` of Table 1, with the length of the eight from its
+integral (eq:L81_PTO) and from its estimate (eq:L81_PTO_approx), and the same with the
+glide ratio `GLIDE_LOW`.
+"""
+function pto_table(p)
+    pG = copy(p); pG.C_D = pG.C_L / GLIDE_LOW
+    cols = (pto_estimate(p), pto_estimate(p; approx=true), pto_estimate(pG))
+    row(name, f) = "    " * name * " & " * join((f(c) for c in cols), " & ") * " \\\\"
+    lines = [
+        "% Generated by main.jl (optimization section): power take-off estimate.",
+        "\\begin{table}[thpb]", "\\centering",
+        "\\caption{Power take-off estimate of Section~\\ref{sec:1D-PTO} for the parameters of Table~\\ref{tab:params}, " *
+        "with \\(T_s = \\SI{$(round(Int, PTO_TS))}{\\newton\\per\\square\\meter}\\) and \\(I_{\\min} = \\SI{$(round(Int, I_BOUNDS[1]))}{\\kilogram\\meter\\squared}\\): " *
+        "with \\(L_{81}\\) from~\\eqref{eq:L81_PTO} and from its estimate~\\eqref{eq:L81_PTO_approx}, and, as a sensitivity, with the glide ratio \\(G = $(GLIDE_LOW)\\).}",
+        "\\label{tab:pto}",
+        "\\begin{tabular}{l S S S}", "    \\toprule",
+        "    & {\\(L_{81}\\), \\eqref{eq:L81_PTO}} & {\\(L_{81}\\), \\eqref{eq:L81_PTO_approx}} & {\\(G = $(GLIDE_LOW)\\)} \\\\",
+        "    \\midrule",
+        row("\\(L_{81}\\)", c -> f"{c.L81:.4f}"),
+        row("\\(\\omega\\) (\\si{\\radian\\per\\second})", c -> f"{c.ω:.3f}"),
+        row("\\(C_M\\) (\\si{\\kilo\\newton\\meter})", c -> f"{c.CM / 1000:.2f}"),
+        row("\\(\\varepsilon\\)", c -> f"{c.ε:.3f}"),
+        row("\\(I\\) (\\si{\\kilogram\\meter\\squared})", c -> f"{c.I:.0f}"),
+        row("\\(b\\) (\\si{\\newton\\meter\\second\\per\\degree})", c -> f"{deg2rad(c.b):.1f}"),
+        row("\\(pto\\) (\\si{\\kilo\\watt\\per\\square\\meter})", c -> f"{c.pto / 1000:.2f}"),
+        row("\\(pto\\) as \\(I_{\\min}\\to0\\) (\\si{\\kilo\\watt\\per\\square\\meter})", c -> f"{c.pto0 / 1000:.2f}"),
+        "    \\midrule",
+        row("Sequential design: \\(I\\) (\\si{\\kilogram\\meter\\squared})", c -> f"{c.Iseq:.0f}"),
+        row("Sequential design: \\(pto\\) (\\si{\\kilo\\watt\\per\\square\\meter})", c -> f"{c.Wseq / 1000:.2f}"),
+        "    \\bottomrule", "\\end{tabular}", "\\end{table}",
+    ]
+    # the text claims the two expressions of L81 give the same power take-off
+    abs(cols[1].pto - cols[2].pto) / cols[1].pto < 0.01 ||
+        @warn "the text says the PTO estimate does not depend on the expression of L81" cols[1].pto cols[2].pto
+    return join(lines, "\n")
 end
 
 """
@@ -644,6 +718,7 @@ function numbers_tex(; p_start, p_ref, opt_iter, winds, sweep, dtheta, dtheta_op
         "CurvPointRadius" => r2(cc.rpt),
         "CurvAOne" => r2(cc.A1), "CurvATwo" => r2(cc.A2),
         "PtoTs" => string(round(Int, PTO_TS)),
+        "PtoLEightApprox" => f"{l81_approx(p_start):.3f}",
         "PtoI" => string(round(Int, pto.I)), "PtoB" => r1(deg2rad(pto.b)),  # b per degree, as in the tables
         "PtoPower" => r1(pto.pto / 1000), "PtoPowerZero" => r1(pto.pto0 / 1000),
         "PtoEps" => f"{pto.ε:.3f}", "PtoISeq" => string(round(Int, pto.Iseq)),
@@ -939,6 +1014,7 @@ function run_optimization(; fast::Bool=false)
     push!(files, write_table("table2", table_descr), write_table("table3", table_opt))
     @warn "table4: values to be checked vs. Alain's computation"
     push!(files, write_table("table4", comparison_table(p_start, p_ref)))
+    push!(files, write_table("table6", pto_table(p_start)))
     push!(files, write_table("numbers", numbers_tex(; p_start, p_ref, opt_iter=opt_ref.iter, winds, sweep, dtheta, dtheta_opt, dtheta_lost)))
     #endregion
 
@@ -947,7 +1023,7 @@ function run_optimization(; fast::Bool=false)
     #region fig_wind_sweep
     (; fig, panels) = plot_wind_sweep(winds, sweep, i_ref, GUIDES)
     for (f, panel) in zip(panels, ("power", "tension", "params"))
-        plot!(f, size=plot_size(1, 1), leftmargin=10Plots.mm, bottommargin=6Plots.mm)
+        plot!(f, size=plot_size(4 / 3, 2), leftmargin=10Plots.mm, bottommargin=6Plots.mm)  # full text width
         append!(files, save_figure(f, "optimization_wind_sweep_$(panel)"))
     end
     #endregion

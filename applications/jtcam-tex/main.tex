@@ -21,6 +21,9 @@
 \input{tables/numbers_analysis}  % idem, analysis section
 \usepackage{myacronyms}
 
+% number only the equations that are referred to (with \eqref)
+\usepackage{mathtools}
+\mathtoolsset{showonlyrefs}
 % WARNING WARNING ::: Last package to load
 \usepackage{hyperref}
 \sisetup{
@@ -30,11 +33,14 @@
 \runningtitle{Rocking Arm Model for Kite Power Generation, KEEP project}
 
 \author[1]{\orcid{0009-0009-7987-1573}Antonin Bavoil}
-\author[2]{Author 2}
+\author[1]{Jean-Baptiste Caillau}
+\author[1]{Lamberto dell'Elce}
+\author[2]{Alain Nême}
 \runningauthor{Antonin Bavoil et al.}
 
-\affil[1]{Affiliation 1}
-\affil[2]{Affiliation 2}
+% affiliations: to be confirmed (1: as in Bavoil2024KEEP; 2: ENSTA Bretagne, now part of ENSTA Paris)
+\affil[1]{Université Côte d'Azur, CNRS, Inria, LJAD, France}
+\affil[2]{ENSTA Paris, France}
 
 \date{\today}
 
@@ -62,6 +68,9 @@
 \input{sections/sectionB-explicit-ddq}
 \input{sections/appendix-eight}
 \input{sections/annex-curv}
+
+\section*{Acknowledgements}
+The authors warmly thank Christian Jochum and Jean-Baptiste Leroux for many fruitful discussions.
 
 \clearpage
 \printglossaries
