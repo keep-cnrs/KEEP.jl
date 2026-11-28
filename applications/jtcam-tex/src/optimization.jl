@@ -38,6 +38,7 @@ const MAX_ITER = 300
 const SWEEP_MAX_ITER = 150
 const DTHETA_MAX_ITER = 300   # per continuation step of `dtheta_opt_sweep` (warm start)
 const DTHETA_STEP = 0.5       # largest continuation step in Δθ (deg)
+const TRUST = 0.5             # relative half-width of the trust box of each continuation step
 const DTHETA_MIN_STEP = 0.05  # a step that fails is halved down to this (deg)
 const WALL_SAFETY = 3600.0
 const WIND_REF = 9.0
@@ -244,8 +245,7 @@ degrees) in `angles_deg` with Θ fixed. Starting from the same
 `u0 = (α, τ, dα, dτ) = (0, τ0, 0, 1)` picks the same (dτ > 0) pumping cycle at
 every point.
 """
-function dtheta_study(p, angles_deg; n=2001)
-    u0 = PM4.build_u(; dτ=1)
+function dtheta_study(p, angles_deg; n=2001, u0=PM4.build_u(; dτ=1))
     return map(angles_deg) do a
         q = copy(p)
         q.Δθ = deg2rad(a)
@@ -272,12 +272,18 @@ point, i.e. from the same dτ > 0 cycle as the fixed curve.
 """
 function dtheta_opt_sweep(p_ref, syms, angles_deg, lower, upper; nominal,
     step=DTHETA_STEP, min_step=DTHETA_MIN_STEP, iters=DTHETA_MAX_ITER, rtol=1e-3)
-    function attempt(a, p0, g)
+    # One Ipopt solve at angle `a` from `p0` (warm start `g`), inside the trust box
+    # [θ/(1+ρ), θ(1+ρ)] ∩ [lower, upper] around the previous optimum θ = p0[syms]: from
+    # a good warm start, Ipopt sometimes wanders to the corners of the loose global box
+    # (b, I up to 1e6) and fails (local diagnosis, scratchpad dth/diag.log). A solution
+    # on a face of the trust box that is not a face of the global box is not a local
+    # optimum of the problem: the box is recentred there and the solve repeated.
+    function solve_once(a, p0, g, lo, up)
         q = copy(p0)
         q.Δθ = deg2rad(a)
         try
             solution, st, _ = with_logger(NullLogger()) do
-                OPT.optimize(q, syms, lower, upper; sense=SENSE, tol=TOL,
+                OPT.optimize(q, syms, lo, up; sense=SENSE, tol=TOL,
                     max_iter=iters, max_wall_time=WALL_SAFETY, initial_guess=g)
             end
             p = copy(q)
@@ -287,12 +293,33 @@ function dtheta_opt_sweep(p_ref, syms, angles_deg, lower, upper; nominal,
             return (p=copy(p0), ok=false, sol=nothing, P=NaN, iter=0)
         end
     end
+    function attempt(a, p0, g; ρ=TRUST, recentre=5)
+        r = nothing
+        for _ in 0:recentre
+            θ = collect(p0[syms])
+            lo, up = max.(lower, θ ./ (1 + ρ)), min.(upper, θ .* (1 + ρ))
+            r = solve_once(a, p0, g, lo, up)
+            r.ok || return r
+            x = collect(r.p[syms])
+            on_trust = any(i -> (isapprox(x[i], lo[i]; rtol=1e-6) && lo[i] > lower[i]) ||
+                                (isapprox(x[i], up[i]; rtol=1e-6) && up[i] < upper[i]), eachindex(x))
+            on_trust || return r
+            p0, g = r.p, clamp_guess(r.sol)
+        end
+        return (; r..., ok=false)  # still on the trust box: give up this step
+    end
+    # the cycle of the solved point, settled from the solver's own initial state (a
+    # fixed u0 can settle on another cycle of the re-optimized system)
+    u0_of(r) = PM4.build_u(; α=r.sol.α0, dα=r.sol.dα0, dτ=r.sol.dτ0)
     failed(a) = (; Δθ=a, P=NaN, Tmin=NaN, Tmax=NaN, amax=NaN, period=NaN)
     function record(a, cur)
         fixed = only(dtheta_study(p_ref, [a]))   # Θ held at the nominal
         cur.P < fixed.P * (1 - rtol) &&
             @warn "re-optimization at Δθ = $(a)° is below the fixed Θ ($(round(fixed.P / 1000; digits=3)) kW): another branch" cur.P
-        return only(dtheta_study(cur.p, [a]))
+        st = only(dtheta_study(cur.p, [a]; u0=u0_of(cur)))
+        abs(st.P - cur.P) <= rtol * abs(cur.P) ||
+            @warn "Δθ = $(a)°: the recomputed cycle ($(round(st.P / 1000; digits=3)) kW) is not the solver's ($(round(cur.P / 1000; digits=3)) kW)"
+        return st
     end
     # the nominal point itself: p_ref is the optimum there, solve once for its cycle states
     start = attempt(nominal, p_ref, (;))
