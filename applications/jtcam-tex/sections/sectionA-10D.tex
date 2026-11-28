@@ -327,19 +327,20 @@ The state then stays coherent at all times (right pane of Fig.~\ref{fig:traj-10D
 % TODO table of run times? at least give some values
 Another limitation of this approach include the reliance on an external symbolic solver, whose output is copy pasted into the code, therefore the code is unreadable and hard to maintain, and a small change in the model requires re-running the symbolic solver.
 
-\begin{figure}[thpb]
+\begin{figure}[htb]
     \centering
     \includegraphics[width=\textwidth]{figs/trajectory_10D_short_long_cb}
-    \caption{Kite trajectory of the 10D model integrated with a loose tolerance: short horizon (left), long horizon (middle), long horizon with the manifold projection callback (right).
-    Without the callback, the positions given by $\vb r$ and by $\vb a + \boldsymbol{\ell}$ drift apart.}
+    \caption{Trajectory of the kite for the 10D model of this appendix, integrated with a loose tolerance (\(10^{-3}\)) to exacerbate the drift: over a short horizon (left), over a long horizon (middle), and over the same long horizon with the callback that projects the state on the constraint manifold (right).
+    Without the callback, the position of the kite given by \(\vb r\) and the one given by \(\vb a + \boldsymbol{\ell}\) drift apart, since the algebraic constraints are only enforced through their second derivative; with the callback, they stay consistent.}
     \label{fig:traj-10D}
     % web-code: src/numerics_10d.jl#setup_10d src/numerics_10d.jl#traj_10d
 \end{figure}
 
-\begin{figure}[thpb]
+\begin{figure}[htb]
     \centering
     \includegraphics{figs/residuals_10D_interp}
-    \caption{Residuals of the configuration constraints of the 10D model on position (top) and on velocity (bottom) along the trajectory, without and with the manifold projection callback.}
+    \caption{Residuals of the algebraic constraints of the 10D model along the trajectory: on the positions, \(\norm{\vb g(\vq)}\) (top), and on the velocities, \(\norm{\dg(\vq, \dq)}\) (bottom), without (drifting) and with (bounded) the manifold projection callback.
+    The residuals of the unprojected integration grow along the trajectory, whereas the projection keeps them small.}
     \label{fig:residuals-10D}
     % web-code: src/numerics_10d.jl#setup_10d src/numerics_10d.jl#residuals_10d
 \end{figure}

@@ -1,6 +1,6 @@
-\begin{table}[thpb]
+\begin{table}[htb]
 \centering
-\caption{Optimization results at $w_0 = \SI{9}{\meter\per\second}$.}
+\caption{Optimization at the reference wind speed \(w_0 = \SI{9}{\meter\per\second}\): design parameters \(\Theta\) (top) and characteristics of the limit cycle with \(\dot\tau > 0\) (bottom), for the initial guess (the parameters of Table~\ref{tab:params}, with \(b = I\omega\)) and for the solution found by Ipopt. The optimum has shorter lines, a much lighter arm, a smaller braking coefficient and a narrower eight; its cycle is faster and produces more power, with a higher line tension. The last row is the norm of the residual of the periodicity conditions of the recomputed cycle.}
 \begin{tabular}{l S S}
     \toprule
     {Symbol (Unit)} & {Initial Guess} & {Solution} \\
@@ -14,7 +14,7 @@
     Period (\si{\second}) & 2.83 & 0.95 \\ 
     Min line tension (\si{\kilo\newton}) & 3.36 & 5.75 \\ 
     Max line tension (\si{\kilo\newton}) & 8.86 & 10.83 \\ 
-    Norm of residual & {$5.6\times10^{-8}$} & {$9.9\times10^{-9}$} \\ 
+    Norm of residual & {$5.6\times10^{-8}$} & {$9.2\times10^{-9}$} \\ 
     \bottomrule
 \end{tabular}
 \label{tab:opt_results}

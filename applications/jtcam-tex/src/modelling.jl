@@ -53,7 +53,7 @@ function run_modelling(; fast::Bool=false)
 
     fig = plot(xs, ys, zs; c=:black, alpha=0.4, lw=0.5, aspect_ratio=:equal,
         xlabel="x (m)", ylabel="y (m)", zlabel="z (m)",
-        title="Spindle torus, not to scale", label="", legend=:outerright)
+        label="", legend=false)   # no title nor legend: described in the caption
 
     # set of possible arm-tip positions: circle of radius a in the xy-plane
     θc = range(0, 2π, length=200)
@@ -73,13 +73,8 @@ function run_modelling(; fast::Bool=false)
     kite_pars = (; c=:red, ms=7, label="Kite")
     scatter!(fig, [kite_pos[1]], [0], [kite_pos[3]]; kite_pars..., label="")
 
-    scatter!([]; kite_pars..., msw=20, msc=:red)
-    plot!([]; arm_and_lines_pars..., lw=default(:lw))
-    plot!([]; arm_tip_pars..., lw=default(:lw))
-    plot!([]; longitude_pars..., lw=default(:lw))
-    plot!([]; latitude_pars..., lw=default(:lw))
-    plot!(leftmargin=-4Plots.mm, rightmargin=-20Plots.mm)
-    plot!(size=plot_size(1.5, 2))  # full text width
+    plot!(leftmargin=-4Plots.mm, rightmargin=-4Plots.mm, topmargin=-6Plots.mm, bottommargin=-2Plots.mm)
+    plot!(size=plot_size(2, 2))  # full text width; equal aspect, so the height sets the size
     # one tick at each end of each axis, plus 0 when it is interior
     plot!(fig, xticks=edge_ticks(fig[1], :x; include_zero=true),
         yticks=edge_ticks(fig[1], :y; include_zero=true),
