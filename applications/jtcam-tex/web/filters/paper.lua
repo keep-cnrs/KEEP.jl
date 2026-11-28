@@ -181,9 +181,35 @@ local function prefix_caption(caption, prefix)
   return caption
 end
 
+-- acronyms (glossaries): make.jl rewrites \ac{key} as a link "acronym:ac:key"; as in the
+-- PDF, the first use gives "long (SHORT)" and the next ones "SHORT", but the first use is
+-- counted per page, since a web page is read on its own
+local function acronym(cmd, key, used)
+  local A = data.acronyms and data.acronyms[key]
+  if A == nil then
+    io.stderr:write("paper.lua: undefined acronym " .. key .. "\n")
+    return key
+  end
+  local plural = cmd:match("p$") ~= nil
+  local short = A.short .. (plural and "s" or "")
+  local long = A.long .. (plural and "s" or "")
+  local base = cmd:gsub("p$", "")
+  local out
+  if base == "acs" then out = short
+  elseif base == "acl" then out = long
+  elseif base == "acf" or not used[key] then out = long .. " (" .. short .. ")"
+  else out = short end
+  if base ~= "acs" then used[key] = true end
+  if cmd:match("^A") then out = out:sub(1, 1):upper() .. out:sub(2) end
+  return out
+end
+
 local function rewrite(blocks, file)
+  local used = {}
   return pandoc.Blocks(blocks):walk({
     Link = function(l)
+      local cmd, key = l.target:match("^acronym:(%a+):(.+)$")
+      if cmd then return pandoc.Str(acronym(cmd, key, used)) end
       local rtype = l.attributes["reference-type"]
       if rtype then
         local lab = l.attributes["reference"]
@@ -284,10 +310,16 @@ local function block_id(b)
   return nil
 end
 
-local function header_text(h)
+-- (sub)section numbers: counted on the page, as LaTeX does (labels only exist for some
+-- headers); a label's number from main.aux, when there is one, must agree
+local function header_text(h, num)
   local L = labels[h.identifier]
   local title = pandoc.utils.stringify(h.content)
-  if L and L.num ~= "" then title = L.num .. " " .. title end
+  if L and L.kind == "section" and L.num ~= "" and num and L.num ~= num then
+    io.stderr:write("paper.lua: header " .. h.identifier .. " counted " .. num .. ", main.aux " .. L.num .. "\n")
+  end
+  if L and L.kind == "section" and L.num ~= "" then num = L.num end
+  if num then title = num .. " " .. title end
   return title
 end
 
@@ -301,11 +333,20 @@ local function render_page(page)
     end
   end
   table.insert(out, "# [" .. page.title .. "](@id " .. page.id .. ")\n\n")
+  local count = {}
   for _, b in ipairs(page.blocks) do
     if b.t == "Header" then
       flush()
       local hashes = string.rep("#", math.min(b.level, 6))
-      table.insert(out, hashes .. " [" .. header_text(b) .. "](@id " .. b.identifier .. ")\n\n")
+      local num = nil
+      if page.num and page.num ~= "" and not b.classes:includes("unnumbered") and b.level <= 3 then
+        count[b.level] = (count[b.level] or 0) + 1
+        for k = b.level + 1, 6 do count[k] = nil end
+        local parts = { page.num }
+        for k = 2, b.level do table.insert(parts, tostring(count[k] or 0)) end
+        num = table.concat(parts, ".")
+      end
+      table.insert(out, hashes .. " [" .. header_text(b, num) .. "](@id " .. b.identifier .. ")\n\n")
     else
       chunk:insert(b)
       local id = block_id(b)
@@ -344,7 +385,7 @@ function Pandoc(doc)
       else file = "appendix-" .. num .. ".md" end
       local title = pandoc.utils.stringify(b.content)
       if num ~= "" then title = num .. " " .. title end
-      cur = { id = b.identifier, file = file, title = title, blocks = pandoc.Blocks({}),
+      cur = { id = b.identifier, file = file, title = title, num = num, blocks = pandoc.Blocks({}),
               appendix = (num ~= "" and not num:match("^%d+$")) }
       table.insert(pages, cur)
     elseif cur then

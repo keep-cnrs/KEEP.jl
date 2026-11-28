@@ -60,6 +60,13 @@ function parse_aux(path)
         k = match(r"\{(Doc-Start|section|subsection|subsubsection|appendix|equation|figure|table)[^}]*\}\{[^}]*\}\}\s*$", line)
         kind = k === nothing ? "other" : k.captures[1]
         kind = kind in ("section", "subsection", "subsubsection", "appendix", "Doc-Start") ? "section" : kind
+        # An unnumbered labelled equation (showonlyrefs, no \eqref) keeps the anchor
+        # equation.<n> but carries the number of the enclosing section ("2", "1.1"):
+        # it is a real equation number only when it is the anchor's own number.
+        if kind == "equation"
+            a = match(r"\{equation\.([^}]*)\}\{[^}]*\}\}\s*$", line)
+            (a === nothing || a.captures[1] != num) && (kind = "other")
+        end
         labels[lab] = Dict("num" => num, "kind" => kind)
     end
     return labels
@@ -174,14 +181,40 @@ function pandoc_tree()
             write(joinpath(dir, sub, f), s)
         end
     end
+    s = read(joinpath(ROOT, "refs.bib"), String)
+    for (re, sub_) in BIB_FIXES
+        s = replace(s, re => sub_)
+    end
+    write(joinpath(dir, "refs.bib"), s)
     cp(joinpath(WEB, "macros.tex"), joinpath(dir, "web-macros.tex"))
     return dir
 end
 
-# siunitx S columns -> r (pandoc drops the whole tabular otherwise)
+# refs.bib for citeproc (Chicago author-date), whose output differs from biblatex's:
+# braces inside `type` are printed as such ("{Ph.D.} thesis"), and @software gives
+# "V. v0.8.15. Zenodo, released.": @misc with a bare version gives "Version 0.8.15. Zenodo."
+const BIB_FIXES = [
+    r"(type\s*=\s*\{)\{([^{}]*)\}" => s"\1\2",
+    r"@software\{" => "@misc{",
+    r"(version\s*=\s*\{)v(?=\d)" => s"\1",
+]
+
+# siunitx S columns -> r (pandoc drops the whole tabular otherwise);
+# glossaries' \ac{key} (and \acp, \Ac, \acs, \acl, ...) -> a link "acronym:<cmd>:<key>", that
+# web/filters/paper.lua replaces by the long or the short form (pandoc prints the bare key)
 const TEX_FIXES = [
     r"\\begin\{tabular\}\{([^}]*)\}" => s -> replace(s, r"(?<=\{)[^}]*(?=\}$)" => c -> replace(c, 'S' => 'r')),
+    r"\\(ac|acp|Ac|Acp|acs|acsp|acl|aclp|acf|acfp)\{([^}]+)\}" => s"\\href{acronym:\1:\2}{\2}",
 ]
+
+"Acronyms of myacronyms.sty: key => (short, long)."
+function acronyms()
+    d = Dict{String,Any}()
+    for m in eachmatch(r"\\newacronym\{([^}]+)\}\{([^}]+)\}\{([^}]+)\}", read(joinpath(ROOT, "myacronyms.sty"), String))
+        d[m.captures[1]] = Dict("short" => m.captures[2], "long" => m.captures[3])
+    end
+    return d
+end
 
 "Run pandoc + citeproc + web/filters/paper.lua; web/macros.tex is read first, so its definitions win."
 function run_pandoc(datafile)
@@ -317,7 +350,8 @@ function build()
     end
 
     datafile = joinpath(mktempdir(), "webdata.json")
-    write(datafile, JSON.json(Dict("labels" => labels, "webcode" => webcode, "standalone" => standalone)))
+    write(datafile, JSON.json(Dict("labels" => labels, "webcode" => webcode, "standalone" => standalone,
+        "acronyms" => acronyms())))
     @info "web: pandoc ($(length(labels)) labels, code for $(length(webcode)) figures and tables)"
     run_pandoc(datafile)
 
