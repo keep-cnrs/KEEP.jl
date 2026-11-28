@@ -11,17 +11,12 @@
 #   3. code: the `% web-code: file#region` comments of the .tex files name `#region` blocks
 #      of the Julia sources (or whole TikZ files), shown under the figures and tables; code
 #      pages show main.jl and src/*.jl in full;
-#   4. Documenter, with the DocumenterVitepress writer (the theme of the control-toolbox
-#      docs), writes the pages and VitePress builds the site in web/build/1 (unversioned,
-#      base path /KEEP.jl/jtcam/); --deploy pushes it to the `jtcam/` folder of gh-pages.
-#      VitePress is run with the Node.js of NodeJS_jll (npm install of DocumenterVitepress's
-#      template package.json), so no system Node is needed. Config and theme: web/vitepress/.
+#   4. Documenter builds web/build; --deploy pushes it to the `jtcam/` folder of gh-pages.
 #
 # Figures and tables are taken from figs/ and tables/ as they are (the CI job regenerates
 # them with main.jl first, and web/check_results.jl compares the tables with the committed ones).
 
 using Documenter
-using DocumenterVitepress
 using JSON
 using pandoc_jll
 using KEEP
@@ -32,7 +27,6 @@ const REPO = dirname(dirname(ROOT))          # the KEEP.jl repository
 const SRC = joinpath(WEB, "src")             # generated pages (not committed)
 const GITHUB = "github.com/keep-cnrs/KEEP.jl"
 const RELROOT = "applications/jtcam-tex"
-const SITE = "https://keep-cnrs.github.io/KEEP.jl/jtcam"   # where the site is deployed
 
 const ARGS_DEPLOY = "--deploy" in ARGS
 const ARG_AUX = let a = findfirst(startswith("--aux="), ARGS)
@@ -216,7 +210,7 @@ function write_index(pages, fm)
     println(io, "*", join(fm.authors, ", "), "*\n")
     isempty(fm.keywords) || println(io, "**Keywords:** ", fm.keywords, "\n")
     println(io, """
-    This is the web version of the paper, built from the same sources as the [PDF]($SITE/assets/main.pdf):
+    This is the web version of the paper, built from the same sources as the [PDF](assets/main.pdf):
     the text of `main.tex` and the results of `main.jl` (every figure, table and number quoted
     in the text). Under each figure and table, *Code that produced this* shows the Julia code
     that computed it; the [code pages](code/main-jl.md) give the full sources and
@@ -312,8 +306,7 @@ function build()
     labels = parse_aux(aux)
     pdf = joinpath(texdir, "main.pdf")
     isfile(pdf) && cp(pdf, joinpath(SRC, "assets", "main.pdf"))
-    # VitePress config and theme (MathJax in the browser, paper.css), see web/vitepress/
-    cp(joinpath(WEB, "vitepress"), joinpath(SRC, ".vitepress"))
+    cp(joinpath(WEB, "assets", "paper.css"), joinpath(SRC, "assets", "paper.css"))
 
     for f in readdir(joinpath(ROOT, "figs"))
         endswith(f, ".png") && cp(joinpath(ROOT, "figs", f), joinpath(SRC, "figs", f))
@@ -342,22 +335,25 @@ function build()
     app_pages = [p["title"] => p["file"] for p in pages if is_app(p)]
     has_refs = any(p -> p["file"] == "references.md", pages)
 
-    # The figures stay in src/figs: the pages refer to them as ./figs/<name> and Vite bundles
-    # them (base-aware). The PDF is a static file: src/public/, linked by its absolute URL.
-    mkpath(joinpath(SRC, "public", "assets"))
-    isfile(pdf) && cp(pdf, joinpath(SRC, "public", "assets", "main.pdf"))
+    mathengine = Documenter.MathJax3(Dict(
+            :loader => Dict("load" => ["[tex]/physics", "[tex]/mathtools"]),
+            :tex => Dict(
+                "inlineMath" => [["\\(", "\\)"]],
+                "displayMath" => [["\\[", "\\]"]],
+                "processEnvironments" => true,
+                "tags" => "none",
+                "packages" => Dict("[+]" => ["physics", "mathtools"]),
+            ),
+        ), true)
 
     makedocs(;
         root=WEB, source="src", build="build",
         sitename="Rocking arm model for kite power generation",
         modules=[KEEP], checkdocs=:none, warnonly=true, remotes=nothing,
-        format=DocumenterVitepress.MarkdownVitepress(;
-            repo="https://$GITHUB",
-            devbranch=get(ENV, "JTCAM_WEB_DEVBRANCH", "main"), devurl="dev",
-            # one unversioned site at https://keep-cnrs.github.io/KEEP.jl/jtcam/
-            deploy_url=SITE,
-            deploy_decision=Documenter.DeployDecision(; all_ok=true, subfolder=""),
-            inventory_version="0",
+        format=Documenter.HTML(;
+            prettyurls=false, mathengine, size_threshold=nothing, size_threshold_warn=nothing,
+            repolink="https://$GITHUB", assets=["assets/paper.css"],
+            edit_link=nothing, inventory_version="0",
         ),
         pages=[
             "Home" => "index.md",
@@ -369,15 +365,37 @@ function build()
                 "KEEP functions" => "api.md"],
         ],
     )
+    unversioned(joinpath(WEB, "build"))
     return nothing
+end
+
+"""
+The site is not versioned (deployed to gh-pages/jtcam/ with `versions=nothing`): drop the
+`siteinfo.js` and `versions.js` scripts, which would otherwise load the version selector of
+KEEP's own documentation from the gh-pages root.
+
+Light theme only (jb): the figures have a white background, which does not suit the dark
+themes. Every theme stylesheet but `documenter-light` (the primary one) is dropped, with the
+theme picker of the settings dialog, so that `themeswap.js` finds no dark theme and keeps the
+light one, whatever the OS preference or a theme stored by another Documenter site.
+"""
+function unversioned(dir)
+    for (root, _, files) in walkdir(dir), f in files
+        endswith(f, ".html") || continue
+        p = joinpath(root, f)
+        s = read(p, String)
+        s2 = replace(s, r"<script src=\"(\.\./)*(siteinfo|versions)\.js\"></script>" => "")
+        s2 = replace(s2, r"<link class=\"docs-theme-link\"[^>]*data-theme-name=\"(?!documenter-light\")[^\"]*\"[^>]*/?>" => "")
+        s2 = replace(s2, r"<p><label class=\"label\">Theme</label><div class=\"select\"><select id=\"documenter-themepicker\">.*?</select></div></p>"s => "")
+        s2 == s || write(p, s2)
+    end
 end
 
 build()
 
 if ARGS_DEPLOY
-    # the VitePress site is in build/1 (DocumenterVitepress numbers its bases; one here)
-    Documenter.deploydocs(;
-        root=WEB, target=joinpath("build", "1"), repo="$GITHUB.git", branch="gh-pages",
+    deploydocs(;
+        root=WEB, target="build", repo="$GITHUB.git", branch="gh-pages",
         dirname="jtcam", versions=nothing, push_preview=false,
         devbranch=get(ENV, "JTCAM_WEB_DEVBRANCH", "main"),
     )
