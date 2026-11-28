@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="referrer" content="no-referrer"/><title>src/analysis.jl · Rocking arm model for kite power generation</title><meta name="title" content="src/analysis.jl · Rocking arm model for kite power generation"/><meta property="og:title" content="src/analysis.jl · Rocking arm model for kite power generation"/><meta property="twitter:title" content="src/analysis.jl · Rocking arm model for kite power generation"/><meta name="description" content="Documentation for Rocking arm model for kite power generation."/><meta property="og:description" content="Documentation for Rocking arm model for kite power generation."/><meta property="twitter:description" content="Documentation for Rocking arm model for kite power generation."/><script data-outdated-warner src="../assets/warner.js"></script><link href="https://cdnjs.cloudflare.com/ajax/libs/lato-font/3.0.0/css/lato-font.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/juliamono/0.63.2/juliamono.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/fontawesome.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/solid.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/brands.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css" rel="stylesheet" type="text/css"/><script>documenterBaseURL=".."</script><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" data-main="../assets/documenter.js"></script><script src="../search_index.js"></script><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../assets/themes/documenter-light.css" data-theme-name="documenter-light" data-theme-primary/><script src="../assets/themeswap.js"></script><link href="../assets/paper.css" rel="stylesheet" type="text/css"/></head><body><div id="documenter"><nav class="docs-sidebar"><div class="docs-package-name"><span class="docs-autofit"><a href="../index.html">Rocking arm model for kite power generation</a></span></div><button class="docs-search-query input is-rounded is-small is-clickable my-2 mx-auto py-1 px-2" id="documenter-search-query">Search docs (Ctrl + /)</button><ul class="docs-menu"><li><a class="tocitem" href="../index.html">Home</a></li><li><a class="tocitem" href="../intro.html">Introduction</a></li><li><a class="tocitem" href="../section-1.html">1 Mathematical model of KEEP</a></li><li><a class="tocitem" href="../section-2.html">2 Estimation of power take-off</a></li><li><a class="tocitem" href="../section-3.html">3 Analysis of the dynamics: equilibria and periodic orbits</a></li><li><a class="tocitem" href="../section-4.html">4 Optimization</a></li><li><a class="tocitem" href="../acknowledgements.html">Acknowledgements</a></li><li><span class="tocitem">Appendices</span><ul><li><a class="tocitem" href="../appendix-A.html">A 10D model</a></li><li><a class="tocitem" href="../appendix-B.html">B Explicit dynamics</a></li><li><a class="tocitem" href="../appendix-C.html">C Estimate of the eight length</a></li><li><a class="tocitem" href="../appendix-D.html">D Curvature of the kite trajectory: computations and proofs</a></li></ul></li><li><a class="tocitem" href="../references.html">References</a></li><li><span class="tocitem">Code</span><ul><li><a class="tocitem" href="../reproduce.html">Reproducing the results</a></li><li><a class="tocitem" href="main-jl.html">main.jl</a></li><li><a class="tocitem" href="src-helpers-jl.html">src/helpers.jl</a></li><li><a class="tocitem" href="src-modelling-jl.html">src/modelling.jl</a></li><li><a class="tocitem" href="src-numerics_10d-jl.html">src/numerics_10d.jl</a></li><li class="is-active"><a class="tocitem" href="src-analysis-jl.html">src/analysis.jl</a></li><li><a class="tocitem" href="src-optimization-jl.html">src/optimization.jl</a></li><li><a class="tocitem" href="figs-configuration-tex.html">figs/configuration.tex</a></li><li><a class="tocitem" href="figs-cone_eight-tex.html">figs/cone_eight.tex</a></li><li><a class="tocitem" href="../api.html">KEEP functions</a></li></ul></li></ul><div class="docs-version-selector field has-addons"><div class="control"><span class="docs-label button is-static is-size-7">Version</span></div><div class="docs-selector control is-expanded"><div class="select is-fullwidth is-size-7"><select id="documenter-version-selector"></select></div></div></div></nav><div class="docs-main"><header class="docs-navbar"><a class="docs-sidebar-button docs-navbar-link fa-solid fa-bars is-hidden-desktop" id="documenter-sidebar-button" href="#"></a><nav class="breadcrumb"><ul class="is-hidden-mobile"><li><a class="is-disabled">Code</a></li><li class="is-active"><a href="src-analysis-jl.html">src/analysis.jl</a></li></ul><ul class="is-hidden-tablet"><li class="is-active"><a href="src-analysis-jl.html">src/analysis.jl</a></li></ul></nav><div class="docs-right"><a class="docs-navbar-link" href="https://github.com/keep-cnrs/KEEP.jl" title="View the repository on GitHub"><span class="docs-icon fa-brands"></span><span class="docs-label is-hidden-touch">GitHub</span></a><a class="docs-settings-button docs-navbar-link fa-solid fa-gear" id="documenter-settings-button" href="#" title="Settings"></a><a class="docs-article-toggle-button fa-solid fa-chevron-up" id="documenter-article-toggle-button" href="javascript:;" title="Collapse all docstrings"></a></div></header><article class="content" id="documenter-page"><h1 id="src/analysis.jl"><a class="docs-heading-anchor" href="#src/analysis.jl"><code>src/analysis.jl</code></a><a id="src/analysis.jl-1"></a><a class="docs-heading-anchor-permalink" href="#src/analysis.jl" title="Permalink"></a></h1><p><a href="https://github.com/keep-cnrs/KEEP.jl/blob/c7522d6c1fed6cf237941af0255981b1d985a561/applications/jtcam-tex/src/analysis.jl">View on GitHub</a> (commit <code>c7522d6</code>).</p><pre><code class="language-julia hljs"># Section 2 figures and Table 1: equilibria, one simulation and the convergence of
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="referrer" content="no-referrer"/><title>src/analysis.jl · Rocking arm model for kite power generation</title><meta name="title" content="src/analysis.jl · Rocking arm model for kite power generation"/><meta property="og:title" content="src/analysis.jl · Rocking arm model for kite power generation"/><meta property="twitter:title" content="src/analysis.jl · Rocking arm model for kite power generation"/><meta name="description" content="Documentation for Rocking arm model for kite power generation."/><meta property="og:description" content="Documentation for Rocking arm model for kite power generation."/><meta property="twitter:description" content="Documentation for Rocking arm model for kite power generation."/><script data-outdated-warner src="../assets/warner.js"></script><link href="https://cdnjs.cloudflare.com/ajax/libs/lato-font/3.0.0/css/lato-font.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/juliamono/0.63.2/juliamono.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/fontawesome.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/solid.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/brands.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css" rel="stylesheet" type="text/css"/><script>documenterBaseURL=".."</script><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" data-main="../assets/documenter.js"></script><script src="../search_index.js"></script><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../assets/themes/documenter-light.css" data-theme-name="documenter-light" data-theme-primary/><script src="../assets/themeswap.js"></script><link href="../assets/paper.css" rel="stylesheet" type="text/css"/></head><body><div id="documenter"><nav class="docs-sidebar"><div class="docs-package-name"><span class="docs-autofit"><a href="../index.html">Rocking arm model for kite power generation</a></span></div><button class="docs-search-query input is-rounded is-small is-clickable my-2 mx-auto py-1 px-2" id="documenter-search-query">Search docs (Ctrl + /)</button><ul class="docs-menu"><li><a class="tocitem" href="../index.html">Home</a></li><li><a class="tocitem" href="../intro.html">Introduction</a></li><li><a class="tocitem" href="../section-1.html">1 Mathematical model of KEEP</a></li><li><a class="tocitem" href="../section-2.html">2 Estimation of power take-off</a></li><li><a class="tocitem" href="../section-3.html">3 Analysis of the dynamics: equilibria and periodic orbits</a></li><li><a class="tocitem" href="../section-4.html">4 Optimization</a></li><li><a class="tocitem" href="../acknowledgements.html">Acknowledgements</a></li><li><span class="tocitem">Appendices</span><ul><li><a class="tocitem" href="../appendix-A.html">A 10D model</a></li><li><a class="tocitem" href="../appendix-B.html">B Explicit dynamics</a></li><li><a class="tocitem" href="../appendix-C.html">C Estimate of the eight length</a></li><li><a class="tocitem" href="../appendix-D.html">D Curvature of the kite trajectory: computations and proofs</a></li></ul></li><li><a class="tocitem" href="../references.html">References</a></li><li><span class="tocitem">Code</span><ul><li><a class="tocitem" href="../reproduce.html">Reproducing the results</a></li><li><a class="tocitem" href="main-jl.html">main.jl</a></li><li><a class="tocitem" href="src-helpers-jl.html">src/helpers.jl</a></li><li><a class="tocitem" href="src-modelling-jl.html">src/modelling.jl</a></li><li><a class="tocitem" href="src-numerics_10d-jl.html">src/numerics_10d.jl</a></li><li class="is-active"><a class="tocitem" href="src-analysis-jl.html">src/analysis.jl</a></li><li><a class="tocitem" href="src-optimization-jl.html">src/optimization.jl</a></li><li><a class="tocitem" href="figs-configuration-tex.html">figs/configuration.tex</a></li><li><a class="tocitem" href="figs-cone_eight-tex.html">figs/cone_eight.tex</a></li><li><a class="tocitem" href="../api.html">KEEP functions</a></li></ul></li></ul><div class="docs-version-selector field has-addons"><div class="control"><span class="docs-label button is-static is-size-7">Version</span></div><div class="docs-selector control is-expanded"><div class="select is-fullwidth is-size-7"><select id="documenter-version-selector"></select></div></div></div></nav><div class="docs-main"><header class="docs-navbar"><a class="docs-sidebar-button docs-navbar-link fa-solid fa-bars is-hidden-desktop" id="documenter-sidebar-button" href="#"></a><nav class="breadcrumb"><ul class="is-hidden-mobile"><li><a class="is-disabled">Code</a></li><li class="is-active"><a href="src-analysis-jl.html">src/analysis.jl</a></li></ul><ul class="is-hidden-tablet"><li class="is-active"><a href="src-analysis-jl.html">src/analysis.jl</a></li></ul></nav><div class="docs-right"><a class="docs-navbar-link" href="https://github.com/keep-cnrs/KEEP.jl" title="View the repository on GitHub"><span class="docs-icon fa-brands"></span><span class="docs-label is-hidden-touch">GitHub</span></a><a class="docs-settings-button docs-navbar-link fa-solid fa-gear" id="documenter-settings-button" href="#" title="Settings"></a><a class="docs-article-toggle-button fa-solid fa-chevron-up" id="documenter-article-toggle-button" href="javascript:;" title="Collapse all docstrings"></a></div></header><article class="content" id="documenter-page"><h1 id="src/analysis.jl"><a class="docs-heading-anchor" href="#src/analysis.jl"><code>src/analysis.jl</code></a><a id="src/analysis.jl-1"></a><a class="docs-heading-anchor-permalink" href="#src/analysis.jl" title="Permalink"></a></h1><p><a href="https://github.com/keep-cnrs/KEEP.jl/blob/787c8c5e653dcab9c435d667b817353fa14da6c2/applications/jtcam-tex/src/analysis.jl">View on GitHub</a> (commit <code>787c8c5</code>).</p><pre><code class="language-julia hljs"># Section 3 (dynamical analysis) figures, Table 1 (parameters) and Table 3 (file table5): equilibria, one simulation and the convergence of
 # the two limit cycles of the 4D point-mass model, plus the parameter table.
 #
 # Outputs: figs/{equilibria_phase_space,equilibria_eight_circle,time_series_4D,
@@ -211,24 +211,25 @@ end
 
 ## Convergence rate of the two cycles (helpers)
 const LC_CONV_TOL = 1e-13
-const CONV_LAPS = 2:7     # laps over which the convergence rate is averaged
+const CONV_LAPS = 1:6     # laps (returns to Σ) over which the convergence rate is averaged
 const EQ_SEEDS = 100      # initial values of τ per fold curve for SteadyState.all_steady_states
 const DTAU_INIT = 1.0     # |dτ(0)| (rad/s) of the initial states x0± (KEEP&#39;s LC.compute_limit_cycle default)
 const TS_DURATION = 10    # duration (s) of the time series of fig:timeseries
 const CB = LC.build_poincare_callback(eps(1.0))
 
 &quot;&quot;&quot;
-Mean convergence rate (decades per lap) between the laps `laps` (distances to the refined
-fixed point), stopping before the distance reaches `floor`. The ratio of successive
-distances oscillates (complex pair of Floquet multipliers): the mean over several laps is
-compared with the asymptotic (Floquet) rate.
+Mean convergence rate (decades per lap) between the laps `laps`, `distances[i]` being the
+distance to the refined fixed point after `i` laps, stopping before the distance reaches
+`floor`. The ratio of successive distances oscillates (complex pair of Floquet
+multipliers): the mean over several laps is compared with the asymptotic (Floquet) rate.
+Returns the rate and the first and last laps actually used (quoted in the text).
 &quot;&quot;&quot;
 function get_slope(distances; laps=CONV_LAPS, floor)
     i1 = first(laps)
     above = filter(i -&gt; distances[i] &gt; floor, i1:min(last(laps), length(distances)))
     i2 = isempty(above) ? i1 : maximum(above)
     i2 &gt; i1 || error(&quot;get_slope: not enough laps above the floor&quot;)
-    return -(log10(distances[i2]) - log10(distances[i1])) / (i2 - i1)
+    return (; slope=-(log10(distances[i2]) - log10(distances[i1])) / (i2 - i1), i1, i2)
 end
 
 function plot_convergence_panel(p, dτ, color; tf=50, ntrace=5, legend=true, tol=LC_CONV_TOL)
@@ -238,10 +239,12 @@ function plot_convergence_panel(p, dτ, color; tf=50, ntrace=5, legend=true, tol
     lc === nothing &amp;&amp; error(&quot;no limit cycle for dτ = $dτ&quot;)
     u_infty = lc.u[1]
     n_max = 11
-    distances = [LC.distance_on_section(u, u_infty) for u in sol.u[1:(end-1)]][1:min(end, n_max-1)]
-
-    slope = get_slope(distances; floor=10tol)
-    i1 = first(CONV_LAPS)
+    # sol.u = [x(0), first return, second return, ...]: d_all[i + 1] is the distance after i laps
+    d_all = [LC.distance_on_section(u, u_infty) for u in sol.u[1:(end-1)]][1:min(end, n_max)]
+    distances = d_all[2:end]            # distances[i]: after i laps
+    fit = get_slope(distances; floor=10tol)
+    slope, i1 = fit.slope, fit.i1
+    stall = sort(distances[(end-2):end])[2]   # level where the distance stalls (rounding): median of the last three
 
     plt = plot(; yscale=:log10, xlim=(0, n_max), xticks=0:2:100,
         ylim=(1e-16, 1e2), yticks=10.0 .^ (0:-3:-16),
@@ -253,20 +256,20 @@ function plot_convergence_panel(p, dτ, color; tf=50, ntrace=5, legend=true, tol
     if ntrace &gt; 0
         for (α, τ) in eachcol(sample(ntrace, Float64[-π, -π], Float64[π, π], HaltonSample()))
             s = PM4.integrate(PM4.build_u(; α, τ, dτ), tf, p; callback=CB, save_end=false, tol)
-            plot!([LC.distance_on_section(u, u_infty) for u in s.u] .+ 1e-16;
+            plot!(0:(length(s.u) - 1), [LC.distance_on_section(u, u_infty) for u in s.u] .+ 1e-16;
                 perturbed_params..., label=&quot;&quot;)
         end
     end
 
     annotate!((5, 1e-11, (f&quot;slope = {slope:.2f}&quot;, :right, ANNOTATIONFONTSIZE, colorant&quot;black&quot;)))
     distance_style = (; c=color, ls=:dot, marker=:circle)
-    plot!(distances .+ 1e-16; distance_style...)
+    plot!(0:(length(d_all) - 1), d_all .+ 1e-16; distance_style...)
 
     if legend
         plot!([NaN]; distance_style..., label=raw&quot;$|| x_i - x_\infty  ||$&quot;)
         ntrace &gt; 0 &amp;&amp; plot!([NaN]; perturbed_params...)
     end
-    return (; plt, slope)
+    return (; plt, slope, i1=fit.i1, i2=fit.i2, stall)
 end
 
 ## Spectra of the equilibria and Floquet multipliers of the cycles (numbers of the text)
@@ -313,15 +316,22 @@ function equilibrium_spectra(ss, vbp; is_down, is_center)
         λ = sort(spec[r]; by=z -&gt; (real(z), imag(z)))
         # weight of the arm (α, dα) in the unstable eigenvectors: the text says they
         # move the kite along the eight, the arm staying at rest to first order
-        E = eigen(state_jacobian((ss[r][1], ss[r][2], 0.0, 0.0), vbp))
+        Jr = state_jacobian((ss[r][1], ss[r][2], 0.0, 0.0), vbp)
+        E = eigen(Jr)
         armw(k) = (v = E.vectors[:, k]; max(abs(v[1]), abs(v[3])) / maximum(abs, v))
         iun = findall(z -&gt; real(z) &gt; 0, E.values)
         kdom = iun[argmax(real.(E.values[iun]))]
         arm = armw(kdom)                                    # dominant unstable mode
         others = setdiff(iun, findall(==(E.values[kdom]), E.values), findall(==(conj(E.values[kdom])), E.values))
         armslow = isempty(others) ? NaN : minimum(armw, others)  # extra slow unstable mode (upwind)
+        # kite alone (arm frozen): δτ̈ = ka δτ + kc δτ̇, roots of s² - kc s - ka; the largest
+        # one is compared with the dominant eigenvalue (the one with imaginary part ≥ 0)
+        ka, kc = Jr[4, 2], Jr[4, 4]
+        kroot = (kc + sqrt(complex(kc^2 + 4ka))) / 2
+        λdom = E.values[kdom]; λdom = complex(real(λdom), abs(imag(λdom)))
         push!(pairs, (; q=ss[r], down=is_down(ss[r]), center=is_center(ss[r]), λ,
-            nunstable=count(z -&gt; real(z) &gt; 0, λ), remax=maximum(real, λ), arm, armslow))
+            nunstable=count(z -&gt; real(z) &gt; 0, λ), remax=maximum(real, λ), arm, armslow,
+            ka, kc, kiterr=abs(kroot - λdom) / abs(λdom)))
     end
     sort!(pairs; by=p -&gt; (!p.down, !p.center))
     return pairs
@@ -362,10 +372,12 @@ function pendulum_rate(q, vbp, p)
     F = PM4.compute_line_tension(SA[q[1], q[2], 0.0, 0.0], vbp)
     stiff = -k.A * F * (k.R / k.ELL) * sin(k.θ) * cos(k.φ - q[1])
     s = (-p.b + sqrt(p.b^2 + 4p.I * stiff)) / (2p.I)
+    s2 = (-p.b - sqrt(p.b^2 + 4p.I * stiff)) / (2p.I)   # other root, close to -b/I
     λ = eigvals(state_jacobian((q[1], q[2], 0.0, 0.0), vbp))
     real_λ = real.(filter(z -&gt; abs(imag(z)) &lt; 1e-10, λ))
     μ = real_λ[argmin(abs.(real_λ .- s))]
-    return (; s, μ, rel=abs(s - μ) / abs(μ), upwind=cos(q[1]) &lt; 0)
+    μ2 = real_λ[argmin(abs.(real_λ .- s2))]
+    return (; s, μ, rel=abs(s - μ) / abs(μ), s2, μ2, rel2=abs(s2 - μ2) / abs(μ2), upwind=cos(q[1]) &lt; 0)
 end
 
 &quot;&quot;&quot;
@@ -456,6 +468,22 @@ function equilibria_table(pairs)
     \bottomrule
 \end{tabular}
 \end{table}&quot;&quot;&quot;
+end
+
+&quot;&quot;&quot;
+Cycles of both directions of travel for the parameters `p0` with gravity `g` and wind
+shear exponent 1/`n_wind` changed (a very large `n_wind` gives a uniform wind): average
+powers and energy balance, to tell the part of gravity and of the shear in the difference
+between the two cycles.
+&quot;&quot;&quot;
+function variant_cycles(p0; g=p0.g, n_wind=p0.n_wind)
+    q = copy(p0)
+    q.g = g
+    q.n_wind = n_wind
+    v = PMP.build_vbpara(q)
+    lcs = [LC.compute_limit_cycle(PM4.build_u(; dτ=s * DTAU_INIT), v; save_everystep=true) for s in (+1, -1)]
+    any(isnothing, lcs) &amp;&amp; error(&quot;no limit cycle with g = $g, n_wind = $n_wind&quot;)
+    return (; P=[lc.u[end][end] / lc.t[end] for lc in lcs], eb=energy_balance.(lcs, Ref(v)))
 end
 
 function run_analysis(; fast::Bool=false)
@@ -583,8 +611,9 @@ function run_analysis(; fast::Bool=false)
     #endregion
 
     #region limit_cycle_convergence
-    (p_conv_p, slope_p) = plot_convergence_panel(vbp, +1, 1; ntrace=0, legend=false)
-    (p_conv_m, slope_m) = plot_convergence_panel(vbp, -1, 2; ntrace=0)
+    conv_p = plot_convergence_panel(vbp, +1, 1; ntrace=0, legend=false)
+    conv_m = plot_convergence_panel(vbp, -1, 2; ntrace=0)
+    p_conv_p, slope_p, p_conv_m, slope_m = conv_p.plt, conv_p.slope, conv_m.plt, conv_m.slope
     plot!(p_conv_p, leftmargin=11Plots.mm)
     plot!(p_conv_m, leftmargin=5Plots.mm)
     plot!(p_conv_p, ylabel=&quot;Distance to limit&quot;)
@@ -651,17 +680,25 @@ function run_analysis(; fast::Bool=false)
     pairs = equilibrium_spectra(ss, vbp; is_down, is_center)
     push!(files, write_table(&quot;table5&quot;, equilibria_table(pairs)))
     #endregion
-    length(ss) == 8 || @warn &quot;the text describes 8 equilibria&quot; n = length(ss)
-    all(p -&gt; p.nunstable &gt; 0, pairs) || @warn &quot;the text says that all equilibria are unstable&quot;
-    all(p -&gt; p.arm &lt; 1e-2, pairs) || @warn &quot;the text says the dominant unstable mode of every equilibrium is along the eight&quot; getproperty.(pairs, :arm)
+    claim(length(ss) == 8, &quot;the text describes 8 equilibria&quot;; n=length(ss))
+    claim(all(p -&gt; p.nunstable &gt; 0, pairs), &quot;all equilibria are unstable&quot;)
+    armmax = maximum(p -&gt; p.arm, pairs)
+    claim(armmax &lt; 2e-3, &quot;the dominant unstable mode of every equilibrium moves the kite, the arm hardly (&lt; 0.2 %)&quot;; armmax)
+    claim(all(p -&gt; p.kc &gt; 0, pairs), &quot;the velocity term ∂τ̈/∂τ̇ is positive at every equilibrium&quot;; kc=getproperty.(pairs, :kc))
+    claim(all(p -&gt; p.center ? p.ka &gt; 0 : p.ka &lt; 0, pairs), &quot;the position term ∂τ̈/∂τ is positive at the centre, negative at the tips&quot;;
+        ka=getproperty.(pairs, :ka))
+    claim(all(p -&gt; p.kc &gt; 2sqrt(abs(p.ka)), filter(p -&gt; p.center, pairs)),
+        &quot;at the centre the velocity term dominates the position term (rate ≫ √a)&quot;)
+    kiterr = maximum(p -&gt; p.kiterr, pairs)
+    claim(kiterr &lt; 0.01, &quot;the kite-only model gives the dominant eigenvalue to within 1 %&quot;; kiterr)
     pend = [pendulum_rate(p.q, vbp, p0) for p in pairs]
-    all(x -&gt; x.upwind == (x.s &gt; 0), pend) &amp;&amp; maximum(x -&gt; x.rel, pend) &lt; 0.1 ||
-        @warn &quot;the text says the pendulum model predicts the slow arm eigenvalue (unstable upwind, stable downwind)&quot; pend
-    all(p -&gt; p.down ? isnan(p.armslow) : p.armslow &gt; 0.5, pairs) ||
-        @warn &quot;the text says the extra unstable mode of the upwind equilibria is a mode of the arm&quot; getproperty.(pairs, :armslow)
+    claim(all(x -&gt; x.upwind == (x.s &gt; 0), pend) &amp;&amp; maximum(x -&gt; max(x.rel, x.rel2), pend) &lt; 0.1,
+        &quot;the pendulum model gives the two slow real eigenvalues (unstable upwind, stable downwind)&quot;; pend)
+    claim(all(p -&gt; p.down ? isnan(p.armslow) : p.armslow &gt; 0.5, pairs),
+        &quot;the extra unstable mode of the upwind equilibria is a mode of the arm&quot;; armslow=getproperty.(pairs, :armslow))
     pick(down, center) = only(filter(p -&gt; p.down == down &amp;&amp; p.center == center, pairs))
-    all(c -&gt; pick(false, c).nunstable == pick(true, c).nunstable + 1, (true, false)) ||
-        @warn &quot;the text says that an upwind equilibrium has one more unstable eigenvalue than its downwind counterpart&quot;
+    claim(all(c -&gt; pick(false, c).nunstable == pick(true, c).nunstable + 1, (true, false)),
+        &quot;an upwind equilibrium has one more unstable eigenvalue than its downwind counterpart&quot;)
     cyc = map((lc_p, lc_m)) do lc
         μ = eigvals(monodromy(lc, vbp))
         itriv = argmin(abs.(μ .- 1))
@@ -669,36 +706,47 @@ function run_analysis(; fast::Bool=false)
         μn = abs(μnt[1])                                     # largest non-trivial modulus
         (; T=lc.t[end], P=lc.u[end][end] / lc.t[end], μn, μerr=abs(μ[itriv] - 1),
             μ1real=abs(imag(μnt[1])) &lt; 1e-12, μpair=abs(μnt[2]),  # dominant real; then a complex pair
+            ispair=abs(imag(μnt[2])) &gt; 1e-8 &amp;&amp; isapprox(μnt[2], conj(μnt[3]); rtol=1e-8) &amp;&amp; abs(μnt[2]) &lt; μn,
             αmax=rad2deg(maximum(u -&gt; abs(u[1]), lc.u)), dτ0=lc.u[1][4])
     end
     eb = energy_balance.((lc_p, lc_m), Ref(vbp))
-    all(e -&gt; e.err &lt; 1e-6, eb) || @warn &quot;energy balance of the cycles does not close&quot; eb
-    eb[2].V &gt; eb[1].V &amp;&amp; eb[2].Vtip &gt; eb[1].Vtip &amp;&amp; eb[2].capture &gt; eb[1].capture &amp;&amp; eb[2].loss &gt; eb[1].loss ||
-        @warn &quot;the text says the cycle with dτ &lt; 0 is faster (lap and tips), takes more power from the wind and loses more to drag&quot; eb
-    cyc[1].T &gt; cyc[2].T &amp;&amp; cyc[1].P &gt; cyc[2].P ||
-        @warn &quot;the text says the cycle with dτ &gt; 0 has the longer period and the larger power&quot; cyc
+    claim(all(e -&gt; e.err &lt; 1e-6, eb), &quot;the energy balance of the cycles closes&quot;; eb)
+    claim(eb[2].V &gt; eb[1].V &amp;&amp; eb[2].Vtip &gt; eb[1].Vtip &amp;&amp; eb[2].capture &gt; eb[1].capture &amp;&amp; eb[2].loss &gt; eb[1].loss,
+        &quot;the cycle with dτ &lt; 0 is faster (lap and tips), takes more power from the wind and loses more to drag&quot;; eb)
+    claim(cyc[1].T &gt; cyc[2].T &amp;&amp; cyc[1].P &gt; cyc[2].P, &quot;the cycle with dτ &gt; 0 has the longer period and the larger power&quot;; cyc)
+    # part of gravity and of the shear in the difference between the two cycles
+    nog = variant_cycles(p0; g=0.0)
+    flat = variant_cycles(p0; g=0.0, n_wind=1e12)
+    tipgap = eb[2].Vtip - eb[1].Vtip
+    tipgap_nog = nog.eb[2].Vtip - nog.eb[1].Vtip
+    claim(0 &lt; tipgap_nog &lt; tipgap, &quot;without gravity the dτ &lt; 0 kite is still faster at the tips, by less&quot;; tipgap, tipgap_nog)
+    claim(flat.P[1] &gt; flat.P[2] &amp;&amp; abs((flat.P[1] - flat.P[2]) / (cyc[1].P - cyc[2].P) - 1) &lt; 0.25,
+        &quot;without gravity nor shear the two cycles still differ, with about the same power gap&quot;; flat.P, cyc)
     for (c, s) in zip(cyc, (slope_p, slope_m))
-        abs(-log10(c.μn) - s) &lt; 0.1 || @warn &quot;the text says the mean convergence rate agrees with the Floquet rate&quot; s -log10(c.μn)
-        c.αmax &lt; 90 || @warn &quot;the text says |α| stays below 90 deg&quot; c.αmax
-        c.μ1real &amp;&amp; c.μpair &lt; c.μn ||
-            @warn &quot;the text says the dominant multiplier is real, followed by a complex pair&quot; c
+        claim(abs(-log10(c.μn) - s) &lt; 0.1, &quot;the mean convergence rate agrees with the Floquet rate&quot;; s, floquet=-log10(c.μn))
+        claim(c.αmax &lt; 90, &quot;|α| stays below 90 deg&quot;; c.αmax)
+        claim(c.μ1real &amp;&amp; c.ispair, &quot;the dominant multiplier is real, the other two a complex pair of smaller modulus&quot;; c)
     end
+    claim(conv_p.i1 == conv_m.i1 &amp;&amp; conv_p.i2 == conv_m.i2, &quot;the convergence rates are averaged over the same laps&quot;;
+        plus=(conv_p.i1, conv_p.i2), minus=(conv_m.i1, conv_m.i2))
     # tension at rest, exact on the fold curves (regular form)
     ten = [(; Fl=PM4.compute_line_tension(SA[q[1], q[2], 0.0, 0.0], vbp)) for q in ss]
     roots = fold_roots(vbp; n=fast ? 720 : 3600)
-    length(roots) == length(ss) &amp;&amp; all(q -&gt; any(r -&gt; maximum(abs, rem2pi.(r - q, RoundNearest)) &lt; 1e-6, roots), ss) ||
-        @warn &quot;the text says the equilibria are the roots of g± on the fold curves&quot; roots ss
+    claim(length(roots) == length(ss) &amp;&amp; all(q -&gt; any(r -&gt; maximum(abs, rem2pi.(r - q, RoundNearest)) &lt; 1e-6, roots), ss),
+        &quot;the equilibria are the roots of g± on the fold curves&quot;; roots, ss)
     slack = slack_ratio(vbp; n=fast ? 181 : 721)
-    slack &gt; 0.1 || @warn &quot;the text says no equilibrium has slack lines (tangential force bounded below)&quot; slack
-    all(t -&gt; t.Fl &gt; 0, ten) || @warn &quot;the text says the lines are taut at the equilibria&quot;
+    claim(slack &gt; 0.1, &quot;no equilibrium has slack lines (tangential force bounded below)&quot;; slack)
+    claim(all(t -&gt; t.Fl &gt; 0, ten), &quot;the lines are taut at the equilibria&quot;)
     sig = sigma_gap.((lc_p, lc_m))
-    all(g -&gt; g.gap &lt; 1e-7 &amp;&amp; abs(g.half - 0.5) &lt; 1e-7, sig) ||
-        @warn &quot;the text says each cycle is invariant under σ with a half-period shift&quot; sig
+    claim(all(g -&gt; g.gap &lt; 1e-7 &amp;&amp; abs(g.half - 0.5) &lt; 1e-7, sig), &quot;each cycle is invariant under σ with a half-period shift&quot;; sig)
     Fl_cyc = [[PM4.compute_line_tension(lc(t), vbp) for t in range(lc.t[1], lc.t[end], 400)] for lc in (lc_p, lc_m)]
-    all(F -&gt; minimum(F) &gt; 0, Fl_cyc) || @warn &quot;the text says the lines stay taut along the cycles&quot;
+    claim(all(F -&gt; minimum(F) &gt; 0, Fl_cyc), &quot;the lines stay taut along the cycles&quot;)
     n_inv, vmax_inv = 200, 10  # α sampled in [-π, π]: σ maps Σ onto {τ = π}, not onto Σ
     lcs = LC.all_limit_cycles(vbp; αmin=-π, αmax=π, N=n_inv, vmax=vmax_inv)
-    length(lcs) == 2 || @warn &quot;the text says the inventory finds the two cycles only&quot; n = length(lcs)
+    claim(length(lcs) == 2, &quot;the inventory finds the two cycles only&quot;; n=length(lcs))
+    # &quot;the two above&quot;: each cycle of the inventory is one of lc_p, lc_m (same period and power)
+    claim(all(lc -&gt; any(ref -&gt; abs(lc.t[end] - ref.T) &lt; 1e-4 * ref.T &amp;&amp; abs(lc.u[end][end] / lc.t[end] - ref.P) &lt; 1e-4 * ref.P, cyc), lcs),
+        &quot;the cycles of the inventory are the two cycles from x0±&quot;)
     sci(x) = (e = floor(Int, log10(x)); f&quot;{x / exp10(e):.1f} \\times 10^{{{e}}}&quot;)
     expo(x) = &quot;10^{$(ceil(Int, log10(x)))}&quot;
     # numbers quoted in the text of the analysis section (`tables/numbers.tex` belongs
@@ -708,8 +756,9 @@ function run_analysis(; fast::Bool=false)
         &quot;\\newcommand{\\ConvRatePlus}{$(f&quot;{slope_p:.2f}&quot;)}&quot;,
         &quot;\\newcommand{\\ConvRateMinus}{$(f&quot;{slope_m:.2f}&quot;)}&quot;,
         &quot;\\newcommand{\\ConvRateGap}{$(f&quot;{ceil(100 * maximum(abs.([slope_p, slope_m] .- [-log10(cyc[1].μn), -log10(cyc[2].μn)]))) / 100:.2f}&quot;)}&quot;,
-        &quot;\\newcommand{\\ConvLapFirst}{$(first(CONV_LAPS))}&quot;,
-        &quot;\\newcommand{\\ConvLapLast}{$(last(CONV_LAPS))}&quot;,
+        &quot;\\newcommand{\\ConvLapFirst}{$(conv_p.i1)}&quot;,
+        &quot;\\newcommand{\\ConvLapLast}{$(conv_p.i2)}&quot;,
+        &quot;\\newcommand{\\ConvFloor}{$(expo(max(conv_p.stall, conv_m.stall)))}&quot;,
         &quot;\\newcommand{\\ConvTol}{10^{$(round(Int, log10(LC_CONV_TOL)))}}&quot;,
         &quot;\\newcommand{\\IntTol}{10^{$(round(Int, log10(DEFAULT_TOLERANCE)))}}&quot;,
         &quot;\\newcommand{\\EqCount}{$(length(ss))}&quot;,
@@ -723,8 +772,6 @@ function run_analysis(; fast::Bool=false)
         &quot;\\newcommand{\\LcPowerMinus}{$(f&quot;{cyc[2].P / 1000:.2f}&quot;)}&quot;,
         &quot;\\newcommand{\\LcAlphaMaxPlus}{$(f&quot;{cyc[1].αmax:.0f}&quot;)}&quot;,
         &quot;\\newcommand{\\LcAlphaMaxMinus}{$(f&quot;{cyc[2].αmax:.0f}&quot;)}&quot;,
-        &quot;\\newcommand{\\LcDtauPlus}{$(f&quot;{cyc[1].dτ0:.2f}&quot;)}&quot;,
-        &quot;\\newcommand{\\LcDtauMinus}{$(f&quot;{cyc[2].dτ0:.2f}&quot;)}&quot;,
         &quot;\\newcommand{\\FloquetPlus}{$(sci(cyc[1].μn))}&quot;,
         &quot;\\newcommand{\\FloquetMinus}{$(sci(cyc[2].μn))}&quot;,
         &quot;\\newcommand{\\FloquetRatePlus}{$(f&quot;{-log10(cyc[1].μn):.2f}&quot;)}&quot;,
@@ -754,14 +801,29 @@ function run_analysis(; fast::Bool=false)
         &quot;\\newcommand{\\DtauInit}{$(f&quot;{DTAU_INIT:g}&quot;)}&quot;,
         &quot;\\newcommand{\\TsDuration}{$TS_DURATION}&quot;,
         &quot;\\newcommand{\\ArmLength}{$(f&quot;{p0.a:g}&quot;)}&quot;,
-        &quot;\\newcommand{\\PendRelErr}{$(round(Int, ceil(100 * maximum(x -&gt; x.rel, pend))))}&quot;,
+        &quot;\\newcommand{\\LcTipGap}{$(f&quot;{tipgap:.1f}&quot;)}&quot;,
+        &quot;\\newcommand{\\LcTipGapNoG}{$(f&quot;{tipgap_nog:.1f}&quot;)}&quot;,
+        &quot;\\newcommand{\\LcPowerGap}{$(f&quot;{(cyc[1].P - cyc[2].P) / 1000:.2f}&quot;)}&quot;,
+        &quot;\\newcommand{\\LcPowerGapFlat}{$(f&quot;{(flat.P[1] - flat.P[2]) / 1000:.2f}&quot;)}&quot;,
+        &quot;\\newcommand{\\KiteCCenterMin}{$(f&quot;{minimum(p -&gt; p.kc, filter(p -&gt; p.center, pairs)):.1f}&quot;)}&quot;,
+        &quot;\\newcommand{\\KiteCCenterMax}{$(f&quot;{maximum(p -&gt; p.kc, filter(p -&gt; p.center, pairs)):.1f}&quot;)}&quot;,
+        &quot;\\newcommand{\\KiteACenterMin}{$(f&quot;{minimum(p -&gt; p.ka, filter(p -&gt; p.center, pairs)):.1f}&quot;)}&quot;,
+        &quot;\\newcommand{\\KiteACenterMax}{$(f&quot;{maximum(p -&gt; p.ka, filter(p -&gt; p.center, pairs)):.1f}&quot;)}&quot;,
+        &quot;\\newcommand{\\KiteCTipMin}{$(f&quot;{minimum(p -&gt; p.kc, filter(p -&gt; !p.center, pairs)):.1f}&quot;)}&quot;,
+        &quot;\\newcommand{\\KiteCTipMax}{$(f&quot;{maximum(p -&gt; p.kc, filter(p -&gt; !p.center, pairs)):.1f}&quot;)}&quot;,
+        &quot;\\newcommand{\\KiteATipMin}{$(f&quot;{minimum(p -&gt; p.ka, filter(p -&gt; !p.center, pairs)):.1f}&quot;)}&quot;,
+        &quot;\\newcommand{\\KiteATipMax}{$(f&quot;{maximum(p -&gt; p.ka, filter(p -&gt; !p.center, pairs)):.1f}&quot;)}&quot;,
+        &quot;\\newcommand{\\KiteRootErr}{$(f&quot;{ceil(100kiterr, digits=1):.1f}&quot;)}&quot;,
+        &quot;\\newcommand{\\ArmWeightMax}{$(f&quot;{ceil(100armmax, digits=1):.1f}&quot;)}&quot;,
+        &quot;\\newcommand{\\PendRelErr}{$(round(Int, ceil(100 * maximum(x -&gt; max(x.rel, x.rel2), pend))))}&quot;,
         &quot;\\newcommand{\\InvSeeds}{$n_inv}&quot;,
         &quot;\\newcommand{\\InvVmax}{$vmax_inv}&quot;,
         &quot;\\newcommand{\\InvCount}{$(length(lcs))}&quot;,
     ], &quot;\n&quot;)))
+    check_claims(&quot;analysis&quot;; fast)
     return files
 end
 
 if abspath(PROGRAM_FILE) == @__FILE__
     run_analysis()
-end</code></pre></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="src-numerics_10d-jl.html">« src/numerics_10d.jl</a><a class="docs-footer-nextpage" href="src-optimization-jl.html">src/optimization.jl »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Saturday 28 November 2026 17:43">Saturday 28 November 2026</span>. Using Julia version 1.13.4.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
+end</code></pre></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="src-numerics_10d-jl.html">« src/numerics_10d.jl</a><a class="docs-footer-nextpage" href="src-optimization-jl.html">src/optimization.jl »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Saturday 28 November 2026 19:36">Saturday 28 November 2026</span>. Using Julia version 1.13.4.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
