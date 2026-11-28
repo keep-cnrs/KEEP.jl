@@ -101,26 +101,18 @@ end
 
 -- ---------------------------------------------------------------- equations
 
--- Tag every numbered line with its number of the PDF (\tag{n}\label{x}), and mark the
--- others \notag: MathJax runs with tags = "none", so only explicit tags are shown.
-local eqcounter = 0
-
+-- Tag a line with its number of the PDF (\tag{n}) only when that number exists: the
+-- paper uses mathtools' showonlyrefs, so only the equations referred to (with \eqref) are
+-- numbered, and main.aux gives an empty number for the other labels. Lines without a
+-- numbered label get no tag: MathJax runs with tags = "none", so only explicit tags are
+-- shown. The \label itself is dropped (anchors are set by the first pass).
 local function number_line(line)
-  if line:match("\\nonumber") or line:match("\\notag") then return line end
-  eqcounter = eqcounter + 1
   local lab = line:match("\\label%s*{([^}]*)}")
-  if lab then
-    local L = labels[lab]
-    local n = L and L.num or tostring(eqcounter)
-    if L and tonumber(L.num) then
-      if tonumber(L.num) ~= eqcounter then
-        io.stderr:write("paper.lua: equation counter " .. eqcounter .. " resynchronized to " .. L.num .. " at " .. lab .. "\n")
-      end
-      eqcounter = tonumber(L.num)
-    end
-    return (line:gsub("\\label%s*{[^}]*}", "\\tag{" .. n .. "}"))
-  end
-  return line .. "\\tag{" .. eqcounter .. "}"
+  if not lab then return line end
+  local L = labels[lab]
+  local n = L and L.kind == "equation" and tonumber(L.num) and L.num or nil
+  if not n then return (line:gsub("\\label%s*{[^}]*}", "")) end
+  return (line:gsub("\\label%s*{[^}]*}", "\\tag{" .. n .. "}"))
 end
 
 -- split an align body at its top-level \\ (not inside braces nor a nested environment)
