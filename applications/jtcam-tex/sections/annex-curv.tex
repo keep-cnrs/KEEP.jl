@@ -78,8 +78,8 @@ Hence \(\min\kappa = 1/\ell\).
 
 % \paragraph{Upper bound, step 1: lower bound on the speed.}
 We prove \(v\ge v_*\) on the box.
-Put \(x = \cos^2\tau\in[0,1]\), \(\delta = \Delta\theta_-\), \(\varpi = m\Delta\phi_-\).
-Since \(\cos^22\tau = (2x-1)^2\) and both terms of \(v^2\) are nondecreasing in \(\Delta\theta\), \(\Delta\phi\) and \(\sin\theta\ge m\),
+Put \(x = \cos^2\tau\in[0,1]\), \(\delta = \Delta\theta_-\), \(\varpi = s_-\Delta\phi_-\).
+Since \(\cos^22\tau = (2x-1)^2\) and both terms of \(v^2\) are nondecreasing in \(\Delta\theta\), \(\Delta\phi\) and \(\sin\theta\ge s_-\),
 \begin{equation}
     v^2 \ge q(x) = 4\delta^2(2x-1)^2 + \varpi^2 x .
 \end{equation}
@@ -97,9 +97,9 @@ With \(y = \sin\tau\), \(\abs{\sin\tau}\,(2+\cos2\tau) = \abs{y}\,(3-2y^2)\le\sq
 Also \(8\Delta\theta^2\cos^22\tau + \Delta\phi^2\sin^2\theta\cos^2\tau\le2v^2\).
 Hence
 \begin{equation}
-    \abs{\kappa_g} \le \frac{2\sqrt2\,M\,\Delta\theta\Delta\phi}{v^3} + \frac{2C\,\Delta\phi\,\abs{\cos\tau}}{v},
+    \abs{\kappa_g} \le \frac{2\sqrt2\,s_+\,\Delta\theta\Delta\phi}{v^3} + \frac{2c_+\,\Delta\phi\,\abs{\cos\tau}}{v},
 \end{equation}
-and \(v\ge\Delta\phi\sin\theta\,\abs{\cos\tau}\ge m\Delta\phi\,\abs{\cos\tau}\) bounds the last term by \(2C/m\); the first is at most \(2\sqrt2\,M\Delta\theta_+\Delta\phi_+/v_*^3\) by the lower bound \(v\ge v_*\).
+and \(v\ge\Delta\phi\sin\theta\,\abs{\cos\tau}\ge s_-\Delta\phi\,\abs{\cos\tau}\) bounds the last term by \(2c_+/s_-\); the first is at most \(2\sqrt2\,s_+\Delta\theta_+\Delta\phi_+/v_*^3\) by the lower bound \(v\ge v_*\).
 
 % \paragraph{Upper bound, step 3: reduction to the second derivative of \(u\).}
 With \(y = u_s^2\ge0\) and \(\xi  = u_{s s}\), \(\kappa_g^2(1+y)/(1+y)^3\le\kappa_g^2\) and
@@ -110,18 +110,18 @@ so that \(r\kappa\le\sqrt{\kappa_g^2 + (1+\abs{u_{s s}})^2}\), and \(r\ge\ell-a\
 
 % \paragraph{Upper bound, step 4: bound on \(u_{s s}\).}
 We show \(\abs{u_{s s}}\le U\).
-Write \(p = a\,g\) with \(g = \sin\theta\cos\psi\), \(\psi = \phi-\alpha\).
+Write \(p = a\,\chi \) with \(\chi  = \sin\theta\cos\psi\), \(\psi = \phi-\alpha\).
 Then
 \begin{equation}
 \begin{split}
-    g' &= \cos\theta\,\theta'\cos\psi - \sin\theta\sin\psi\,\psi', \\
-    g'' &= -\sin\theta\,\theta'^2\cos\psi + \cos\theta\,\theta''\cos\psi - 2\cos\theta\,\theta'\psi'\sin\psi - \sin\theta\cos\psi\,\psi'^2 - \sin\theta\sin\psi\,\psi'' ,
+    \chi ' &= \cos\theta\,\theta'\cos\psi - \sin\theta\sin\psi\,\psi', \\
+    \chi '' &= -\sin\theta\,\theta'^2\cos\psi + \cos\theta\,\theta''\cos\psi - 2\cos\theta\,\theta'\psi'\sin\psi - \sin\theta\cos\psi\,\psi'^2 - \sin\theta\sin\psi\,\psi'' ,
 \end{split}
 \end{equation}
-and with \(\abs{\theta'}\le2\Delta\theta_+\), \(\abs{\theta''}\le4\Delta\theta_+\), \(\abs{\psi'}\le\Delta\phi_++A_1\), \(\abs{\psi''}\le\Delta\phi_++A_2\), we get \(\abs{g'}\le\abs{\theta'}+\abs{\psi'}\le\Gamma_1\) and \(\abs{g''}\le(\abs{\theta'}+\abs{\psi'})^2 + \abs{\theta''} + \abs{\psi''}\le\Gamma_2\).
-Using \(u_p = 1/R\) and \(u_{pp} = -p/R^3\), \(u' = u_p\,a g'\) and \(u'' = u_p\,a g'' + u_{pp}\,a^2g'^2\), so that
+and with \(\abs{\theta'}\le2\Delta\theta_+\), \(\abs{\theta''}\le4\Delta\theta_+\), \(\abs{\psi'}\le\Delta\phi_++A_1\), \(\abs{\psi''}\le\Delta\phi_++A_2\), we get \(\abs{\chi '}\le\abs{\theta'}+\abs{\psi'}\le\Upsilon_1\) and \(\abs{\chi ''}\le(\abs{\theta'}+\abs{\psi'})^2 + \abs{\theta''} + \abs{\psi''}\le\Upsilon_2\).
+Using \(u_p = 1/R\) and \(u_{pp} = -p/R^3\), \(u' = u_p\,a \chi '\) and \(u'' = u_p\,a \chi '' + u_{pp}\,a^2\chi '^2\), so that
 \begin{equation}
-    \abs{u'}\le\varepsilon'\,\Gamma_1, \qquad \abs{u''}\le\varepsilon'\,\Gamma_2 + \varepsilon'^3\,\Gamma_1^2 .
+    \abs{u'}\le\eta'\,\Upsilon_1, \qquad \abs{u''}\le\eta'\,\Upsilon_2 + \eta'^3\,\Upsilon_1^2 .
 \end{equation}
 Next, \(v' = (\vu r'\vdot\vu r'')/v = \vu t\vdot\vu r''\) is bounded by the tangential part of \(\vu r''\) computed above:
 \begin{equation}
@@ -132,13 +132,13 @@ Finally \(\abs{u_{s s}}\le\abs{u''}/v^2 + \abs{u'}\abs{v'}/v^3\), and \(v\ge v_*
 % \paragraph{Conclusion of the upper bound.}
 Combining the bounds on \(\kappa_g\), on \(r\kappa\) and on \(u_{s s}\), \(\kappa\le\sqrt{\bar\kappa_g^2 + (1+U)^2}/r\le\sqrt{\bar\kappa_g^2 + (1+U)^2}/(\ell_--a)\).
 For \(a=0\), \(U=0\) and \(r=\ell\ge\ell_-\), and the lower bound was proved above.
-As \(\varepsilon' = \varepsilon/\sqrt{1-\varepsilon^2}\), \(U = O(\varepsilon)\).
+As \(\eta' = \eta/\sqrt{1-\eta^2}\), \(U = O(\eta)\).
 
 % \paragraph{Expansion for small arm length.}
-From the expression of \(r\), \(r = \ell\bigl(\varepsilon g + \sqrt{1-\varepsilon^2+\varepsilon^2g^2}\bigr)\), so that \(u = \ln\ell + \varepsilon g + O(\varepsilon^2)\) and \(1/r = (1-\varepsilon g)/\ell + O(\varepsilon^2)\), with \(O(\varepsilon^2)\) remainders whose first two \(\tau\)-derivatives are \(O(\varepsilon^2)\) when \(\alpha'\), \(\alpha''\) are bounded.
-Since \(v\ge v_*>0\), \(u_s = O(\varepsilon)\) and \(u_{s s} = \varepsilon\,g_{s s} + O(\varepsilon^2)\) uniformly.
+From the expression of \(r\), \(r = \ell\bigl(\eta \chi  + \sqrt{1-\eta^2+\eta^2\chi ^2}\bigr)\), so that \(u = \ln\ell + \eta \chi  + O(\eta^2)\) and \(1/r = (1-\eta \chi )/\ell + O(\eta^2)\), with \(O(\eta^2)\) remainders whose first two \(\tau\)-derivatives are \(O(\eta^2)\) when \(\alpha'\), \(\alpha''\) are bounded.
+Since \(v\ge v_*>0\), \(u_s = O(\eta)\) and \(u_{s s} = \eta\,\chi _{s s} + O(\eta^2)\) uniformly.
 Then \eqref{eq:curv-formula} gives
 \begin{equation}
-    r\kappa = \sqrt{\kappa_g^2 + (1-u_{s s})^2} + O(\varepsilon^2) = K - \varepsilon\,\frac{g_{s s}}{K} + O(\varepsilon^2),
+    r\kappa = \sqrt{\kappa_g^2 + (1-u_{s s})^2} + O(\eta^2) = Q - \eta\,\frac{\chi _{s s}}{Q} + O(\eta^2),
 \end{equation}
 and multiplying by \(\ell/r\) yields \eqref{eq:curv-first-order}.

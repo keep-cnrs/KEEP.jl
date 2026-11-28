@@ -17,13 +17,13 @@ where \(B=(1+\overline{b}^2)^{1/2}\) and \(\delta=\arctan \overline{b}\). This l
 \end{equation}
 Consequently, the average power produced over a steady-state operating cycle of the KEEP system is given by
 \begin{equation} \label{eq:power_PTO}
-    W_a =  \frac{1}{2\pi}\,\int \limits_{\bar t=0}^{\bar t=2\pi} \dot{W} \dd{\bar t}=\frac{\overline{b}}{2\,\left(1+\overline{b}^2\right)}\, \frac{{C_M}^2}{I\,\omega}.
+    \bar P =  \frac{1}{2\pi}\,\int \limits_{\bar t=0}^{\bar t=2\pi} \dot{W} \dd{\bar t}=\frac{\overline{b}}{2\,\left(1+\overline{b}^2\right)}\, \frac{{C_M}^2}{I\,\omega}.
 \end{equation}
-A maximum tension condition is imposed on the cable whilst seeking to preserve the structural integrity of the kite (maximum stress, local buckling of the inflatable tubes, etc.) \cite{Desenclos2023MCM}. Denoting \(F_s\) the maximum tension, it is generally expressed as \(F_s=T_s\, S\), where \(T_s\) is a maximum wing loading independent of the kite’s surface area \(S\). Thus, the amplitude of the harmonic couple \(C_M\) can be expressed as follows:
+A maximum tension condition is imposed on the cable whilst seeking to preserve the structural integrity of the kite (maximum stress, local buckling of the inflatable tubes, etc.) \parencite{Desenclos2023MCM}. Denoting \(F_s\) the maximum tension, it is generally expressed as \(F_s=T_s\, S\), where \(T_s\) is a maximum wing loading independent of the kite’s surface area \(S\). Thus, the amplitude of the harmonic couple \(C_M\) can be expressed as follows:
 \begin{equation} \label{eq:C_M_PTO}
     C_M=T_s\, S\,a \sin(\theta_0).
 \end{equation}
-Furthermore, the pulsation \(\omega\) introduced in the simple formulation \eqref{eq:newton_arm_PTO} can be determined using a zero-mass model of the kite in crosswind flight \cite{Loyd1980,Leloup2014OE}. We consider line length \(\ell\) that are much greater than the arm length \(a\), so that \(r=\ell\) is a reasonable assumption. Futhermore, assuming a constant kite speed \(V_k=\lVert \dot{\boldsymbol{r}} \rVert\) along its figure-of-eight trajectory, equal to the value at the center \((x,y,z)=(\ell\,\sin(\theta_0),0,\ell\,\cos(\theta_0))\), it can be shown that 
+Furthermore, the pulsation \(\omega\) introduced in the simple formulation \eqref{eq:newton_arm_PTO} can be determined using a zero-mass model of the kite in crosswind flight \parencite{Loyd1980,Leloup2014OE}. We consider line length \(\ell\) that are much greater than the arm length \(a\), so that \(r=\ell\) is a reasonable assumption. Furthermore, assuming a constant kite speed \(V_k=\lVert \dot{\boldsymbol{r}} \rVert\) along its figure-of-eight trajectory, equal to the value at the center \((x,y,z)=(\ell\,\sin(\theta_0),0,\ell\,\cos(\theta_0))\), it can be shown that 
 \begin{equation} \label{eq:Vk_PTO}
     V_k=w_0\,\left(\frac{\ell\,\cos(\theta_0)}{z_0}\right)^{1/7}\,\sqrt{\left(1+G^2\right)\,{\sin(\theta_0)}^2-1},
 \end{equation}
@@ -44,13 +44,13 @@ At fixed inertia \(I\), the last term of the relationship \eqref{eq:power_PTO} r
 \begin{equation} \label{pto_optimality_constraint}
     b=I\,\omega,
 \end{equation}
-which gives the average power \(W_a = C_M^2/(4I\omega)\).
+which gives the average power \(\bar P = C_M^2/(4I\omega)\).
 For operating reasons, the magnitude of the angle \(\alpha\) is limited to \(\pi/2\). By~\eqref{eq:sol_alpha_PTO}, the amplitude is \(\overline{C_M}/B = C_M/(\omega\sqrt{I^2\omega^2+b^2})\), hence the condition
 \begin{equation} \label{eq:opti_I_PTO}
     \omega^2\qty(I^2\omega^2 + b^2) \geqslant \qty(\frac{2\,C_M}{\pi})^2,
 \end{equation}
 which depends on both parameters.
-With \(Z = I^2\omega^2+b^2\), the power~\eqref{eq:power_PTO} reads \(W_a = b\,C_M^2/(2Z)\).
+With \(Z = I^2\omega^2+b^2\), the power~\eqref{eq:power_PTO} reads \(\bar P = b\,C_M^2/(2Z)\).
 At fixed \(Z\), it increases with \(b\), that is as \(I\) decreases, and at fixed \(b\) it decreases with \(Z\): in this model, the inertia of the arm only costs power, and the supremum \(\pi C_M\omega/4\) is approached as \(I\to0\), with~\eqref{eq:opti_I_PTO} active.
 The inertia is bounded below by the structure of the arm, \(I\geq I_{\min}\), with \(I_{\min}\) the lower bound of \(I\) in Table~\ref{tab:opt_descr} (a tube that withstands the maximum tension of the lines).
 % I_min: src/optimization.jl, I_BOUNDS (the same bound as the optimization of Section 4)
@@ -60,16 +60,17 @@ As long as \(I_{\min} < \sqrt2\,C_M/(\pi\omega^2)\), which holds here, the condi
 \end{equation}
 where \(C_M\) and \(\omega\) are given by \eqref{eq:C_M_PTO} and \eqref{eq:Omega_PTO} respectively, which leads to the following average power:
 \begin{equation} \label{eq:opti_power_PTO_final}
-    W_a =\frac{\pi\,C_M\,\omega}{4}\sqrt{1-\varepsilon^2}.
+    \bar P =\frac{\pi\,C_M\,\omega}{4}\sqrt{1-\varepsilon^2}.
 \end{equation}
 The design \(b = I\omega\) with the smallest admissible \(I\), \(I = \sqrt2\,C_M/(\pi\omega^2)\), satisfies the constraint but gives only \(\pi C_M\omega/(4\sqrt2)\): the condition~\eqref{pto_optimality_constraint} is optimal at fixed \(I\), not jointly, and the optimum~\eqref{eq:opti_b_I_PTO} gives \(\sqrt2\sqrt{1-\varepsilon^2}\) times more power (Table~\ref{tab:pto}).
 Thus, the power take-off per unit area of kite \(pto\) by the KEEP device can be estimated as follows:
 \begin{equation} \label{eq:pto_PTO}
-    pto=\frac{W_a}{S}=\left(\frac{\pi^2\,\sin(\theta_0)\,\sqrt{\left(1+G^2\right)\,{\sin(\theta_0)}^2-1}}{2\,L_{81}}\right)\,\left(\frac{T_s\,a\,w_0}{\ell}\right)\,\left(\frac{\ell\,\cos(\theta_0)}{z_0}\right)^{1/7}\sqrt{1-\varepsilon^2}.
+    pto=\frac{\bar P}{S}=\left(\frac{\pi^2\,\sin(\theta_0)\,\sqrt{\left(1+G^2\right)\,{\sin(\theta_0)}^2-1}}{2\,L_{81}}\right)\,\left(\frac{T_s\,a\,w_0}{\ell}\right)\,\left(\frac{\ell\,\cos(\theta_0)}{z_0}\right)^{1/7}\sqrt{1-\varepsilon^2}.
 \end{equation}
 The maximum power take-off varies almost linearly with the glide ratio of the kite. The linear dependence of \(pto\) on wind speed \(w_0\) is due to the structural constraint \(T_s\). Without this constraint, the dependence of \(pto\) on wind speed \(w_0\) is normally of the third order, since the aerodynamic pressures – and therefore the wing loading  – are of the second order. The \(pto\) appears to increase linearly as the arm length \(a\) increases. The shorter the length of the line \(\ell\), the higher \(pto\) is, even if the wind speed at the height of the kite decreases. However, the inertia of the kite is not taken into account in this estimate of the power take-off. Taking it into account could alter the value of the pulsation \(\omega\) and, consequently, lead to an optimal value for the length of the line. Taking the nominal parameters of Table~\ref{tab:params}, the estimate~\eqref{eq:L81_PTO_approx} gives \(L_{81} \simeq \PtoLEightApprox\).
-The resulting optimal design~\eqref{eq:opti_b_I_PTO} of the arm and of the generator, and the power take-off~\eqref{eq:pto_PTO}, are given in Table~\ref{tab:pto}: they do not depend on whether expression~\eqref{eq:L81_PTO} or~\eqref{eq:L81_PTO_approx} is used for \(L_{81}\), and they are given as well for a glide ratio \(G = \GlideLow\), a value more typical of soft kites than the \(G = \GlideRef\) of Table~\ref{tab:params}.
+The resulting optimal design~\eqref{eq:opti_b_I_PTO} of the arm and of the generator, and the power take-off~\eqref{eq:pto_PTO}, are given in Table~\ref{tab:pto}: they change by less than \(1\%\) depending on whether expression~\eqref{eq:L81_PTO} or~\eqref{eq:L81_PTO_approx} is used for \(L_{81}\) (the estimate is \PtoLEightErr\,\% below the integral), and they are given as well for a glide ratio \(G = \GlideLow\), a value more typical of soft kites than the \(G = \GlideRef\) of Table~\ref{tab:params}.
 % QUESTION (PR #78, abavoil): justification and reference for G = 7 (code comment: L/D between 4 and 6)
+This estimate gives the kite its speed at the centre of the eight over the whole lap and keeps the tension at its maximum: it is an upper bound, which Section~\ref{sec:opt-power} compares with the power of the full model.
 
 
 \input{tables/table1}

@@ -6,7 +6,7 @@ At this inertia, the braking coefficient \(b\) satisfies the condition~\eqref{pt
 As the period \(T\) depends on \(b\), this condition is a fixed-point equation, solved by iterating \(b \leftarrow 2\pi I/T(b)\).
 % Units: the state and the parameters are in physical units (s, rad, rad/s); the code
 % (PointMassPara.build_vbpara) only rescales the parameters internally, with a, m and w0 kept physical.
-All the trajectories are integrated with the order-9 Verner method~\cite{Verner2010}, as implemented in DifferentialEquations.jl~\cite{rackauckas2017differentialequations}, with absolute and relative tolerances \(\IntTol\) unless specified otherwise.
+All the trajectories are integrated with the order-9 Verner method \parencite{Verner2010}, as implemented in DifferentialEquations.jl \parencite{rackauckas2017differentialequations}, with absolute and relative tolerances \(\IntTol\) unless specified otherwise.
 
 \subsection{Equilibria} \label{sec:analysis-equilibria}
 
@@ -34,12 +34,16 @@ All the equilibria are unstable.
 The two pairs with the kite near the centre of the eight have a real eigenvalue between \(\EqReCenterMin\) and \SI{\EqReCenterMax}{\per\second}, which repels the trajectories on a time scale of a tenth of a second; the two pairs with the kite near a tip have a pair of complex eigenvalues with real part between \(\EqReTipMin\) and \SI{\EqReTipMax}{\per\second}, an unstable oscillation.
 With an upwind arm, each equilibrium has one more unstable eigenvalue, real and small, than its downwind counterpart.
 None of the equilibria is a possible operating point of the device, which motivates the study of the periodic motions below.
-At every equilibrium, the eigenvector of the most unstable eigenvalue moves the kite along the eight, in \(\tau\) and \(\dot\tau\), while the arm stays at rest to first order: the main instability is that of the kite on its prescribed path, not that of the arm.
+At every equilibrium, the eigenvector of the most unstable eigenvalue moves the kite along the eight, in \(\tau\) and \(\dot\tau\), while the arm hardly moves (its components in the eigenvector are below \(\ArmWeightMax\%\) of those of the kite): the main instability is that of the kite on its prescribed path, not that of the arm.
 The additional, slow, unstable eigenvalue of the upwind equilibria is, on the contrary, a mode of the arm: the lines pull the tip of an arm pointing upwind, away from the kite, towards the pivot, and a small rotation of the arm is amplified, as for an inverted pendulum, whereas they stabilize an arm pointing downwind, towards the kite.
 Indeed, with the kite frozen and the tension held at its value at rest, linearizing~\eqref{eq:ddalpha} at the fold curve with~\eqref{eq:lever-arm} gives \(I\,\delta\ddot\alpha + b\,\delta\dot\alpha = k\,\delta\alpha\), with \(k = -a F_\ell\,(r/\ell)\sin\theta\cos(\phi-\alpha)\), positive for an upwind arm (\(\alpha = \phi+\pi\)) and negative for a downwind one (\(\alpha = \phi\)).
-The largest root of \(I s^2 + b s - k = 0\) is positive in the first case and negative in the second, and it matches the corresponding real eigenvalue of Table~\ref{tab:equilibria} within \(\PendRelErr\%\) at the four pairs of equilibria; with the small tension at rest and the large inertia of the arm, this instability is slow.
-Near the centre of the eight, it is static: the tangential component of the aerodynamic force and of the weight vanishes at the equilibrium, and a small displacement of the kite along the eight creates a tangential component in the direction of the displacement, which amplifies it on a time scale of a tenth of a second.
-Near a tip, it is an unstable oscillation along the eight: the motion of the kite changes its apparent wind, hence its aerodynamic force, in phase with its velocity, so that the aerodynamic force feeds the motion, as in crosswind flight.
+The largest root of \(I s^2 + b s - k = 0\) is positive in the first case and negative in the second; the other root is close to \(-b/I\).
+The two roots match two real eigenvalues of Table~\ref{tab:equilibria} within \(\PendRelErr\%\) at the four pairs of equilibria; with the small tension at rest and the large inertia of the arm, the instability of the arm is slow.
+Symmetrically, with the arm frozen, the motion of the kite along the eight obeys \(\delta\ddot\tau = k_\tau\,\delta\tau + c_\tau\,\delta\dot\tau\), with \(k_\tau = \partial\ddot\tau/\partial\tau\) and \(c_\tau = \partial\ddot\tau/\partial\dot\tau\) at the equilibrium, and the largest root of \(s^2 - c_\tau s - k_\tau = 0\) gives the dominant eigenvalue of Table~\ref{tab:equilibria} within \(\KiteRootErr\%\).
+At every equilibrium the velocity term destabilizes the kite, \(c_\tau > 0\): its motion along the eight changes its apparent wind, hence its aerodynamic force, in phase with its velocity, so that the aerodynamic force feeds the motion, as in crosswind flight.
+It is strongest near the centre of the eight, \(c_\tau\) between \(\KiteCCenterMin\) and \SI{\KiteCCenterMax}{\per\second}, against \(\KiteCTipMin\) to \SI{\KiteCTipMax}{\per\second} near a tip.
+The position term differs: near the centre, \(k_\tau\) between \(\KiteACenterMin\) and \SI{\KiteACenterMax}{\per\square\second} adds to the velocity term, and the growth is monotone (a real eigenvalue); near a tip, \(k_\tau\) between \(\KiteATipMin\) and \SI{\KiteATipMax}{\per\square\second} opposes it, and the growth oscillates (a complex pair).
+At the equilibrium, the component of the aerodynamic force and of the weight along the eight is balanced by the small component of the tension of the lines in this direction.
 
 \input{tables/table5}
 % web-code: src/analysis.jl#table5
@@ -73,7 +77,8 @@ The angle \(\tau\) is then monotone, and a period is a lap of the eight, along w
 \begin{figure}[htb]
     \centering
     \includegraphics{figs/time_series_4D}
-    \caption{Time series of the state \((\alpha, \tau, \dot\alpha, \dot\tau)\) over \SI{\TsDuration}{\second}, from the initial state \(\vb x_0^+\) (arm at rest along the wind, kite at the centre of the eight with \(\dot\tau > 0\)), for the parameters of Table~\ref{tab:params}.
+    \caption{Simulation over \SI{\TsDuration}{\second} from the initial state \(\vb x_0^+\) (arm at rest along the wind, kite at the centre of the eight with \(\dot\tau > 0\)), for the parameters of Table~\ref{tab:params}.
+    Top: the state, \(\alpha\), \(\tau\) modulo \(360^\circ\) (in \([-180^\circ, 180^\circ)\)), \(\dot\alpha\) and \(\dot\tau\) (labelled \(D(\alpha)\), \(D(\tau)\)), in degrees and degrees per second; middle: the instantaneous power \(P = b\dot\alpha^2\) of the generator and its average over the whole window, transient included (red line, \(\mathrm{Avg}(P)\), not the average power \SI{\LcPowerPlus}{\kilo\watt} of the cycle); bottom: the tension \(F_\ell\) of the lines.
     After a short transient of a few seconds, the same pattern repeats with the period \SI{\LcPeriodPlus}{\second}: the trajectory approaches the limit cycle with \(\dot\tau > 0\) studied in this section, along which the arm swings back and forth while the kite runs along the eight.}
     \label{fig:timeseries}
     % web-code: src/analysis.jl#time_series_4D
@@ -86,10 +91,10 @@ We study these motions on the Poincaré section
 which every trajectory along which \(\tau\) is monotone crosses once per lap.
 Let \(\varphi^t\) be the flow of \(f\), and \(\Delta t(\vb x) = \min\{t > 0 \mid \varphi^t(\vb x) \in \Sigma\}\) the time to the next crossing; the first return map is
 \begin{equation}
-    P : \vb x \in \Sigma \mapsto \varphi^{\Delta t(\vb x)}(\vb x) \in \Sigma,
+    \mathscr{P} : \vb x \in \Sigma \mapsto \varphi^{\Delta t(\vb x)}(\vb x) \in \Sigma,
 \end{equation}
 and \(\Sigma\) is parametrized by \((\alpha, \dot\alpha, \dot\tau)\).
-A periodic orbit with one lap per period is a fixed point of \(P\); equivalently, its initial state \(\vb x(0) = (\alpha_0, 0, \dot\alpha_0, \dot\tau_0)\) and its period \(T\) solve the boundary value problem
+A periodic orbit with one lap per period is a fixed point of \(\mathscr{P}\); equivalently, its initial state \(\vb x(0) = (\alpha_0, 0, \dot\alpha_0, \dot\tau_0)\) and its period \(T\) solve the boundary value problem
 \begin{equation} \label{eq:cycle-bvp}
     \vb x(T) = \vb x(0) + (0, \pm 2\pi, 0, 0), \qquad \dot{\vb x} = f(\vb x),
 \end{equation}
@@ -97,9 +102,9 @@ four equations for the four unknowns \((\alpha_0, \dot\alpha_0, \dot\tau_0, T)\)
 The crossings of \(\Sigma\) are located during the integration by an event function (the continuous callbacks of DifferentialEquations.jl) and evaluated on the dense output of the integrator.
 A limit cycle is computed in two steps: the trajectory from \(\vb x_0^\pm\) is integrated until two successive crossings agree within \(10\times\IntTol\), and this approximation of the fixed point is refined by Newton's method on~\eqref{eq:cycle-bvp}, the Jacobian being obtained by forward-mode \ac{ad} through the integrator.
 
-The iterates \(\vb x_{i+1} = P(\vb x_i)\) converge to the fixed point \(\vb x_\infty\), computed by Newton's method as above, exponentially (Fig.~\ref{fig:limit_cycle_convergence}, integrated with tolerance \(\ConvTol\)): averaged over laps \(\ConvLapFirst\) to \(\ConvLapLast\), the distance to the fixed point is divided by about \(10^{\ConvRatePlus}\) (\(\dot\tau > 0\)) or \(10^{\ConvRateMinus}\) (\(\dot\tau < 0\)) at each lap, until it stalls near \(\ConvTol\).
+The iterates \(\vb x_{i+1} = \mathscr{P}(\vb x_i)\) converge to the fixed point \(\vb x_\infty\), computed by Newton's method as above, exponentially (Fig.~\ref{fig:limit_cycle_convergence}, integrated with tolerance \(\ConvTol\)): averaged between returns \(\ConvLapFirst\) and \(\ConvLapLast\) to \(\Sigma\), the distance to the fixed point is divided by about \(10^{\ConvRatePlus}\) (\(\dot\tau > 0\)) or \(10^{\ConvRateMinus}\) (\(\dot\tau < 0\)) at each lap, until it stalls near \(\ConvFloor\), the rounding level.
 This rate is explained by the Floquet multipliers of the cycles, the eigenvalues of the monodromy matrix \(\partial\varphi^T/\partial\vb x\) at \(\vb x_\infty\), computed by \ac{ad} through the integrator.
-One multiplier is trivially \(1\), the derivative along the flow, which the computation recovers to within \(\FloquetTrivialErr\); the other three are the eigenvalues of the derivative of \(P\).
+One multiplier is trivially \(1\), the derivative along the flow, which the computation recovers to within \(\FloquetTrivialErr\); the other three are the eigenvalues of the derivative of \(\mathscr{P}\).
 The largest of them is real, of modulus \(\FloquetPlus\) (\(\dot\tau > 0\)) and \(\FloquetMinus\) (\(\dot\tau < 0\)), that is \(10^{-\FloquetRatePlus}\) and \(10^{-\FloquetRateMinus}\): it sets the asymptotic rate of convergence.
 The other two form a complex pair of smaller modulus, \(10^{-\FloquetPairRatePlus}\) and \(10^{-\FloquetPairRateMinus}\); this faster, oscillating component makes the ratio of two successive distances vary from one lap to the next around the asymptotic value, and the mean rates above agree with the Floquet rates within \(\ConvRateGap\) decade per lap.
 Both cycles are therefore strongly attracting: a perturbation is damped by more than two orders of magnitude at each lap.
@@ -107,28 +112,29 @@ Both cycles are therefore strongly attracting: a perturbation is damped by more 
 \begin{figure}[htb]
     \centering
     \includegraphics{figs/limit_cycle_convergence}
-    \caption{Convergence to the fixed point of the first return map, for \(\dot\tau > 0\) (left) and \(\dot\tau < 0\) (right): distance from the \(i\)-th crossing of \(\Sigma\) to the fixed point computed by Newton's method, as a function of the number of laps of the eight (a lap is a sweep of \(\tau\) over \(2\pi\)).
-    The linear trend in log scale shows an exponential convergence: on average over laps \(\ConvLapFirst\) to \(\ConvLapLast\), the distance is divided by about \(10^{\ConvRatePlus}\) (\(\dot\tau > 0\)) or \(10^{\ConvRateMinus}\) (\(\dot\tau < 0\)) at each lap, until it stalls near the tolerance \(\ConvTol\) of this integration (the other computations of this section use \(\IntTol\)).}
+    \caption{Convergence to the fixed point of the first return map, for \(\dot\tau > 0\) (left) and \(\dot\tau < 0\) (right): distance to the fixed point computed by Newton's method of the state on \(\Sigma\) after \(i\) laps of the eight (a lap is a sweep of \(\tau\) over \(2\pi\); \(i = 0\) is the initial state \(\vb x_0^\pm\)), as a function of \(i\).
+    The linear trend in log scale shows an exponential convergence: on average between laps \(\ConvLapFirst\) and \(\ConvLapLast\) (black line), the distance is divided by about \(10^{\ConvRatePlus}\) (\(\dot\tau > 0\)) or \(10^{\ConvRateMinus}\) (\(\dot\tau < 0\)) at each lap, until it stalls near \(\ConvFloor\), the rounding level of this integration at tolerance \(\ConvTol\) (the other computations of this section use \(\IntTol\)).}
     \label{fig:limit_cycle_convergence}
     % web-code: src/analysis.jl#limit_cycle_convergence
 \end{figure}
 
 The two limit cycles, one for each direction of travel of the kite along the eight, are close but distinct (Fig.~\ref{fig:yz_limit_cycle}).
 Their periods are \SI{\LcPeriodPlus}{\second} (\(\dot\tau > 0\)) and \SI{\LcPeriodMinus}{\second} (\(\dot\tau < 0\)), and their average powers \SI{\LcPowerPlus}{\kilo\watt} and \SI{\LcPowerMinus}{\kilo\watt}.
-Along them, the arm swings by at most \ang{\LcAlphaMaxPlus} and \ang{\LcAlphaMaxMinus} from the downwind direction, within the operating limit \(\abs{\alpha} \leq \pi/2\) of Section~\ref{sec:1D-PTO}.
+Along them, the arm swings by at most \SI{\LcAlphaMaxPlus}{\degree} and \SI{\LcAlphaMaxMinus}{\degree} from the downwind direction, within the operating limit \(\abs{\alpha} \leq \pi/2\) of Section~\ref{sec:1D-PTO}.
 The cycle with \(\dot\tau > 0\) is the starting point of the optimization of Section~\ref{sec:optimization}.
 The symmetry~\eqref{eq:symmetry} preserves the sign of \(\dot\tau\), so that it maps each cycle onto a cycle with the same direction of travel, and does not exchange the two cycles.
 No other symmetry of the system relates them.
 A spatial symmetry of the model is an isometry that fixes the pivot \(O\) and preserves gravity, the wind field \(\vb w(z)\), the circle \(\mathscr{A}\) of the arm and the eight \(\mathscr{E}\).
 Preserving \(\vu z\) and the altitude \(z\), on which the shear depends, it is a rotation about \(\vu z\) or a reflection through a vertical plane; preserving the direction \(\vu x\) of the wind, it is the identity or the reflection through \((O,\vu x,\vu z)\), which induces \(\sigma\).
 Both keep the direction of travel along \(\mathscr{E}\), since \(\sigma\) shifts \(\tau\) by \(\pi\).
-A map of \(\mathscr{E}\) onto itself that reverses its direction, \(\tau\mapsto\pi-\tau\) or \(\tau\mapsto-\tau\), exchanges \(\theta_0+\delta\) with \(\theta_0-\delta\), that is a kite climbing through the centre of the eight with a kite diving through it; it is not induced by an isometry, as gravity and the shear distinguish the two.
+A map of \(\mathscr{E}\) onto itself that reverses its direction, \(\tau\mapsto\pi-\tau\) or \(\tau\mapsto-\tau\), exchanges \(\theta_0+\delta\) with \(\theta_0-\delta\), that is a kite climbing through the centre of the eight with a kite diving through it; it is not induced by an isometry, since the centre of the eight is not in a plane of symmetry of the wind (\(\theta_0 \ne \pi/2\)), and gravity and the shear add to this asymmetry.
 Time reversal, \(t\mapsto-t\), which also reverses the direction of travel, is not a symmetry either, because of the dissipation by the generator and by the aerodynamic drag.
 Each cycle is in fact invariant under~\(\sigma\): \(\sigma(\vb x(t)) = \vb x(t + T/2)\), to within \(\SigmaGap\) along the cycle, so that the second half of a lap is the mirror image of the first through the plane of the wind.
 The lines remain taut along both cycles, as required in Section~\ref{sec:model-forces}, with a tension between \SI{\LcTensionMinPlus}{\kilo\newton} and \SI{\LcTensionMaxPlus}{\kilo\newton} (\(\dot\tau > 0\)), and between \SI{\LcTensionMinMinus}{\kilo\newton} and \SI{\LcTensionMaxMinus}{\kilo\newton} (\(\dot\tau < 0\)).
 The cycle with \(\dot\tau > 0\), along which the kite dives through the centre of the eight and climbs on its sides, has the longer period and produces the larger power.
 Over a lap, gravity does no net work, so that the power of the generator equals that of the aerodynamic force, \(\vb F_a\vdot\dot{\vb r} = \vb F_a\vdot\vb w - \vb F_a\vdot\vb w_a\): the power taken from the wind minus the power dissipated by the drag (the lift is normal to the apparent wind).
-Diving at the tips of the eight, the kite of the cycle with \(\dot\tau < 0\) is accelerated there by gravity: its mean speed near the tips is \SI{\LcSpeedTipMinus}{\meter\per\second}, against \SI{\LcSpeedTipPlus}{\meter\per\second} for \(\dot\tau > 0\), and \SI{\LcSpeedMinus}{\meter\per\second} against \SI{\LcSpeedPlus}{\meter\per\second} over the lap.
+The kite of the cycle with \(\dot\tau < 0\), which dives at the tips of the eight, is the faster one: its mean speed near the tips is \SI{\LcSpeedTipMinus}{\meter\per\second}, against \SI{\LcSpeedTipPlus}{\meter\per\second} for \(\dot\tau > 0\), and \SI{\LcSpeedMinus}{\meter\per\second} against \SI{\LcSpeedPlus}{\meter\per\second} over the lap.
+Gravity only explains part of this difference: without gravity (same design and braking coefficient), the gap between the speeds near the tips goes from \SI{\LcTipGap}{\meter\per\second} to \SI{\LcTipGapNoG}{\meter\per\second}, and without gravity nor shear the two cycles still differ, with a power gap of \SI{\LcPowerGapFlat}{\kilo\watt} against \SI{\LcPowerGap}{\kilo\watt}; the asymmetry between the two directions of travel is mostly geometric.
 The faster kite meets a stronger apparent wind, and takes more power from the wind, \SI{\LcCaptureMinus}{\kilo\watt} against \SI{\LcCapturePlus}{\kilo\watt}, but its drag dissipates more, \SI{\LcLossMinus}{\kilo\watt} against \SI{\LcLossPlus}{\kilo\watt}: the extra speed costs more than it brings, and the slower cycle, with \(\dot\tau > 0\), delivers the larger power.
 
 \begin{figure}[htb]

@@ -264,8 +264,7 @@ the data ranges used to share the y axes.
 function time_series_panels(sol; N=500)
     ts = range(sol.t[1], sol.t[end], N)
     q_ts = reduce(hcat, sol.(ts))'  # interpolated states on the grid
-    τm = mod.(q_ts[:, 2], 2π) .- π
-    @assert all(-π .<= τm .< π)
+    τm = mod.(q_ts[:, 2] .+ π, 2π) .- π  # τ mod 2π, in [-π, π)
     @assert all(diff(τm) .< π)  # τ is monotonically increasing through the wraps
     one_period = abs(abs(q_ts[end, 2] - q_ts[1, 2]) - 2π) <= 1e-3
 
@@ -325,7 +324,7 @@ function time_series_legends(row_px)
     return (states=time_series_legend(("α", "τ mod 360°", "D(α)", "D(τ)"),
         ((; c=1), (; c=2), (; c=3), (; c=4)), row_px),
         power=time_series_legend(("P", "Avg(P)"), ((; c=:black), (; c=:red)), row_px),
-        tension=time_series_legend(("T",), ((; c=5),), row_px))
+        tension=time_series_legend(("Fℓ",), ((; c=5),), row_px))
 end
 
 "Time series of one simulation `sol`, one hand-drawn legend per row."
@@ -390,4 +389,29 @@ function plot_time_series_grid(sols; N=500, legend_width=0.22, titles=false)
         [q.tension for q in panels]..., leg.tension;
         layout=grid(length(heights), n + 1; heights=heights, widths=widths),
         link=:x, size=sz)
+end
+
+# --- Claims of the text ---
+# Each qualitative claim of the text (increase/decrease, "close to", "is real", ...) is
+# checked where its numbers are computed. A failed claim warns at once and is recorded;
+# `check_claims` then raises an error at the end of the section in a full run (the
+# outputs are written, but the run fails, so that CI shows the claim to revise), and
+# only warns in a --fast run. Defined once, as helpers.jl is included by every section.
+isdefined(@__MODULE__, :FAILED_CLAIMS) || (global FAILED_CLAIMS = String[])
+
+"Check a claim of the text: warn and record it when `ok` is false; return `ok`."
+function claim(ok::Bool, msg::AbstractString; data...)
+    ok && return true
+    @warn "claim of the text not satisfied: $msg" data...
+    push!(FAILED_CLAIMS, msg)
+    return false
+end
+
+"End of a section: error (full run) or warn (fast run) if a claim of the text failed."
+function check_claims(section; fast::Bool)
+    isempty(FAILED_CLAIMS) && return nothing
+    msg = "$section: $(length(FAILED_CLAIMS)) claim(s) of the text not satisfied: " * join(FAILED_CLAIMS, "; ")
+    empty!(FAILED_CLAIMS)
+    fast ? (@warn msg) : error(msg)
+    return nothing
 end

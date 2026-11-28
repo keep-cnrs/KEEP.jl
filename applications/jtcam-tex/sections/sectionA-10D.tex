@@ -2,8 +2,8 @@
 \section{10D model} \label{sec:model10D}
 \subsection{Model description}
 % QUESTION (PR #78, abavoil): which work of Diehl is meant? (his PhD thesis, doi:10.11588/heidok.00001659, is on real-time optimization of process plants, not kites)
-In this appendix, we describe the model designed by Alain Nême inspired by the PhD thesis of Fagiano~\cite{Fagiano2009PhD} and by the work of Diehl. 
-The objective is to have an ODE that does not involve a control to simulate a kite flying horizontal eights, or lemniscates, while the arm extracts energy from the system.
+In this appendix, we describe the model designed by Alain Nême inspired by the PhD thesis of \textcite{Fagiano2009PhD} and by the work of Diehl. 
+The objective is to have an \ac{ode} that does not involve a control to simulate a kite flying horizontal eights, or lemniscates, while the arm extracts energy from the system.
 The kite $K$ is attached to the tip of a rotating arm $A$ of length $a$ with four lines of length $\ell$ (assumed constant), the arm rotates around $\vu z$ at the origin $O$.
 
 \subsection{Static and kinematics}
@@ -91,8 +91,8 @@ The lift $L$ and drag $D$ of the kite are respectively
 \end{align}
 %
 where $S$ is the surface of the kite, $\rho_a$ is the density of the air and $C_L$ and $C_D$ the lift and drag coefficients.
-Using the lift-to-drag ratio $f = L / D$, we get the simpler $D = L/f$.
-realistically, $C_L$ and $C_D$ should depend on the angle of incidence, but we don't model this angle and assume of value of $0$.
+Using the lift-to-drag ratio $G = L / D$, we get the simpler $D = L/G$.
+Realistically, $C_L$ and $C_D$ should depend on the angle of incidence; we do not model this angle and take both coefficients constant.
 To determine the direction of the lift and drag forces, we assume that the chord of the kite is aligned with the apparent wind, and that its leading edge is perpendicular to the lines, which completely determines the orientation of the kite.
 Let us define $\vu k_b$ the unit vector aligned with the chord pointing to the \emph{back} of the kite, $\vu k_r$ the unit vector aligned with the leading edge pointing to the \emph{right} of the kite, and $\vu k_t$ the unit vector normal to the surface of the kite pointing to its \emph{top}.
 We have :
@@ -110,19 +110,19 @@ We then obtain the aerodynamic forces of the kite
 % TODO SCHEMA pour top bottom right dans la perspective du kite
 
 To assess the impact of line length on the performance of the device, we also need to model the drag of the lines.
-Let us first define the apparent wind of the lines at distance $\lambda$ from the attachment point $A$:
+Let us first define the apparent wind of the lines at distance $\xi$ from the attachment point $A$, where $z$ is the altitude of the kite (the altitude of the point of the lines varies linearly from $0$ at $A$ to $z$ at $K$):
 \begin{equation}
-    \vb w_{a,\ell}(\lambda) = \vb w\qty(\frac{\lambda}{\ell} K_z) - \frac{\lambda}{\ell} \dot{\vb r} - \qty(1 - \frac{\lambda}{\ell}) \dot{\vb a},
+    \vb w_{a,\ell}(\xi) = \vb w\qty(\frac{\xi}{\ell} z) - \frac{\xi}{\ell} \dot{\vb r} - \qty(1 - \frac{\xi}{\ell}) \dot{\vb a},
 \end{equation}
 %
-and $\vu w_a = \frac{\vb w_a}{\norm{\vb w_a}}$ is its unit vector.
+and $\vu w_{a,\ell} = \vb w_{a,\ell}/\norm{\vb w_{a,\ell}}$ its unit vector.
 Let \(\theta_a\) be the angle between the lines and the apparent wind: \(\hat{\boldsymbol{\ell}} \cdot \vu w_{a,\ell} = \cos(\theta_a)\), so that \(\sin(\theta_a) = \sqrt{1 - (\hat{\boldsymbol{\ell}} \cdot \vu w_{a,\ell})^2}\).
 % QUESTION (PR #78, abavoil): projected area (drag in sin theta_a) or cross-flow principle (sin^2 theta_a)? The code (PointMass4._forces) uses the cross-flow form below.
-Following the cross-flow principle, the drag of an element of line of length \(\dd{\lambda}\) and diameter \(d_\ell\) depends only on the component of the apparent wind orthogonal to the lines, \(\vb w_{a,\ell}^\perp = \vb w_{a,\ell} - (\hat{\boldsymbol{\ell}} \cdot \vb w_{a,\ell})\,\hat{\boldsymbol{\ell}}\), of norm \(\norm{\vb w_{a,\ell}}\sin(\theta_a)\), and is directed along it.
+Following the cross-flow principle, the drag of an element of line of length \(\dd{\xi}\) and diameter \(d_\ell\) depends only on the component of the apparent wind orthogonal to the lines, \(\vb w_{a,\ell}^\perp = \vb w_{a,\ell} - (\hat{\boldsymbol{\ell}} \cdot \vb w_{a,\ell})\,\hat{\boldsymbol{\ell}}\), of norm \(\norm{\vb w_{a,\ell}}\sin(\theta_a)\), and is directed along it.
 The drag of the \(n = 4\) lines with drag coefficient \(C_{D,\ell}\) is
 \begin{equation}
     \vb D_\ell
-    = \bigintssss \limits_{\lambda = 0}^{\lambda = \ell} \frac{1}{2} n d_\ell \rho_a C_{D,\ell} \norm{\vb w_{a,\ell}^\perp(\lambda)}\, \vb w_{a,\ell}^\perp(\lambda) \dd{\lambda}
+    = \bigintssss \limits_{\xi = 0}^{\xi = \ell} \frac{1}{2} n d_\ell \rho_a C_{D,\ell} \norm{\vb w_{a,\ell}^\perp(\xi)}\, \vb w_{a,\ell}^\perp(\xi) \dd{\xi}
     = \frac{1}{2} n \ell d_\ell \rho_a C_{D,\ell} \int \limits_{\xi=0}^{\xi=1} \norm{\vb w_{a,\ell}^\perp(\ell \xi)}\, \vb w_{a,\ell}^\perp(\ell \xi) \dd{\xi}.
 \end{equation}
 %
@@ -160,7 +160,7 @@ Also, for computing the cross-product, let us rewrite the vectors $\vu a$ and $\
 %
 Let us now compute the cross-product:
 \begin{equation}
-    \vu z \cdot (F_\ell \vu a \times \hat{\boldsymbol{\ell}}) = 1 \cdot \sin(\theta_\ell) \sin(\phi_\ell) - 0 \cdot \sin(\theta_\ell) \cos(\phi_\ell) = \sin(\theta_\ell) \sin(\phi_\ell),
+    \vu z \cdot (\vu a \times \hat{\boldsymbol{\ell}}) = 1 \cdot \sin(\theta_\ell) \sin(\phi_\ell) - 0 \cdot \sin(\theta_\ell) \cos(\phi_\ell) = \sin(\theta_\ell) \sin(\phi_\ell),
 \end{equation}
 %
 from which we finally get the expression for the effective torque of the lines:
@@ -178,7 +178,7 @@ from which we compute $\vb F_\ell$, directed by $-\hat{\boldsymbol{\ell}}$:
 \begin{equation} \label{eq:f_lines-10D}
     \vb F_\ell = \frac{-I \ddot \alpha - b \dot \alpha}{a \sin(\theta_\ell) \sin(\phi_\ell)} \hat{\boldsymbol{\ell}}.
 \end{equation}
-In the above, the lever arm of the tension is $a \sin(\theta_\ell) \sin(\phi_\ell)$. For $\sin(\theta_\ell)$ to be zero, the kite would have to fly underground directly below the tip of the arm, which won't happen, or directly above it, which also won't happen if $\theta_0 - \Delta \theta > 0$, \emph{cf}. \eqref{eq:lhat-10D}, which is verified for realistic values of $\theta_0$ and $\Delta \theta$.
+In the above, the lever arm of the tension is $a \sin(\theta_\ell) \sin(\phi_\ell)$. For $\sin(\theta_\ell)$ to be zero, the kite would have to fly underground directly below the tip of the arm, which won't happen, or directly above it, which won't happen either if $\theta_0 - \Delta \theta > \arctan(a/\ell)$, the polar angle of the kite when it is above the tip of the arm, \emph{cf}. \eqref{eq:lhat-10D}, which is verified for realistic values of $\theta_0$ and $\Delta \theta$.
 % TODO better explanation?
 % TODO define when it breaks: when does proj_xy(K) equal A?
 With a typical choice of parameters the kite will never fly directly above the tip of the arm, thus $\sin(\theta_\ell) > 0$ at all times.
@@ -195,7 +195,7 @@ The cone has two tangent vectors $\pdv{\vb r}{r}$ and $\pdv{\vb r}{\tau}$, there
     \vb F_c \cdot \pdv{\vb r}{\tau} = 0.
 \end{cases}\end{equation}
 
-\subsection{applying Newton's second law to the kite}
+\subsection{Applying Newton's second law to the kite}
 
 Newton's second law applied to the kite's center of mass gives
 \begin{equation} \label{eq:newton_kite_10D}
@@ -230,9 +230,9 @@ The acceleration of the kite $\ddot{\vb r}$ obtained by differentiating twice it
         -\sin(\theta) \dot \theta
     \end{pmatrix} \\
     &= \begin{pmatrix}
-        \sin(\theta) \cos(\phi) \dot r + \cos(\theta) \cos(\phi) \dot \theta - \sin(\theta) \sin(\phi) \dot \phi \\
-        \sin(\theta) \sin(\phi) \dot r + \cos(\theta) \sin(\phi) \dot \theta + \sin(\theta) \cos(\phi) \dot \phi \\
-        \cos(\theta) \dot r - \sin(\theta) \dot \theta
+        \sin(\theta) \cos(\phi) \dot r + r \cos(\theta) \cos(\phi) \dot \theta - r \sin(\theta) \sin(\phi) \dot \phi \\
+        \sin(\theta) \sin(\phi) \dot r + r \cos(\theta) \sin(\phi) \dot \theta + r \sin(\theta) \cos(\phi) \dot \phi \\
+        \cos(\theta) \dot r - r \sin(\theta) \dot \theta
     \end{pmatrix},
 \end{split}\end{equation}
 %
@@ -242,10 +242,10 @@ The acceleration of the kite $\ddot{\vb r}$ obtained by differentiating twice it
 %
 % TODO continue developing to have the full expression of ddot OK?
 %
-The three forces $\vb F_g$, $\vb F_a(\vq, \dq)$, and a$\vb F_\ell(\vq, \dq, \ddq)$ are developed in \eqref{eq:f_grav_10D}, \eqref{eq:f_aero_10D}, and \eqref{eq:f_lines-10D} respectively.
+The three forces $\vb F_g$, $\vb F_a(\vq, \dq)$, and $\vb F_\ell(\vq, \dq, \ddq)$ are developed in \eqref{eq:f_grav_10D}, \eqref{eq:f_aero_10D}, and \eqref{eq:f_lines-10D} respectively.
 
-We have written every quantity in \eqref{eq:f_cone_newton_10D} explicitly in terms of $\vq$, $\dq$, and $\ddq$, thus \eqref{eq:f_cone_constraint_10D} is a system of two second order \ac{ode}s in $\vq \in \R^5$.
-By combining \eqref{eq:f_cone_constraint_10D} and \eqref{eq:loop_closure_function}, we obtain the following system of two implicit second order \ac{ode}s and three algebraic equations (or constraints):
+We have written every quantity in \eqref{eq:f_cone_newton_10D} explicitly in terms of $\vq$, $\dq$, and $\ddq$, thus \eqref{eq:f_cone_constraint_10D} is a system of two second order \acp{ode} in $\vq \in \R^5$.
+By combining \eqref{eq:f_cone_constraint_10D} and \eqref{eq:loop_closure_function}, we obtain the following system of two implicit second order \acp{ode} and three algebraic equations (or constraints):
 %
 \begin{equation}\begin{cases}
     \vb F_c(\vq, \dq, \ddq) \cdot {\pdv{\vb r}{r}}(\vq) = 0 \\
@@ -272,9 +272,9 @@ with
 \end{equation}
 
 \subsection{Numerical solving}
-The system found in \eqref{eq:dae} consists of two \ac{ode}s and three algebraic equations of $\vq : t \mapsto \vq(t) \in \R^5$, therefore it is a \ac{dae}.
-The first step toward a solution is to reduce it to a system of \ac{ode}s, which is called index reduction.
-It consists in differentiating the algebraic equations with respect to time until we have a system of \ac{ode}s, while adding initial conditions to keep the original algebraic equations valid at all times.
+The system found in \eqref{eq:dae} consists of two \acp{ode} and three algebraic equations of $\vq : t \mapsto \vq(t) \in \R^5$, therefore it is a \ac{dae}.
+The first step toward a solution is to reduce it to a system of \acp{ode}, which is called index reduction.
+It consists in differentiating the algebraic equations with respect to time until we have a system of \acp{ode}, while adding initial conditions to keep the original algebraic equations valid at all times.
 The algebraic equation $\vb g(\vq) = 0$ is reduced to
 \begin{equation}\begin{cases} \dg(\vq, \dq) = 0 \\ \vb g(\vq(t_0)) = 0,\end{cases}\end{equation}
 and differentiating a second time yields
@@ -282,14 +282,14 @@ and differentiating a second time yields
 which also exhibits three new algebraic equations that were previously hidden: $\dg(\vq, \dq) = 0$, \emph{i.e.} not only must the configuration be consistent, but the velocities as well.
 % TODO Show the differentiation of g?
 In our particular case, \emph{two} differentiation steps are required, thus we are working with an \emph{index $2$} \ac{dae}.
-By doing so, our system is reduced to $5$ second order \ac{ode}s and $6$ initial conditions:
+By doing so, our system is reduced to $5$ second order \acp{ode} and $6$ initial conditions:
 \begin{equation}\begin{cases}
     \vb f(\vq, \dq, \ddq) = 0_{\R^2} \\
     \ddg(\vq, \dq, \ddq) = 0_{\R^3} \\
     \dg(\vq(t_0), \dq(t_0)) = 0_{\R^3} \\
     \vb g(\vq(t_0)) = 0_{\R^3},
 \end{cases}\end{equation}
-We introduce $v = \dq$ and rewrite this previous system with only first order \ac{ode}s and initial conditions:
+We introduce $v = \dq$ and rewrite this previous system with only first order \acp{ode} and initial conditions:
 \begin{equation}\begin{cases}
     \vb f(\vq, \vb v, \dot{\vb v}) = 0_{\R^2} \\
     \ddg(\vq, \vb v, \dot{\vb v}) = 0_{\R^3} \\
@@ -307,10 +307,10 @@ To make the solving easier, we set
 and let the user choose $(\tau(t_0), \dot \tau) \in \R^2$.
 We again use a symbolic solver to determine the rest of the initial conditions as a function of $(\tau(t_0), \dot \tau(t_0))$.
 
-We can finally solve the system numerically using an \ac{ode} solver such as the Runge--Kutta 5(4) pair of Tsitouras~\cite{tsitouras2011rk54} to get the trajectory shown on the left pane of Fig.~\ref{fig:traj-10D}.
+We can finally solve the system numerically using an \ac{ode} solver such as the Runge--Kutta 5(4) pair of Tsitouras \parencite{tsitouras2011rk54} to get the trajectory shown on the left pane of Fig.~\ref{fig:traj-10D}.
 
 On the left pane, over a short horizon, $\vb a + \boldsymbol{\ell}$ seems to coincide with $\vb r$; yet on the middle pane, by integrating for longer, the two trajectories diverge.
-Even though we initialize such that $\dg(\vq(t_0)) = 0$ and the \ac{ode} part enforces $\ddg(\vq, \vb v, \dot{\vb v}) = 0$, the slight integration error made at each time step accumulate and make $\dg$, and eventually $\vb g$, drift away from zero (Fig.~\ref{fig:residuals-10D}).
+Even though we initialize such that $\dg(\vq(t_0), \vb v(t_0)) = 0$ and the \ac{ode} part enforces $\ddg(\vq, \vb v, \dot{\vb v}) = 0$, the slight integration error made at each time step accumulate and make $\dg$, and eventually $\vb g$, drift away from zero (Fig.~\ref{fig:residuals-10D}).
 % TODO runtime
 
 \subsection{Limitations of this approach}
@@ -331,7 +331,8 @@ Another limitation of this approach include the reliance on an external symbolic
     \centering
     \includegraphics[width=\textwidth]{figs/trajectory_10D_short_long_cb}
     \caption{Trajectory of the kite for the 10D model of this appendix, integrated with a loose tolerance (\(10^{-3}\)) to exacerbate the drift: over a short horizon (left), over a long horizon (middle), and over the same long horizon with the callback that projects the state on the constraint manifold (right).
-    Without the callback, the position of the kite given by \(\vb r\) and the one given by \(\vb a + \boldsymbol{\ell}\) drift apart, since the algebraic constraints are only enforced through their second derivative; with the callback, they stay consistent.}
+    The legend entries are the two positions of the kite that the five configuration variables give: \(K1(R, \tau)\) is \(\vb r\), computed from the radial distance (written \(R\) in the legend, \(r\) in the text) and \(\tau\), and \(K2(\alpha, \theta_\ell, \phi_\ell)\) is \(\vb a + \boldsymbol{\ell}\), computed from the angle of the arm and the angles of the lines; \(A(\alpha)\) is the tip of the arm, and the grey segments are the arm and the lines.
+    Without the callback, the two positions of the kite drift apart, since the algebraic constraints are only enforced through their second derivative; with the callback, they stay consistent.}
     \label{fig:traj-10D}
     % web-code: src/numerics_10d.jl#setup_10d src/numerics_10d.jl#traj_10d
 \end{figure}
@@ -345,6 +346,6 @@ Another limitation of this approach include the reliance on an external symbolic
     % web-code: src/numerics_10d.jl#setup_10d src/numerics_10d.jl#residuals_10d
 \end{figure}
 
-As previously mentioned, this model has five states but only two degrees of freedom; this observation motivates the main result of the paper, which is a whole rewrite of the model by having only two states and no configuration constraint.
+As previously mentioned, this model has five configuration variables but only two degrees of freedom; this observation motivates the main result of the paper, which is a whole rewrite of the model by having only two configuration variables and no configuration constraint.
 The pure \ac{ode} form makes the analytical work much easier, the numerical solution has no drift and is computed much faster because of the reduced number of dimensions, no symbolic solver is required, nor is a callback.
 
