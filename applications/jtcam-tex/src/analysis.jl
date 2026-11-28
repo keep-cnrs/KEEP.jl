@@ -531,7 +531,7 @@ function run_analysis(; fast::Bool=false)
     scatter!([NaN], [NaN]; theme.eq_legend..., label="Equilibrium")
     plot!(widen=1.06)
     plot!(leftmargin=6Plots.mm, bottommargin=5Plots.mm, rightmargin=5Plots.mm,
-        topmargin=5Plots.mm, size=plot_size(1, 1.14))
+        topmargin=5Plots.mm, size=plot_size(1.5, 2))  # full text width
     append!(files, save_figure(current(), "equilibria_phase_space"))
 
     ss_downwind = [_ss for _ss in ss if cos(_ss[1]) > 0]
@@ -609,7 +609,7 @@ function run_analysis(; fast::Bool=false)
     xticks!(l, xticks_, [f"{t:.1f}" for t in xticks_])
     yticks!(l, yticks_, [f"{t:.1f}" for t in yticks_])
     plot!(l, tickfontsize=TICKFONTSIZE - 1)
-    plot!(; leftmargin=5Plots.mm, bottommargin=5Plots.mm, size=plot_size(2 / 3, 1))
+    plot!(; leftmargin=5Plots.mm, bottommargin=5Plots.mm, size=plot_size(4 / 3, 2))  # full text width
     append!(files, save_figure(current(), "yz_limit_cycles"))
 
     ## Numbers of the text: equilibria, cycles, inventory

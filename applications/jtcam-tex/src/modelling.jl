@@ -78,7 +78,7 @@ function run_modelling(; fast::Bool=false)
     plot!([]; longitude_pars..., lw=default(:lw))
     plot!([]; latitude_pars..., lw=default(:lw))
     plot!(leftmargin=-4Plots.mm, rightmargin=-20Plots.mm)
-    plot!(size=plot_size(1, 1.06))
+    plot!(size=plot_size(1.5, 2))  # full text width
     # one tick at each end of each axis, plus 0 when it is interior
     plot!(fig, xticks=edge_ticks(fig[1], :x; include_zero=true),
         yticks=edge_ticks(fig[1], :y; include_zero=true),
@@ -112,7 +112,7 @@ function run_modelling(; fast::Bool=false)
     quiver!([0], [0], quiver=([-dx], [dy]), c=down_col)
     annotate!(dx - 0.05, -dy - 0.25, (raw"$\dot{\tau} > 0$", ANNOTATIONFONTSIZE, :center, PALETTE[up_col]))
     annotate!(-dx + 0.05, dy + 0.25, (raw"$\dot{\tau} < 0$", ANNOTATIONFONTSIZE, :center, PALETTE[down_col]))
-    plot!(size=SIZE_HALF .* (1, 0.5), topmargin=1Plots.mm, leftmargin=5Plots.mm)
+    plot!(size=SIZE_HALF .* (2, 1), topmargin=1Plots.mm, leftmargin=5Plots.mm)  # full text width
     append!(files, save_figure(current(), "eight_plot"))
     return files
 end
