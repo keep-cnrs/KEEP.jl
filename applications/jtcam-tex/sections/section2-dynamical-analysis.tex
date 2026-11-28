@@ -34,7 +34,6 @@ All the equilibria are unstable.
 The two pairs with the kite near the centre of the eight have a real eigenvalue between \(\EqReCenterMin\) and \SI{\EqReCenterMax}{\per\second}, which repels the trajectories on a time scale of a tenth of a second; the two pairs with the kite near a tip have a pair of complex eigenvalues with real part between \(\EqReTipMin\) and \SI{\EqReTipMax}{\per\second}, an unstable oscillation.
 With an upwind arm, each equilibrium has one more unstable eigenvalue, real and small, than its downwind counterpart.
 None of the equilibria is a possible operating point of the device, which motivates the study of the periodic motions below.
-% DRAFT (Claude, 2026-11-28), for jb to check: physical interpretation of the instability.
 At every equilibrium, the eigenvector of the most unstable eigenvalue moves the kite along the eight, in \(\tau\) and \(\dot\tau\), while the arm stays at rest to first order: the main instability is that of the kite on its prescribed path, not that of the arm.
 The additional, slow, unstable eigenvalue of the upwind equilibria is, on the contrary, a mode of the arm: the lines pull the tip of an arm pointing upwind, away from the kite, towards the pivot, and a small rotation of the arm is amplified, as for an inverted pendulum, whereas they stabilize an arm pointing downwind, towards the kite.
 Indeed, with the kite frozen and the tension held at its value at rest, linearizing~\eqref{eq:ddalpha} at the fold curve with~\eqref{eq:lever-arm} gives \(I\,\delta\ddot\alpha + b\,\delta\dot\alpha = k\,\delta\alpha\), with \(k = -a F_\ell\,(r/\ell)\sin\theta\cos(\phi-\alpha)\), positive for an upwind arm (\(\alpha = \phi+\pi\)) and negative for a downwind one (\(\alpha = \phi\)).
@@ -114,7 +113,6 @@ Their periods are \SI{\LcPeriodPlus}{\second} (\(\dot\tau > 0\)) and \SI{\LcPeri
 Along them, the arm swings by at most \ang{\LcAlphaMaxPlus} and \ang{\LcAlphaMaxMinus} from the downwind direction, within the operating limit \(\abs{\alpha} \leq \pi/2\) of Section~\ref{sec:1D-PTO}.
 The cycle with \(\dot\tau > 0\) is the starting point of the optimization of Section~\ref{sec:optimization}.
 The symmetry~\eqref{eq:symmetry} preserves the sign of \(\dot\tau\), so that it maps each cycle onto a cycle with the same direction of travel, and does not exchange the two cycles.
-% DRAFT (Claude, 2026-11-28), for jb to check: no symmetry reverses the direction of travel.
 No other symmetry of the system relates them.
 A spatial symmetry of the model is an isometry that fixes the pivot \(O\) and preserves gravity, the wind field \(\vb w(z)\), the circle \(\mathscr{A}\) of the arm and the eight \(\mathscr{E}\).
 Preserving \(\vu z\) and the altitude \(z\), on which the shear depends, it is a rotation about \(\vu z\) or a reflection through a vertical plane; preserving the direction \(\vu x\) of the wind, it is the identity or the reflection through \((O,\vu x,\vu z)\), which induces \(\sigma\).
