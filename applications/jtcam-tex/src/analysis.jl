@@ -1,4 +1,4 @@
-# Section 2 figures and Table 1: equilibria, one simulation and the convergence of
+# Section 3 (dynamical analysis) figures, Table 1 (parameters) and Table 3 (file table5): equilibria, one simulation and the convergence of
 # the two limit cycles of the 4D point-mass model, plus the parameter table.
 #
 # Outputs: figs/{equilibria_phase_space,equilibria_eight_circle,time_series_4D,
@@ -208,24 +208,25 @@ end
 
 ## Convergence rate of the two cycles (helpers)
 const LC_CONV_TOL = 1e-13
-const CONV_LAPS = 2:7     # laps over which the convergence rate is averaged
+const CONV_LAPS = 1:6     # laps (returns to Σ) over which the convergence rate is averaged
 const EQ_SEEDS = 100      # initial values of τ per fold curve for SteadyState.all_steady_states
 const DTAU_INIT = 1.0     # |dτ(0)| (rad/s) of the initial states x0± (KEEP's LC.compute_limit_cycle default)
 const TS_DURATION = 10    # duration (s) of the time series of fig:timeseries
 const CB = LC.build_poincare_callback(eps(1.0))
 
 """
-Mean convergence rate (decades per lap) between the laps `laps` (distances to the refined
-fixed point), stopping before the distance reaches `floor`. The ratio of successive
-distances oscillates (complex pair of Floquet multipliers): the mean over several laps is
-compared with the asymptotic (Floquet) rate.
+Mean convergence rate (decades per lap) between the laps `laps`, `distances[i]` being the
+distance to the refined fixed point after `i` laps, stopping before the distance reaches
+`floor`. The ratio of successive distances oscillates (complex pair of Floquet
+multipliers): the mean over several laps is compared with the asymptotic (Floquet) rate.
+Returns the rate and the first and last laps actually used (quoted in the text).
 """
 function get_slope(distances; laps=CONV_LAPS, floor)
     i1 = first(laps)
     above = filter(i -> distances[i] > floor, i1:min(last(laps), length(distances)))
     i2 = isempty(above) ? i1 : maximum(above)
     i2 > i1 || error("get_slope: not enough laps above the floor")
-    return -(log10(distances[i2]) - log10(distances[i1])) / (i2 - i1)
+    return (; slope=-(log10(distances[i2]) - log10(distances[i1])) / (i2 - i1), i1, i2)
 end
 
 function plot_convergence_panel(p, dτ, color; tf=50, ntrace=5, legend=true, tol=LC_CONV_TOL)
@@ -235,10 +236,12 @@ function plot_convergence_panel(p, dτ, color; tf=50, ntrace=5, legend=true, tol
     lc === nothing && error("no limit cycle for dτ = $dτ")
     u_infty = lc.u[1]
     n_max = 11
-    distances = [LC.distance_on_section(u, u_infty) for u in sol.u[1:(end-1)]][1:min(end, n_max-1)]
-
-    slope = get_slope(distances; floor=10tol)
-    i1 = first(CONV_LAPS)
+    # sol.u = [x(0), first return, second return, ...]: d_all[i + 1] is the distance after i laps
+    d_all = [LC.distance_on_section(u, u_infty) for u in sol.u[1:(end-1)]][1:min(end, n_max)]
+    distances = d_all[2:end]            # distances[i]: after i laps
+    fit = get_slope(distances; floor=10tol)
+    slope, i1 = fit.slope, fit.i1
+    stall = sort(distances[(end-2):end])[2]   # level where the distance stalls (rounding): median of the last three
 
     plt = plot(; yscale=:log10, xlim=(0, n_max), xticks=0:2:100,
         ylim=(1e-16, 1e2), yticks=10.0 .^ (0:-3:-16),
@@ -250,20 +253,20 @@ function plot_convergence_panel(p, dτ, color; tf=50, ntrace=5, legend=true, tol
     if ntrace > 0
         for (α, τ) in eachcol(sample(ntrace, Float64[-π, -π], Float64[π, π], HaltonSample()))
             s = PM4.integrate(PM4.build_u(; α, τ, dτ), tf, p; callback=CB, save_end=false, tol)
-            plot!([LC.distance_on_section(u, u_infty) for u in s.u] .+ 1e-16;
+            plot!(0:(length(s.u) - 1), [LC.distance_on_section(u, u_infty) for u in s.u] .+ 1e-16;
                 perturbed_params..., label="")
         end
     end
 
     annotate!((5, 1e-11, (f"slope = {slope:.2f}", :right, ANNOTATIONFONTSIZE, colorant"black")))
     distance_style = (; c=color, ls=:dot, marker=:circle)
-    plot!(distances .+ 1e-16; distance_style...)
+    plot!(0:(length(d_all) - 1), d_all .+ 1e-16; distance_style...)
 
     if legend
         plot!([NaN]; distance_style..., label=raw"$|| x_i - x_\infty  ||$")
         ntrace > 0 && plot!([NaN]; perturbed_params...)
     end
-    return (; plt, slope)
+    return (; plt, slope, i1=fit.i1, i2=fit.i2, stall)
 end
 
 ## Spectra of the equilibria and Floquet multipliers of the cycles (numbers of the text)
@@ -310,15 +313,22 @@ function equilibrium_spectra(ss, vbp; is_down, is_center)
         λ = sort(spec[r]; by=z -> (real(z), imag(z)))
         # weight of the arm (α, dα) in the unstable eigenvectors: the text says they
         # move the kite along the eight, the arm staying at rest to first order
-        E = eigen(state_jacobian((ss[r][1], ss[r][2], 0.0, 0.0), vbp))
+        Jr = state_jacobian((ss[r][1], ss[r][2], 0.0, 0.0), vbp)
+        E = eigen(Jr)
         armw(k) = (v = E.vectors[:, k]; max(abs(v[1]), abs(v[3])) / maximum(abs, v))
         iun = findall(z -> real(z) > 0, E.values)
         kdom = iun[argmax(real.(E.values[iun]))]
         arm = armw(kdom)                                    # dominant unstable mode
         others = setdiff(iun, findall(==(E.values[kdom]), E.values), findall(==(conj(E.values[kdom])), E.values))
         armslow = isempty(others) ? NaN : minimum(armw, others)  # extra slow unstable mode (upwind)
+        # kite alone (arm frozen): δτ̈ = ka δτ + kc δτ̇, roots of s² - kc s - ka; the largest
+        # one is compared with the dominant eigenvalue (the one with imaginary part ≥ 0)
+        ka, kc = Jr[4, 2], Jr[4, 4]
+        kroot = (kc + sqrt(complex(kc^2 + 4ka))) / 2
+        λdom = E.values[kdom]; λdom = complex(real(λdom), abs(imag(λdom)))
         push!(pairs, (; q=ss[r], down=is_down(ss[r]), center=is_center(ss[r]), λ,
-            nunstable=count(z -> real(z) > 0, λ), remax=maximum(real, λ), arm, armslow))
+            nunstable=count(z -> real(z) > 0, λ), remax=maximum(real, λ), arm, armslow,
+            ka, kc, kiterr=abs(kroot - λdom) / abs(λdom)))
     end
     sort!(pairs; by=p -> (!p.down, !p.center))
     return pairs
@@ -359,10 +369,12 @@ function pendulum_rate(q, vbp, p)
     F = PM4.compute_line_tension(SA[q[1], q[2], 0.0, 0.0], vbp)
     stiff = -k.A * F * (k.R / k.ELL) * sin(k.θ) * cos(k.φ - q[1])
     s = (-p.b + sqrt(p.b^2 + 4p.I * stiff)) / (2p.I)
+    s2 = (-p.b - sqrt(p.b^2 + 4p.I * stiff)) / (2p.I)   # other root, close to -b/I
     λ = eigvals(state_jacobian((q[1], q[2], 0.0, 0.0), vbp))
     real_λ = real.(filter(z -> abs(imag(z)) < 1e-10, λ))
     μ = real_λ[argmin(abs.(real_λ .- s))]
-    return (; s, μ, rel=abs(s - μ) / abs(μ), upwind=cos(q[1]) < 0)
+    μ2 = real_λ[argmin(abs.(real_λ .- s2))]
+    return (; s, μ, rel=abs(s - μ) / abs(μ), s2, μ2, rel2=abs(s2 - μ2) / abs(μ2), upwind=cos(q[1]) < 0)
 end
 
 """
@@ -453,6 +465,22 @@ function equilibria_table(pairs)
     \bottomrule
 \end{tabular}
 \end{table}"""
+end
+
+"""
+Cycles of both directions of travel for the parameters `p0` with gravity `g` and wind
+shear exponent 1/`n_wind` changed (a very large `n_wind` gives a uniform wind): average
+powers and energy balance, to tell the part of gravity and of the shear in the difference
+between the two cycles.
+"""
+function variant_cycles(p0; g=p0.g, n_wind=p0.n_wind)
+    q = copy(p0)
+    q.g = g
+    q.n_wind = n_wind
+    v = PMP.build_vbpara(q)
+    lcs = [LC.compute_limit_cycle(PM4.build_u(; dτ=s * DTAU_INIT), v; save_everystep=true) for s in (+1, -1)]
+    any(isnothing, lcs) && error("no limit cycle with g = $g, n_wind = $n_wind")
+    return (; P=[lc.u[end][end] / lc.t[end] for lc in lcs], eb=energy_balance.(lcs, Ref(v)))
 end
 
 function run_analysis(; fast::Bool=false)
@@ -567,8 +595,9 @@ function run_analysis(; fast::Bool=false)
     sim_4D_fig = plot_time_series(sol)
     append!(files, save_figure(sim_4D_fig, "time_series_4D"))
 
-    (p_conv_p, slope_p) = plot_convergence_panel(vbp, +1, 1; ntrace=0, legend=false)
-    (p_conv_m, slope_m) = plot_convergence_panel(vbp, -1, 2; ntrace=0)
+    conv_p = plot_convergence_panel(vbp, +1, 1; ntrace=0, legend=false)
+    conv_m = plot_convergence_panel(vbp, -1, 2; ntrace=0)
+    p_conv_p, slope_p, p_conv_m, slope_m = conv_p.plt, conv_p.slope, conv_m.plt, conv_m.slope
     plot!(p_conv_p, leftmargin=11Plots.mm)
     plot!(p_conv_m, leftmargin=5Plots.mm)
     plot!(p_conv_p, ylabel="Distance to limit")
@@ -630,17 +659,25 @@ function run_analysis(; fast::Bool=false)
     ## Numbers of the text: equilibria, cycles, inventory
     pairs = equilibrium_spectra(ss, vbp; is_down, is_center)
     push!(files, write_table("table5", equilibria_table(pairs)))
-    length(ss) == 8 || @warn "the text describes 8 equilibria" n = length(ss)
-    all(p -> p.nunstable > 0, pairs) || @warn "the text says that all equilibria are unstable"
-    all(p -> p.arm < 1e-2, pairs) || @warn "the text says the dominant unstable mode of every equilibrium is along the eight" getproperty.(pairs, :arm)
+    claim(length(ss) == 8, "the text describes 8 equilibria"; n=length(ss))
+    claim(all(p -> p.nunstable > 0, pairs), "all equilibria are unstable")
+    armmax = maximum(p -> p.arm, pairs)
+    claim(armmax < 2e-3, "the dominant unstable mode of every equilibrium moves the kite, the arm hardly (< 0.2 %)"; armmax)
+    claim(all(p -> p.kc > 0, pairs), "the velocity term ∂τ̈/∂τ̇ is positive at every equilibrium"; kc=getproperty.(pairs, :kc))
+    claim(all(p -> p.center ? p.ka > 0 : p.ka < 0, pairs), "the position term ∂τ̈/∂τ is positive at the centre, negative at the tips";
+        ka=getproperty.(pairs, :ka))
+    claim(all(p -> p.kc > 2sqrt(abs(p.ka)), filter(p -> p.center, pairs)),
+        "at the centre the velocity term dominates the position term (rate ≫ √a)")
+    kiterr = maximum(p -> p.kiterr, pairs)
+    claim(kiterr < 0.01, "the kite-only model gives the dominant eigenvalue to within 1 %"; kiterr)
     pend = [pendulum_rate(p.q, vbp, p0) for p in pairs]
-    all(x -> x.upwind == (x.s > 0), pend) && maximum(x -> x.rel, pend) < 0.1 ||
-        @warn "the text says the pendulum model predicts the slow arm eigenvalue (unstable upwind, stable downwind)" pend
-    all(p -> p.down ? isnan(p.armslow) : p.armslow > 0.5, pairs) ||
-        @warn "the text says the extra unstable mode of the upwind equilibria is a mode of the arm" getproperty.(pairs, :armslow)
+    claim(all(x -> x.upwind == (x.s > 0), pend) && maximum(x -> max(x.rel, x.rel2), pend) < 0.1,
+        "the pendulum model gives the two slow real eigenvalues (unstable upwind, stable downwind)"; pend)
+    claim(all(p -> p.down ? isnan(p.armslow) : p.armslow > 0.5, pairs),
+        "the extra unstable mode of the upwind equilibria is a mode of the arm"; armslow=getproperty.(pairs, :armslow))
     pick(down, center) = only(filter(p -> p.down == down && p.center == center, pairs))
-    all(c -> pick(false, c).nunstable == pick(true, c).nunstable + 1, (true, false)) ||
-        @warn "the text says that an upwind equilibrium has one more unstable eigenvalue than its downwind counterpart"
+    claim(all(c -> pick(false, c).nunstable == pick(true, c).nunstable + 1, (true, false)),
+        "an upwind equilibrium has one more unstable eigenvalue than its downwind counterpart")
     cyc = map((lc_p, lc_m)) do lc
         μ = eigvals(monodromy(lc, vbp))
         itriv = argmin(abs.(μ .- 1))
@@ -648,36 +685,47 @@ function run_analysis(; fast::Bool=false)
         μn = abs(μnt[1])                                     # largest non-trivial modulus
         (; T=lc.t[end], P=lc.u[end][end] / lc.t[end], μn, μerr=abs(μ[itriv] - 1),
             μ1real=abs(imag(μnt[1])) < 1e-12, μpair=abs(μnt[2]),  # dominant real; then a complex pair
+            ispair=abs(imag(μnt[2])) > 1e-8 && isapprox(μnt[2], conj(μnt[3]); rtol=1e-8) && abs(μnt[2]) < μn,
             αmax=rad2deg(maximum(u -> abs(u[1]), lc.u)), dτ0=lc.u[1][4])
     end
     eb = energy_balance.((lc_p, lc_m), Ref(vbp))
-    all(e -> e.err < 1e-6, eb) || @warn "energy balance of the cycles does not close" eb
-    eb[2].V > eb[1].V && eb[2].Vtip > eb[1].Vtip && eb[2].capture > eb[1].capture && eb[2].loss > eb[1].loss ||
-        @warn "the text says the cycle with dτ < 0 is faster (lap and tips), takes more power from the wind and loses more to drag" eb
-    cyc[1].T > cyc[2].T && cyc[1].P > cyc[2].P ||
-        @warn "the text says the cycle with dτ > 0 has the longer period and the larger power" cyc
+    claim(all(e -> e.err < 1e-6, eb), "the energy balance of the cycles closes"; eb)
+    claim(eb[2].V > eb[1].V && eb[2].Vtip > eb[1].Vtip && eb[2].capture > eb[1].capture && eb[2].loss > eb[1].loss,
+        "the cycle with dτ < 0 is faster (lap and tips), takes more power from the wind and loses more to drag"; eb)
+    claim(cyc[1].T > cyc[2].T && cyc[1].P > cyc[2].P, "the cycle with dτ > 0 has the longer period and the larger power"; cyc)
+    # part of gravity and of the shear in the difference between the two cycles
+    nog = variant_cycles(p0; g=0.0)
+    flat = variant_cycles(p0; g=0.0, n_wind=1e12)
+    tipgap = eb[2].Vtip - eb[1].Vtip
+    tipgap_nog = nog.eb[2].Vtip - nog.eb[1].Vtip
+    claim(0 < tipgap_nog < tipgap, "without gravity the dτ < 0 kite is still faster at the tips, by less"; tipgap, tipgap_nog)
+    claim(flat.P[1] > flat.P[2] && abs((flat.P[1] - flat.P[2]) / (cyc[1].P - cyc[2].P) - 1) < 0.25,
+        "without gravity nor shear the two cycles still differ, with about the same power gap"; flat.P, cyc)
     for (c, s) in zip(cyc, (slope_p, slope_m))
-        abs(-log10(c.μn) - s) < 0.1 || @warn "the text says the mean convergence rate agrees with the Floquet rate" s -log10(c.μn)
-        c.αmax < 90 || @warn "the text says |α| stays below 90 deg" c.αmax
-        c.μ1real && c.μpair < c.μn ||
-            @warn "the text says the dominant multiplier is real, followed by a complex pair" c
+        claim(abs(-log10(c.μn) - s) < 0.1, "the mean convergence rate agrees with the Floquet rate"; s, floquet=-log10(c.μn))
+        claim(c.αmax < 90, "|α| stays below 90 deg"; c.αmax)
+        claim(c.μ1real && c.ispair, "the dominant multiplier is real, the other two a complex pair of smaller modulus"; c)
     end
+    claim(conv_p.i1 == conv_m.i1 && conv_p.i2 == conv_m.i2, "the convergence rates are averaged over the same laps";
+        plus=(conv_p.i1, conv_p.i2), minus=(conv_m.i1, conv_m.i2))
     # tension at rest, exact on the fold curves (regular form)
     ten = [(; Fl=PM4.compute_line_tension(SA[q[1], q[2], 0.0, 0.0], vbp)) for q in ss]
     roots = fold_roots(vbp; n=fast ? 720 : 3600)
-    length(roots) == length(ss) && all(q -> any(r -> maximum(abs, rem2pi.(r - q, RoundNearest)) < 1e-6, roots), ss) ||
-        @warn "the text says the equilibria are the roots of g± on the fold curves" roots ss
+    claim(length(roots) == length(ss) && all(q -> any(r -> maximum(abs, rem2pi.(r - q, RoundNearest)) < 1e-6, roots), ss),
+        "the equilibria are the roots of g± on the fold curves"; roots, ss)
     slack = slack_ratio(vbp; n=fast ? 181 : 721)
-    slack > 0.1 || @warn "the text says no equilibrium has slack lines (tangential force bounded below)" slack
-    all(t -> t.Fl > 0, ten) || @warn "the text says the lines are taut at the equilibria"
+    claim(slack > 0.1, "no equilibrium has slack lines (tangential force bounded below)"; slack)
+    claim(all(t -> t.Fl > 0, ten), "the lines are taut at the equilibria")
     sig = sigma_gap.((lc_p, lc_m))
-    all(g -> g.gap < 1e-7 && abs(g.half - 0.5) < 1e-7, sig) ||
-        @warn "the text says each cycle is invariant under σ with a half-period shift" sig
+    claim(all(g -> g.gap < 1e-7 && abs(g.half - 0.5) < 1e-7, sig), "each cycle is invariant under σ with a half-period shift"; sig)
     Fl_cyc = [[PM4.compute_line_tension(lc(t), vbp) for t in range(lc.t[1], lc.t[end], 400)] for lc in (lc_p, lc_m)]
-    all(F -> minimum(F) > 0, Fl_cyc) || @warn "the text says the lines stay taut along the cycles"
+    claim(all(F -> minimum(F) > 0, Fl_cyc), "the lines stay taut along the cycles")
     n_inv, vmax_inv = 200, 10  # α sampled in [-π, π]: σ maps Σ onto {τ = π}, not onto Σ
     lcs = LC.all_limit_cycles(vbp; αmin=-π, αmax=π, N=n_inv, vmax=vmax_inv)
-    length(lcs) == 2 || @warn "the text says the inventory finds the two cycles only" n = length(lcs)
+    claim(length(lcs) == 2, "the inventory finds the two cycles only"; n=length(lcs))
+    # "the two above": each cycle of the inventory is one of lc_p, lc_m (same period and power)
+    claim(all(lc -> any(ref -> abs(lc.t[end] - ref.T) < 1e-4 * ref.T && abs(lc.u[end][end] / lc.t[end] - ref.P) < 1e-4 * ref.P, cyc), lcs),
+        "the cycles of the inventory are the two cycles from x0±")
     sci(x) = (e = floor(Int, log10(x)); f"{x / exp10(e):.1f} \\times 10^{{{e}}}")
     expo(x) = "10^{$(ceil(Int, log10(x)))}"
     # numbers quoted in the text of the analysis section (`tables/numbers.tex` belongs
@@ -687,8 +735,9 @@ function run_analysis(; fast::Bool=false)
         "\\newcommand{\\ConvRatePlus}{$(f"{slope_p:.2f}")}",
         "\\newcommand{\\ConvRateMinus}{$(f"{slope_m:.2f}")}",
         "\\newcommand{\\ConvRateGap}{$(f"{ceil(100 * maximum(abs.([slope_p, slope_m] .- [-log10(cyc[1].μn), -log10(cyc[2].μn)]))) / 100:.2f}")}",
-        "\\newcommand{\\ConvLapFirst}{$(first(CONV_LAPS))}",
-        "\\newcommand{\\ConvLapLast}{$(last(CONV_LAPS))}",
+        "\\newcommand{\\ConvLapFirst}{$(conv_p.i1)}",
+        "\\newcommand{\\ConvLapLast}{$(conv_p.i2)}",
+        "\\newcommand{\\ConvFloor}{$(expo(max(conv_p.stall, conv_m.stall)))}",
         "\\newcommand{\\ConvTol}{10^{$(round(Int, log10(LC_CONV_TOL)))}}",
         "\\newcommand{\\IntTol}{10^{$(round(Int, log10(DEFAULT_TOLERANCE)))}}",
         "\\newcommand{\\EqCount}{$(length(ss))}",
@@ -702,8 +751,6 @@ function run_analysis(; fast::Bool=false)
         "\\newcommand{\\LcPowerMinus}{$(f"{cyc[2].P / 1000:.2f}")}",
         "\\newcommand{\\LcAlphaMaxPlus}{$(f"{cyc[1].αmax:.0f}")}",
         "\\newcommand{\\LcAlphaMaxMinus}{$(f"{cyc[2].αmax:.0f}")}",
-        "\\newcommand{\\LcDtauPlus}{$(f"{cyc[1].dτ0:.2f}")}",
-        "\\newcommand{\\LcDtauMinus}{$(f"{cyc[2].dτ0:.2f}")}",
         "\\newcommand{\\FloquetPlus}{$(sci(cyc[1].μn))}",
         "\\newcommand{\\FloquetMinus}{$(sci(cyc[2].μn))}",
         "\\newcommand{\\FloquetRatePlus}{$(f"{-log10(cyc[1].μn):.2f}")}",
@@ -733,11 +780,26 @@ function run_analysis(; fast::Bool=false)
         "\\newcommand{\\DtauInit}{$(f"{DTAU_INIT:g}")}",
         "\\newcommand{\\TsDuration}{$TS_DURATION}",
         "\\newcommand{\\ArmLength}{$(f"{p0.a:g}")}",
-        "\\newcommand{\\PendRelErr}{$(round(Int, ceil(100 * maximum(x -> x.rel, pend))))}",
+        "\\newcommand{\\LcTipGap}{$(f"{tipgap:.1f}")}",
+        "\\newcommand{\\LcTipGapNoG}{$(f"{tipgap_nog:.1f}")}",
+        "\\newcommand{\\LcPowerGap}{$(f"{(cyc[1].P - cyc[2].P) / 1000:.2f}")}",
+        "\\newcommand{\\LcPowerGapFlat}{$(f"{(flat.P[1] - flat.P[2]) / 1000:.2f}")}",
+        "\\newcommand{\\KiteCCenterMin}{$(f"{minimum(p -> p.kc, filter(p -> p.center, pairs)):.1f}")}",
+        "\\newcommand{\\KiteCCenterMax}{$(f"{maximum(p -> p.kc, filter(p -> p.center, pairs)):.1f}")}",
+        "\\newcommand{\\KiteACenterMin}{$(f"{minimum(p -> p.ka, filter(p -> p.center, pairs)):.1f}")}",
+        "\\newcommand{\\KiteACenterMax}{$(f"{maximum(p -> p.ka, filter(p -> p.center, pairs)):.1f}")}",
+        "\\newcommand{\\KiteCTipMin}{$(f"{minimum(p -> p.kc, filter(p -> !p.center, pairs)):.1f}")}",
+        "\\newcommand{\\KiteCTipMax}{$(f"{maximum(p -> p.kc, filter(p -> !p.center, pairs)):.1f}")}",
+        "\\newcommand{\\KiteATipMin}{$(f"{minimum(p -> p.ka, filter(p -> !p.center, pairs)):.1f}")}",
+        "\\newcommand{\\KiteATipMax}{$(f"{maximum(p -> p.ka, filter(p -> !p.center, pairs)):.1f}")}",
+        "\\newcommand{\\KiteRootErr}{$(f"{ceil(100kiterr, digits=1):.1f}")}",
+        "\\newcommand{\\ArmWeightMax}{$(f"{ceil(100armmax, digits=1):.1f}")}",
+        "\\newcommand{\\PendRelErr}{$(round(Int, ceil(100 * maximum(x -> max(x.rel, x.rel2), pend))))}",
         "\\newcommand{\\InvSeeds}{$n_inv}",
         "\\newcommand{\\InvVmax}{$vmax_inv}",
         "\\newcommand{\\InvCount}{$(length(lcs))}",
     ], "\n")))
+    check_claims("analysis"; fast)
     return files
 end
 

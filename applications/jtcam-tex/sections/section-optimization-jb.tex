@@ -49,17 +49,21 @@ We reuse our work on equilibria and limit cycles to provide the solver with an i
 Starting from a physically reasonable set of parameters \(\Theta_0\), we compute the corresponding limit cycle (with the correct direction of travel), from which we extract \(\alpha_0, \dot \alpha_0, \dot \tau_0, t_f\) and \(\bar P\); this results into a feasible point.
 
 % \paragraph{Implementation.}
-The problem is modelled with ADNLPModels.jl \cite{soaressiqueira2026adnlpmodels}, which computes all required derivatives algorithmically with ForwardDiff.jl \cite{RevelsLubinPapamarkou2016}.
-It is solved by the interior point method implemented in Ipopt \cite{WachterBiegler2006} (tolerance \(\IpoptTol\)), called through NLPModelsIpopt.jl, with linear solver MUMPS \cite{amestoy2001mumps}.
-The \ac{ivp} appearing in the nonlinear constraints is solved at tolerance \(\IvpTol\) with Vern9, Verner's Runge--Kutta 9(8) method~\cite{Verner2010} from DifferentialEquations.jl \cite{rackauckas2017differentialequations}.
+The problem is modelled with ADNLPModels.jl \parencite{soaressiqueira2026adnlpmodels}, which computes all required derivatives algorithmically with ForwardDiff.jl \parencite{RevelsLubinPapamarkou2016}.
+It is solved by the interior point method implemented in Ipopt \parencite{WachterBiegler2006} (tolerance \(\IpoptTol\)), called through NLPModelsIpopt.jl, with linear solver MUMPS \parencite{amestoy2001mumps}.
+The \ac{ivp} appearing in the nonlinear constraints is solved at tolerance \(\IvpTol\) with Vern9, Verner's Runge--Kutta 9(8) method \parencite{Verner2010} from DifferentialEquations.jl \parencite{rackauckas2017differentialequations}.
 The limit cycles from which the tables, figures and numbers of this section are computed are recomputed from the parameters, by settling and Newton's method (Section~\ref{sec:analysis-cycles}), with integration tolerance \(\PostTol\).
 The parameters and their bounds are described in Table~\ref{tab:opt_descr}, while the result of the optimization is presented in Table~\ref{tab:opt_results}.
-Ipopt solves the problem in \IpoptIter{} iterations; as for any interior point method, the solution is a local optimum.
+Ipopt solves the problem in \IpoptIter{} iterations; as for any interior point method, the solution is a local optimum, and the solve depends on its start.
+In a multi-start from \MultiStartCount{} designs spread over the box (the initial guess, and designs with shorter or longer lines, a lighter or heavier arm, a narrower or wider eight), the optimum of Table~\ref{tab:opt_results} is reached from \MultiStartRef{} of them and no start gives more power; \MultiStartOther; the other \MultiStartFail{} do not converge within the iteration limit.
+The optimum of Table~\ref{tab:opt_results} is thus the best first-order point found, and the sweeps below start each solve from a neighbouring optimum rather than from a fixed design.
 The pipeline stops if Ipopt does not reach its tolerance, or if the power of its periodic orbit differs from that of the cycle recomputed at the optimum by settling and Newton's method (Section~\ref{sec:analysis-cycles}).
 Figure~\ref{fig:opt-landscape} shows the average power along one-dimensional slices through the optimum, each parameter varying while the others are held.
 The optimized cycle remains attracting, but less strongly: the largest modulus of its non-trivial Floquet multipliers is \(\FloquetOpt\), against \(\FloquetInit\) for the initial guess.
 We show the limit cycles before and after optimization in Figure~\ref{fig:time_series}: the period goes from \SI{\PeriodInit}{\second} to \SI{\PeriodOpt}{\second}, and the average power from \SI{\PowerInit}{\kilo\watt} to \SI{\PowerOpt}{\kilo\watt} (\(+\PowerGain\%\)).
 These powers depend strongly on the glide ratio of the kite, \(G = C_L/C_D = \GlideRef\) here: with \(G = \GlideLow\), a value more typical of soft kites, the optimized design produces \SI{\PowerOptGlideLow}{\kilo\watt}.
+They are well below the estimate of Section~\ref{sec:1D-PTO}, which gives \SI{\PtoKitePower}{\kilo\watt} for the kite area \(S\) of Table~\ref{tab:params}, \(\PtoRatio\) times the power of the initial design and \(\PtoRatioOpt\) times that of the optimum.
+That estimate is an upper bound rather than a prediction: it gives the kite, over the whole lap, its speed \(V_k = \SI{\PtoVk}{\meter\per\second}\) at the centre of the eight, whereas the mean speed along the cycle of the initial design is \SI{\LcSpeedPlus}{\meter\per\second} (Section~\ref{sec:analysis-cycles}), hence a pulsation \(\omega = \SI{\PtoOmega}{\radian\per\second}\) against \(2\pi/T = \SI{\OmegaInit}{\radian\per\second}\); and it assumes a torque of constant amplitude \(F_s a\sin\theta_0\), with the tension held at its maximum \(F_s = T_s S = \SI{\PtoFs}{\kilo\newton}\), whereas along the cycle the tension varies (Table~\ref{tab:opt_results}) and the lever arm \(a\lambda\) of the lines oscillates.
 
 \input{tables/table2}
 
@@ -76,7 +80,7 @@ These powers depend strongly on the glide ratio of the kite, \(G = C_L/C_D = \Gl
 
 \subsection{Optimal design as a function of wind speed} \label{sec:opt-wind}
 
-Since the optimization converges quickly, we repeat the procedure for a range of reference wind speeds \(w_0\).
+We repeat the procedure for a range of reference wind speeds \(w_0\), each solve starting from the design optimized at \SI{\WindRef}{\meter\per\second} and from the optimum at the neighbouring wind speed, the best of these starts being kept.
 For each integer wind speed from \SIrange{\SweepWindMin}{\SweepWindMax}{\meter\per\second}, we find the set of parameters (Figure~\ref{fig:parameterized_optimization_params}) that maximizes power (Figure~\ref{fig:parameterized_optimization_power}) and show the corresponding minimum and maximum line tension over the limit cycle (Figure~\ref{fig:parameterized_optimization_tension}).
 For comparison, we also compute the power and line tension extrema using the set of parameters obtained in Section~\ref{sec:opt-power}, optimized for a wind speed of \SI{\WindRef}{\meter\per\second}.
 Over this whole range, this fixed set of parameters yields at most \(\SweepMaxLoss\%\) less power than the actual optimum, with a maximum line tension at most \(\SweepMaxTensionIncrease\%\) higher.
@@ -91,13 +95,15 @@ Least-squares power laws along the optimized sweep give the following trends:
 \end{itemize}
 
 The maximum line tension defines the strength requirements for the kite fabric and lines.
+The optimization has no tension constraint: the maximum tension of the optimum, \SI{\TensionMaxOpt}{\kilo\newton} (Table~\ref{tab:opt_results}), already exceeds the limit \(T_s S = \SI{\PtoFs}{\kilo\newton}\) on which the estimate of Section~\ref{sec:1D-PTO} is built, and along the sweep the maximum tension exceeds it from \SI{\SweepTsWind}{\meter\per\second} on, up to \SI{\SweepTmaxHigh}{\kilo\newton} (re-optimized design) and \SI{\SweepTmaxHighFixed}{\kilo\newton} (fixed design) at \SI{\SweepWindMax}{\meter\per\second}.
+A constraint \(F_\ell \le T_s S\) would change the optimum; the power laws above are those of the unconstrained problem.
 Furthermore, the minimum line tension remains above \SI{\SweepMinTension}{\kilo\newton} over the whole sweep, confirming \emph{a posteriori} the modeling assumption that the lines are always in tension and never exert compression on the arm.
 
 \begin{figure}[htb]
   \centering
   \includegraphics{figs/optimization_wind_sweep_power.pdf}
   \caption{Average power as a function of the reference wind speed \(w_0\), for the design \(\Theta\) re-optimized at each wind speed (blue) and for the design optimized at \(w_0 = \SI{\WindRef}{\meter\per\second}\) (vertical grey line) and held fixed (black, dashed).
-    The two curves are close below the reference speed and separate at high wind speeds, where the fixed design loses up to \(\SweepMaxLoss\%\) of the power of the re-optimized one.}
+    The two curves meet at the reference speed and separate at high wind speeds, where the fixed design loses \(\SweepLossHigh\%\) of the power of the re-optimized one at \SI{\SweepWindMax}{\meter\per\second}; in relative value, the loss is largest at the lowest speed, \(\SweepMaxLoss\%\) at \SI{\SweepMaxLossWind}{\meter\per\second}, where the powers are small.}
   \label{fig:parameterized_optimization_power}
 \end{figure}
 
@@ -119,6 +125,7 @@ Furthermore, the minimum line tension remains above \SI{\SweepMinTension}{\kilo\
 \end{figure}
 
 The half-height \(\Delta\theta\) of the eight, held fixed in the optimization, is varied in Figure~\ref{fig:opt-dtheta}, with \(\Theta\) either held at the optimum or re-optimized at each angle.
+It is not a design variable of the optimization: the re-optimized power increases as \(\Delta\theta\) decreases from \(\DthetaMax^\circ\) to the nominal angle, while the curvature of the trajectory at the lobe tips grows like \(1/\Delta\theta^2\) (Section~\ref{sec:opt-curvature}), so that an optimization over \(\Delta\theta\) would trade power for ever sharper turns, which the model, a point mass on a prescribed path, does not penalize.
 
 \subsection{Curvature of the kite trajectory} \label{sec:opt-curvature}
 
@@ -128,10 +135,10 @@ We therefore derive upper bounds on the curvature \(\kappa\) of this curve; the 
 % \paragraph{Setting.}
 Recall that the kite position is \(\vb r = r\,\vu r(\tau)\), where \(\vu r\) is the spherical eight \eqref{eq:sphere_Model_Deriv}--\eqref{eq:traject_Model_Deriv}, a closed curve on the unit sphere with \(0<\theta_0-\Delta\theta\) and \(\theta_0+\Delta\theta<\pi\) (the model of Section~\ref{sec:model} further assumes \(\theta_0+\Delta\theta<\pi/2\), which keeps the kite above the ground; the curvature results below only need the weaker condition), and where \(r\) solves the line-length constraint:
 \begin{equation}
-    r = p + \sqrt{p^2+\ell^2-a^2}, \qquad p = a\,g, \qquad g = \sin\theta\cos(\phi-\alpha),
+    r = p + \sqrt{p^2+\ell^2-a^2}, \qquad p = a\,\chi , \qquad \chi  = \sin\theta\cos(\phi-\alpha),
 \end{equation}
 so that \(\ell-a\le r\le\ell+a\), and \(r\equiv\ell\) when \(a=0\).
-We write \(\varepsilon = a/\ell\) and \(\varepsilon' = a/\sqrt{\ell^2-a^2}\).
+We write \(\eta = a/\ell\) and \(\eta' = a/\sqrt{\ell^2-a^2}\).
 The kite trajectory is drawn on the \emph{cone} \(\mathscr C = \{r\,\vu r(\tau) : r>0,\ \tau\in\mathbf{S}^1\}\), the conical hull of the spherical eight.
 Along a periodic orbit with \(\dot\tau\ne0\), the arm angle is a function \(\alpha(\tau)\), and since curvature does not depend on the parametrisation, the curvature \(\kappa = \norm{\vb r'\times\vb r''}/\norm{\vb r'}^3\) of the space curve (prime \(=\dv*{}{\tau}\)) does not depend on the time law \(\tau(t)\): \(\kappa(t) = \kappa(\tau(t))\).
 It depends on \(\ell\), \(\Delta\theta\), \(\Delta\phi\), \(\theta_0\), \(a\), and on the arm law through \(\alpha,\alpha',\alpha''\); for \(a=0\), only on \(\ell,\Delta\theta,\Delta\phi,\theta_0\).
@@ -166,7 +173,7 @@ For \(a=0\), the trajectory lies on the sphere of radius \(\ell\), the unrolled 
 \end{equation}
 with equality at the inflection points of the eight, which exist on each lobe.
 In particular, the floor \(1/\ell\) is a property of the trajectory in the cone, not of the cone.
-Large curvature is produced where the spherical eight turns sharply, \emph{i.e.} where \(v\) is small compared with the bending of the eight: at the lobe tips \(\tau=\pi/2,3\pi/2\) for a wide eight (\(\Delta\theta\) small compared with \(\Delta\phi\sin\theta_0\)), and at the top and bottom \(\tau=\pi/4,3\pi/4\) for a tall eight.
+Large curvature is produced where the spherical eight turns sharply, \emph{i.e.} where \(v\) is small compared with the bending of the eight: at the lobe tips \(\tau=\pi/2,3\pi/2\) for a wide eight (\(\Delta\theta\) small compared with \(\Delta\phi\sin\theta_0\)), and at the bottom and top \(\tau=\pi/4,3\pi/4\) of the lobes for a tall eight.
 Indeed, exactly,
 \begin{equation}
     \kappa_g(\pi/2) = \frac{\Delta\phi\sin\theta_0}{4\Delta\theta^2}, \qquad
@@ -178,22 +185,22 @@ so that, for \(a=0\), \(\max\kappa\to\infty\) as \(\Delta\theta\to0\) or as \(\D
 Consider a box of parameters: let \(\ell\ge\ell_->a\), \(\Delta\theta\in[\Delta\theta_-,\Delta\theta_+]\), \(\Delta\phi\in[\Delta\phi_-,\Delta\phi_+]\) with \(\Delta\theta_->0\), \(\Delta\phi_->0\), and \(\theta_0\in[\theta_{0-},\theta_{0+}]\) with \(\mathscr J = [\theta_{0-}-\Delta\theta_+,\ \theta_{0+}+\Delta\theta_+]\subset(0,\pi)\).
 Set
 \begin{equation}
-    m = \min_{\mathscr J}\sin, \qquad M = \max_{\mathscr J}\sin, \qquad C = \max_{\mathscr J}\abs{\cos},
+    s_- = \min_{\mathscr J}\sin, \qquad s_+ = \max_{\mathscr J}\sin, \qquad c_+ = \max_{\mathscr J}\abs{\cos},
 \end{equation}
 \begin{equation}
     v_* = \begin{cases}
-        2\Delta\theta_- & \text{if } m\Delta\phi_-\ge4\Delta\theta_-, \\[2pt]
-        m\Delta\phi_-\sqrt{\dfrac12 - \dfrac{m^2\Delta\phi_-^2}{64\,\Delta\theta_-^2}} & \text{otherwise,}
+        2\Delta\theta_- & \text{if } s_-\Delta\phi_-\ge4\Delta\theta_-, \\[2pt]
+        s_-\Delta\phi_-\sqrt{\dfrac12 - \dfrac{s_-^2\Delta\phi_-^2}{64\,\Delta\theta_-^2}} & \text{otherwise,}
     \end{cases}
     \qquad
-    \bar\kappa_g = \frac{2\sqrt2\,M\,\Delta\theta_+\Delta\phi_+}{v_*^3} + \frac{2C}{m}.
+    \bar\kappa_g = \frac{2\sqrt2\,s_+\,\Delta\theta_+\Delta\phi_+}{v_*^3} + \frac{2c_+}{s_-}.
 \end{equation}
 Let the arm law satisfy \(\abs{\alpha'}\le A_1\) and \(\abs{\alpha''}\le A_2\), and set
 \begin{equation}
 \begin{split}
-    &\Gamma_1 = 2\Delta\theta_+ + \Delta\phi_+ + A_1, \qquad \Gamma_2 = \Gamma_1^2 + 4\Delta\theta_+ + \Delta\phi_+ + A_2, \\
+    &\Upsilon_1 = 2\Delta\theta_+ + \Delta\phi_+ + A_1, \qquad \Upsilon_2 = \Upsilon_1^2 + 4\Delta\theta_+ + \Delta\phi_+ + A_2, \\
     &V_1 = 4\Delta\theta_+ + \Delta\phi_+ + \tfrac12\Delta\phi_+^2 + 4\Delta\theta_+\Delta\phi_+, \qquad
-    U = \varepsilon'\,\frac{\Gamma_2 + \varepsilon'^2\,\Gamma_1^2}{v_*^2} + \varepsilon'\,\frac{\Gamma_1V_1}{v_*^3}.
+    U = \eta'\,\frac{\Upsilon_2 + \eta'^2\,\Upsilon_1^2}{v_*^2} + \eta'\,\frac{\Upsilon_1V_1}{v_*^3}.
 \end{split}
 \end{equation}
 Then, for all parameters in the box, every such arm law, and every \(\tau\),
@@ -201,27 +208,30 @@ Then, for all parameters in the box, every such arm law, and every \(\tau\),
     \kappa \le \frac{\sqrt{\bar\kappa_g^2 + (1+U)^2}}{\ell_--a},
 \end{equation}
 and, without arm (\(a=0\), \(U=0\)), \(1/\ell\le\kappa\le\sqrt{1+\bar\kappa_g^2}/\ell_-\).
-Since \(U = O(\varepsilon)\), the bound is \(\sqrt{1+\bar\kappa_g^2}/\ell_- + O(\varepsilon)\), uniformly on the box.
-The bound degenerates only when \(\Delta\theta_-\to0\), \(\Delta\phi_-\to0\), or \(\mathscr J\) reaches a pole, which is unavoidable by the exact tip and bottom values above; and, when \(a>0\), the bound on \(\alpha''\) cannot be dispensed with, since \(u_{ss}\), which contains \(\alpha''\) linearly, enters \eqref{eq:curv-formula} through \(\abs{1+u_s^2-u_{ss}}\).
+Since \(U = O(\eta)\), the bound is \(\sqrt{1+\bar\kappa_g^2}/\ell_- + O(\eta)\), uniformly on the box.
+The bound degenerates only when \(\Delta\theta_-\to0\), \(\Delta\phi_-\to0\), or \(\mathscr J\) reaches a pole, which is unavoidable by the exact values at the tip and at the top of the lobes above; and, when \(a>0\), the bound on \(\alpha''\) cannot be dispensed with, since \(u_{ss}\), which contains \(\alpha''\) linearly, enters \eqref{eq:curv-formula} through \(\abs{1+u_s^2-u_{ss}}\).
 The purpose of this bound is to control the curvature of the trajectory by the bounds of the design parameters alone: in the optimization above, the lower bound on \(\ell\) and the bounds on \(\Delta\phi\) of Table~\ref{tab:opt_descr} play the role of \(\ell_-\) and \(\Delta\phi_\pm\), with \(\Delta\theta_\pm = \Delta\theta\) and \(\theta_{0\pm} = \theta_0\) fixed.
 Without arm, this gives a bound valid for every design of the box.
 With the arm, the bound also involves the bounds \(A_1\) and \(A_2\) on the arm law, which are not design parameters but properties of the periodic orbit: they are evaluated on the computed orbit, which makes the bound an a posteriori check rather than an a priori estimate.
 On the optimized cycle, \(A_1 = \CurvAOne\) and \(A_2 = \CurvATwo\), and the smallest radius of curvature computed along the cycle, arm included, is \SI{\CurvArmRadius}{\meter}.
-Evaluated on the whole box of Table~\ref{tab:opt_descr}, the bound~\eqref{eq:curv-bound} only guarantees a radius of \SI{\CurvBoxRadius}{\milli\meter}: it holds, but it is far from sharp, as the box contains narrow eights (\(\Delta\phi_- = 10^\circ\)) for which \(v_*\) is small and the bound, of order \(1/v_*^3\), is large.
+Evaluated with these \(A_1\), \(A_2\) on the whole box of Table~\ref{tab:opt_descr}, the bound~\eqref{eq:curv-bound} only guarantees a radius of \SI{\CurvBoxRadius}{\milli\meter}: it holds, but it is far from sharp, as the box contains narrow eights (\(\Delta\phi_- = 10^\circ\)) for which \(v_*\) is small and the bound, of order \(1/v_*^3\), is large.
 Evaluated at the optimized design itself (\(\ell_- = \ell\), \(\Delta\phi_\pm = \Delta\phi\)), it guarantees \SI{\CurvPointRadius}{\meter}.
 
 % \paragraph{First order in the arm length.}
-With \(K = \sqrt{1+\kappa_g^2}\), for a fixed eight and a fixed arm law with bounded \(\alpha',\alpha''\),
+With \(Q = \sqrt{1+\kappa_g^2}\), for a fixed eight and a fixed arm law with bounded \(\alpha',\alpha''\),
 \begin{equation} \label{eq:curv-first-order}
-    \ell\,\kappa = K\,(1-\varepsilon g) - \varepsilon\,\frac{g_{ss}}{K} + O(\varepsilon^2)
+    \ell\,\kappa = Q\,(1-\eta \chi ) - \eta\,\frac{\chi _{ss}}{Q} + O(\eta^2)
 \end{equation}
-uniformly in \(\tau\): the arm rescales the arm-free curvature by \(\ell/r\) and adds the contribution of the second derivative of \(g\) (hence of \(\alpha''\)) along the eight.
+uniformly in \(\tau\): the arm rescales the arm-free curvature by \(\ell/r\) and adds the contribution of the second derivative of \(\chi \) (hence of \(\alpha''\)) along the eight.
 
 % \paragraph{Example (without arm).}
 For the optimized eight of Table~\ref{tab:opt_results} (\(\Delta\theta=\DthetaFixed^\circ\), \(\Delta\phi=\DphiOpt^\circ\), \(\theta_0=\ThetaZero^\circ\)), the exact value above gives \(\kappa_g(\pi/2)\simeq\CurvTipKg\), hence \(\ell\kappa(\pi/2) = \sqrt{1+\kappa_g(\pi/2)^2} \simeq \CurvTipK\) at the lobe tips for \(a=0\).
 This value at the tip is exact: it follows from the formulas above, with no approximation.
 The tips are not necessarily where the turn is sharpest: sampling \(\tau\) on a fine grid gives \(\max_\tau\ell\kappa\simeq\CurvMaxK\), reached at \(\tau\simeq\CurvMaxTau\) and, by symmetry, at \(\tau+\pi\); the smallest radius of curvature of the trajectory is thus about \(\ell/\CurvMaxK\), \emph{i.e.} about \SI{\CurvMaxRadius}{\meter} for the optimized length \(\ell=\SI{\EllOpt}{\meter}\).
 For \(a>0\), see the a posteriori check above.
+
+These radii, \SI{\CurvMaxRadius}{\meter} without the arm and \SI{\CurvArmRadius}{\meter} with it, are of the order of the size of a kite of area \(S\) (Table~\ref{tab:params}), and along the optimized cycle the acceleration of the kite reaches \SI{\AccMaxOpt}{\meter\per\square\second}, about \(\AccMaxOptG\,g\), against \SI{\AccMaxInit}{\meter\per\square\second} for the initial design (Table~\ref{tab:parameter_comparison}).
+Such turns are at or beyond what a kite can fly: the optimum is a result of the model, a point mass on a prescribed path, and a constraint on the curvature, or on \(\Delta\phi\) and \(\Delta\theta\), would be needed to make it a flyable design.
 
 
 \input{tables/table4}
