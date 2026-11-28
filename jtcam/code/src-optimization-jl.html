@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="referrer" content="no-referrer"/><title>src/optimization.jl · Rocking arm model for kite power generation</title><meta name="title" content="src/optimization.jl · Rocking arm model for kite power generation"/><meta property="og:title" content="src/optimization.jl · Rocking arm model for kite power generation"/><meta property="twitter:title" content="src/optimization.jl · Rocking arm model for kite power generation"/><meta name="description" content="Documentation for Rocking arm model for kite power generation."/><meta property="og:description" content="Documentation for Rocking arm model for kite power generation."/><meta property="twitter:description" content="Documentation for Rocking arm model for kite power generation."/><script data-outdated-warner src="../assets/warner.js"></script><link href="https://cdnjs.cloudflare.com/ajax/libs/lato-font/3.0.0/css/lato-font.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/juliamono/0.63.2/juliamono.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/fontawesome.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/solid.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/brands.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css" rel="stylesheet" type="text/css"/><script>documenterBaseURL=".."</script><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" data-main="../assets/documenter.js"></script><script src="../search_index.js"></script><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../assets/themes/catppuccin-mocha.css" data-theme-name="catppuccin-mocha"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../assets/themes/catppuccin-macchiato.css" data-theme-name="catppuccin-macchiato"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../assets/themes/catppuccin-frappe.css" data-theme-name="catppuccin-frappe"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../assets/themes/catppuccin-latte.css" data-theme-name="catppuccin-latte"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../assets/themes/documenter-dark.css" data-theme-name="documenter-dark" data-theme-primary-dark/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../assets/themes/documenter-light.css" data-theme-name="documenter-light" data-theme-primary/><script src="../assets/themeswap.js"></script><link href="../assets/paper.css" rel="stylesheet" type="text/css"/></head><body><div id="documenter"><nav class="docs-sidebar"><div class="docs-package-name"><span class="docs-autofit"><a href="../index.html">Rocking arm model for kite power generation</a></span></div><button class="docs-search-query input is-rounded is-small is-clickable my-2 mx-auto py-1 px-2" id="documenter-search-query">Search docs (Ctrl + /)</button><ul class="docs-menu"><li><a class="tocitem" href="../index.html">Home</a></li><li><a class="tocitem" href="../intro.html">Introduction</a></li><li><a class="tocitem" href="../section-1.html">1 Mathematical model of KEEP</a></li><li><a class="tocitem" href="../section-2.html">2 Estimation of power take-off</a></li><li><a class="tocitem" href="../section-3.html">3 Analysis of the dynamics: equilibria and periodic orbits</a></li><li><a class="tocitem" href="../section-4.html">4 Optimization</a></li><li><span class="tocitem">Appendices</span><ul><li><a class="tocitem" href="../appendix-A.html">A 10D model</a></li><li><a class="tocitem" href="../appendix-B.html">B Explicit dynamics</a></li><li><a class="tocitem" href="../appendix-C.html">C Estimate of the eight length</a></li><li><a class="tocitem" href="../appendix-D.html">D Curvature of the kite trajectory: computations and proofs</a></li></ul></li><li><a class="tocitem" href="../references.html">References</a></li><li><span class="tocitem">Code</span><ul><li><a class="tocitem" href="../reproduce.html">Reproducing the results</a></li><li><a class="tocitem" href="main-jl.html">main.jl</a></li><li><a class="tocitem" href="src-helpers-jl.html">src/helpers.jl</a></li><li><a class="tocitem" href="src-modelling-jl.html">src/modelling.jl</a></li><li><a class="tocitem" href="src-numerics_10d-jl.html">src/numerics_10d.jl</a></li><li><a class="tocitem" href="src-analysis-jl.html">src/analysis.jl</a></li><li class="is-active"><a class="tocitem" href="src-optimization-jl.html">src/optimization.jl</a></li><li><a class="tocitem" href="figs-configuration-tex.html">figs/configuration.tex</a></li><li><a class="tocitem" href="figs-cone_eight-tex.html">figs/cone_eight.tex</a></li><li><a class="tocitem" href="../api.html">KEEP functions</a></li></ul></li></ul><div class="docs-version-selector field has-addons"><div class="control"><span class="docs-label button is-static is-size-7">Version</span></div><div class="docs-selector control is-expanded"><div class="select is-fullwidth is-size-7"><select id="documenter-version-selector"></select></div></div></div></nav><div class="docs-main"><header class="docs-navbar"><a class="docs-sidebar-button docs-navbar-link fa-solid fa-bars is-hidden-desktop" id="documenter-sidebar-button" href="#"></a><nav class="breadcrumb"><ul class="is-hidden-mobile"><li><a class="is-disabled">Code</a></li><li class="is-active"><a href="src-optimization-jl.html">src/optimization.jl</a></li></ul><ul class="is-hidden-tablet"><li class="is-active"><a href="src-optimization-jl.html">src/optimization.jl</a></li></ul></nav><div class="docs-right"><a class="docs-navbar-link" href="https://github.com/keep-cnrs/KEEP.jl" title="View the repository on GitHub"><span class="docs-icon fa-brands"></span><span class="docs-label is-hidden-touch">GitHub</span></a><a class="docs-settings-button docs-navbar-link fa-solid fa-gear" id="documenter-settings-button" href="#" title="Settings"></a><a class="docs-article-toggle-button fa-solid fa-chevron-up" id="documenter-article-toggle-button" href="javascript:;" title="Collapse all docstrings"></a></div></header><article class="content" id="documenter-page"><h1 id="src/optimization.jl"><a class="docs-heading-anchor" href="#src/optimization.jl"><code>src/optimization.jl</code></a><a id="src/optimization.jl-1"></a><a class="docs-heading-anchor-permalink" href="#src/optimization.jl" title="Permalink"></a></h1><p><a href="https://github.com/keep-cnrs/KEEP.jl/blob/2cfaacdcb1a149754d4b7e47f48fc6847394bc30/applications/jtcam-tex/src/optimization.jl">View on GitHub</a> (commit <code>2cfaacd</code>).</p><pre><code class="language-julia hljs"># Section 3 figures and Tables 2-4: optimization of the design parameters
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="referrer" content="no-referrer"/><title>src/optimization.jl · Rocking arm model for kite power generation</title><meta name="title" content="src/optimization.jl · Rocking arm model for kite power generation"/><meta property="og:title" content="src/optimization.jl · Rocking arm model for kite power generation"/><meta property="twitter:title" content="src/optimization.jl · Rocking arm model for kite power generation"/><meta name="description" content="Documentation for Rocking arm model for kite power generation."/><meta property="og:description" content="Documentation for Rocking arm model for kite power generation."/><meta property="twitter:description" content="Documentation for Rocking arm model for kite power generation."/><script data-outdated-warner src="../assets/warner.js"></script><link href="https://cdnjs.cloudflare.com/ajax/libs/lato-font/3.0.0/css/lato-font.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/juliamono/0.63.2/juliamono.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/fontawesome.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/solid.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/brands.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css" rel="stylesheet" type="text/css"/><script>documenterBaseURL=".."</script><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" data-main="../assets/documenter.js"></script><script src="../search_index.js"></script><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../assets/themes/catppuccin-mocha.css" data-theme-name="catppuccin-mocha"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../assets/themes/catppuccin-macchiato.css" data-theme-name="catppuccin-macchiato"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../assets/themes/catppuccin-frappe.css" data-theme-name="catppuccin-frappe"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../assets/themes/catppuccin-latte.css" data-theme-name="catppuccin-latte"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../assets/themes/documenter-dark.css" data-theme-name="documenter-dark" data-theme-primary-dark/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../assets/themes/documenter-light.css" data-theme-name="documenter-light" data-theme-primary/><script src="../assets/themeswap.js"></script><link href="../assets/paper.css" rel="stylesheet" type="text/css"/></head><body><div id="documenter"><nav class="docs-sidebar"><div class="docs-package-name"><span class="docs-autofit"><a href="../index.html">Rocking arm model for kite power generation</a></span></div><button class="docs-search-query input is-rounded is-small is-clickable my-2 mx-auto py-1 px-2" id="documenter-search-query">Search docs (Ctrl + /)</button><ul class="docs-menu"><li><a class="tocitem" href="../index.html">Home</a></li><li><a class="tocitem" href="../intro.html">Introduction</a></li><li><a class="tocitem" href="../section-1.html">1 Mathematical model of KEEP</a></li><li><a class="tocitem" href="../section-2.html">2 Estimation of power take-off</a></li><li><a class="tocitem" href="../section-3.html">3 Analysis of the dynamics: equilibria and periodic orbits</a></li><li><a class="tocitem" href="../section-4.html">4 Optimization</a></li><li><a class="tocitem" href="../acknowledgements.html">Acknowledgements</a></li><li><span class="tocitem">Appendices</span><ul><li><a class="tocitem" href="../appendix-A.html">A 10D model</a></li><li><a class="tocitem" href="../appendix-B.html">B Explicit dynamics</a></li><li><a class="tocitem" href="../appendix-C.html">C Estimate of the eight length</a></li><li><a class="tocitem" href="../appendix-D.html">D Curvature of the kite trajectory: computations and proofs</a></li></ul></li><li><a class="tocitem" href="../references.html">References</a></li><li><span class="tocitem">Code</span><ul><li><a class="tocitem" href="../reproduce.html">Reproducing the results</a></li><li><a class="tocitem" href="main-jl.html">main.jl</a></li><li><a class="tocitem" href="src-helpers-jl.html">src/helpers.jl</a></li><li><a class="tocitem" href="src-modelling-jl.html">src/modelling.jl</a></li><li><a class="tocitem" href="src-numerics_10d-jl.html">src/numerics_10d.jl</a></li><li><a class="tocitem" href="src-analysis-jl.html">src/analysis.jl</a></li><li class="is-active"><a class="tocitem" href="src-optimization-jl.html">src/optimization.jl</a></li><li><a class="tocitem" href="figs-configuration-tex.html">figs/configuration.tex</a></li><li><a class="tocitem" href="figs-cone_eight-tex.html">figs/cone_eight.tex</a></li><li><a class="tocitem" href="../api.html">KEEP functions</a></li></ul></li></ul><div class="docs-version-selector field has-addons"><div class="control"><span class="docs-label button is-static is-size-7">Version</span></div><div class="docs-selector control is-expanded"><div class="select is-fullwidth is-size-7"><select id="documenter-version-selector"></select></div></div></div></nav><div class="docs-main"><header class="docs-navbar"><a class="docs-sidebar-button docs-navbar-link fa-solid fa-bars is-hidden-desktop" id="documenter-sidebar-button" href="#"></a><nav class="breadcrumb"><ul class="is-hidden-mobile"><li><a class="is-disabled">Code</a></li><li class="is-active"><a href="src-optimization-jl.html">src/optimization.jl</a></li></ul><ul class="is-hidden-tablet"><li class="is-active"><a href="src-optimization-jl.html">src/optimization.jl</a></li></ul></nav><div class="docs-right"><a class="docs-navbar-link" href="https://github.com/keep-cnrs/KEEP.jl" title="View the repository on GitHub"><span class="docs-icon fa-brands"></span><span class="docs-label is-hidden-touch">GitHub</span></a><a class="docs-settings-button docs-navbar-link fa-solid fa-gear" id="documenter-settings-button" href="#" title="Settings"></a><a class="docs-article-toggle-button fa-solid fa-chevron-up" id="documenter-article-toggle-button" href="javascript:;" title="Collapse all docstrings"></a></div></header><article class="content" id="documenter-page"><h1 id="src/optimization.jl"><a class="docs-heading-anchor" href="#src/optimization.jl"><code>src/optimization.jl</code></a><a id="src/optimization.jl-1"></a><a class="docs-heading-anchor-permalink" href="#src/optimization.jl" title="Permalink"></a></h1><p><a href="https://github.com/keep-cnrs/KEEP.jl/blob/15327da8e135d28ec01be243a0352d86981b314d/applications/jtcam-tex/src/optimization.jl">View on GitHub</a> (commit <code>15327da</code>).</p><pre><code class="language-julia hljs"># Section 3 figures and Tables 2-4: optimization of the design parameters
 # Θ = (ℓ, I, b, Δφ) (tether length, arm inertia, braking coefficient, lemniscate
 # half-width) at the reference wind speed, then at each wind speed, and the
 # sensitivity to the lemniscate half-height Δθ (held fixed in the optimization).
@@ -39,6 +39,7 @@ const MAX_ITER = 300
 const SWEEP_MAX_ITER = 150
 const DTHETA_MAX_ITER = 300   # per continuation step of `dtheta_opt_sweep` (warm start)
 const DTHETA_STEP = 0.5       # largest continuation step in Δθ (deg)
+const TRUST = 0.5             # relative half-width of the trust box of each continuation step
 const DTHETA_MIN_STEP = 0.05  # a step that fails is halved down to this (deg)
 const WALL_SAFETY = 3600.0
 const WIND_REF = 9.0
@@ -245,8 +246,7 @@ degrees) in `angles_deg` with Θ fixed. Starting from the same
 `u0 = (α, τ, dα, dτ) = (0, τ0, 0, 1)` picks the same (dτ &gt; 0) pumping cycle at
 every point.
 &quot;&quot;&quot;
-function dtheta_study(p, angles_deg; n=2001)
-    u0 = PM4.build_u(; dτ=1)
+function dtheta_study(p, angles_deg; n=2001, u0=PM4.build_u(; dτ=1))
     return map(angles_deg) do a
         q = copy(p)
         q.Δθ = deg2rad(a)
@@ -273,12 +273,18 @@ point, i.e. from the same dτ &gt; 0 cycle as the fixed curve.
 &quot;&quot;&quot;
 function dtheta_opt_sweep(p_ref, syms, angles_deg, lower, upper; nominal,
     step=DTHETA_STEP, min_step=DTHETA_MIN_STEP, iters=DTHETA_MAX_ITER, rtol=1e-3)
-    function attempt(a, p0, g)
+    # One Ipopt solve at angle `a` from `p0` (warm start `g`), inside the trust box
+    # [θ/(1+ρ), θ(1+ρ)] ∩ [lower, upper] around the previous optimum θ = p0[syms]: from
+    # a good warm start, Ipopt sometimes wanders to the corners of the loose global box
+    # (b, I up to 1e6) and fails (local diagnosis, scratchpad dth/diag.log). A solution
+    # on a face of the trust box that is not a face of the global box is not a local
+    # optimum of the problem: the box is recentred there and the solve repeated.
+    function solve_once(a, p0, g, lo, up)
         q = copy(p0)
         q.Δθ = deg2rad(a)
         try
             solution, st, _ = with_logger(NullLogger()) do
-                OPT.optimize(q, syms, lower, upper; sense=SENSE, tol=TOL,
+                OPT.optimize(q, syms, lo, up; sense=SENSE, tol=TOL,
                     max_iter=iters, max_wall_time=WALL_SAFETY, initial_guess=g)
             end
             p = copy(q)
@@ -288,12 +294,33 @@ function dtheta_opt_sweep(p_ref, syms, angles_deg, lower, upper; nominal,
             return (p=copy(p0), ok=false, sol=nothing, P=NaN, iter=0)
         end
     end
+    function attempt(a, p0, g; ρ=TRUST, recentre=5)
+        r = nothing
+        for _ in 0:recentre
+            θ = collect(p0[syms])
+            lo, up = max.(lower, θ ./ (1 + ρ)), min.(upper, θ .* (1 + ρ))
+            r = solve_once(a, p0, g, lo, up)
+            r.ok || return r
+            x = collect(r.p[syms])
+            on_trust = any(i -&gt; (isapprox(x[i], lo[i]; rtol=1e-6) &amp;&amp; lo[i] &gt; lower[i]) ||
+                                (isapprox(x[i], up[i]; rtol=1e-6) &amp;&amp; up[i] &lt; upper[i]), eachindex(x))
+            on_trust || return r
+            p0, g = r.p, clamp_guess(r.sol)
+        end
+        return (; r..., ok=false)  # still on the trust box: give up this step
+    end
+    # the cycle of the solved point, settled from the solver&#39;s own initial state (a
+    # fixed u0 can settle on another cycle of the re-optimized system)
+    u0_of(r) = PM4.build_u(; α=r.sol.α0, dα=r.sol.dα0, dτ=r.sol.dτ0)
     failed(a) = (; Δθ=a, P=NaN, Tmin=NaN, Tmax=NaN, amax=NaN, period=NaN)
     function record(a, cur)
         fixed = only(dtheta_study(p_ref, [a]))   # Θ held at the nominal
         cur.P &lt; fixed.P * (1 - rtol) &amp;&amp;
             @warn &quot;re-optimization at Δθ = $(a)° is below the fixed Θ ($(round(fixed.P / 1000; digits=3)) kW): another branch&quot; cur.P
-        return only(dtheta_study(cur.p, [a]))
+        st = only(dtheta_study(cur.p, [a]; u0=u0_of(cur)))
+        abs(st.P - cur.P) &lt;= rtol * abs(cur.P) ||
+            @warn &quot;Δθ = $(a)°: the recomputed cycle ($(round(st.P / 1000; digits=3)) kW) is not the solver&#39;s ($(round(cur.P / 1000; digits=3)) kW)&quot;
+        return st
     end
     # the nominal point itself: p_ref is the optimum there, solve once for its cycle states
     start = attempt(nominal, p_ref, (;))
@@ -543,11 +570,12 @@ eight, pulsation ω, then the optimal design under the amplitude constraint |α|
 and the power per unit kite area (`pto`; `pto0` is its supremum as `Imin → 0`; `Iseq` the
 inertia of the sequential argument &quot;b = Iω, then smallest admissible I&quot;).
 &quot;&quot;&quot;
-function pto_estimate(p; Ts=PTO_TS, Imin=I_BOUNDS[1], n=100_000)
+function pto_estimate(p; Ts=PTO_TS, Imin=I_BOUNDS[1], n=100_000, approx=false)
     G = p.C_L / p.C_D
     Vk = p.w0 * (p.l * cos(p.θ0) / p.z0)^(1 / p.n_wind) * sqrt((1 + G^2) * sin(p.θ0)^2 - 1)
     τs = range(0, 2π, n + 1)[1:end-1]
-    L81 = 2π / n * sum(τ -&gt; sqrt((2p.Δθ * cos(2τ))^2 +
+    L81 = approx ? l81_approx(p) :
+          2π / n * sum(τ -&gt; sqrt((2p.Δθ * cos(2τ))^2 +
                                  sin(p.θ0 + p.Δθ * sin(2τ))^2 * (p.Δφ * cos(τ))^2), τs)
     ω = 2π * Vk / (p.l * L81)
     CM = Ts * p.S * p.a * sin(p.θ0)
@@ -561,7 +589,53 @@ function pto_estimate(p; Ts=PTO_TS, Imin=I_BOUNDS[1], n=100_000)
     b = 2CM / (π * ω) * sqrt(1 - ε^2)
     W = b * CM^2 / (2 * (I^2 * ω^2 + b^2))
     W ≈ π * CM * ω / 4 * sqrt(1 - ε^2) || error(&quot;PTO estimate: closed form&quot;)
-    return (; I, b, ε, pto=W / p.S, pto0=π * CM * ω / 4 / p.S, Iseq=sqrt(2) * CM / (π * ω^2))
+    return (; I, b, ε, pto=W / p.S, pto0=π * CM * ω / 4 / p.S, Iseq=sqrt(2) * CM / (π * ω^2),
+        L81, ω, CM, Wseq=π * CM * ω / (4sqrt(2)) / p.S)
+end
+
+&quot;Estimate (eq:L81_PTO_approx) of the length of the spherical eight (appendix-eight).&quot;
+function l81_approx(p)
+    s = p.Δφ * sin(p.θ0)
+    return 4s + 8p.Δθ^2 / s * (log(2s / p.Δθ) - 5 / 6 - 2 / 15 * s^2)
+end
+
+&quot;&quot;&quot;
+Table 6 (`tab:pto`): the power take-off estimate of section &quot;Estimation of power
+take-off&quot; for the parameters `p` of Table 1, with the length of the eight from its
+integral (eq:L81_PTO) and from its estimate (eq:L81_PTO_approx), and the same with the
+glide ratio `GLIDE_LOW`.
+&quot;&quot;&quot;
+function pto_table(p)
+    pG = copy(p); pG.C_D = pG.C_L / GLIDE_LOW
+    cols = (pto_estimate(p), pto_estimate(p; approx=true), pto_estimate(pG))
+    row(name, f) = &quot;    &quot; * name * &quot; &amp; &quot; * join((f(c) for c in cols), &quot; &amp; &quot;) * &quot; \\\\&quot;
+    lines = [
+        &quot;% Generated by main.jl (optimization section): power take-off estimate.&quot;,
+        &quot;\\begin{table}[thpb]&quot;, &quot;\\centering&quot;,
+        &quot;\\caption{Power take-off estimate of Section~\\ref{sec:1D-PTO} for the parameters of Table~\\ref{tab:params}, &quot; *
+        &quot;with \\(T_s = \\SI{$(round(Int, PTO_TS))}{\\newton\\per\\square\\meter}\\) and \\(I_{\\min} = \\SI{$(round(Int, I_BOUNDS[1]))}{\\kilogram\\meter\\squared}\\): &quot; *
+        &quot;with \\(L_{81}\\) from~\\eqref{eq:L81_PTO} and from its estimate~\\eqref{eq:L81_PTO_approx}, and, as a sensitivity, with the glide ratio \\(G = $(GLIDE_LOW)\\).}&quot;,
+        &quot;\\label{tab:pto}&quot;,
+        &quot;\\begin{tabular}{l S S S}&quot;, &quot;    \\toprule&quot;,
+        &quot;    &amp; {\\(L_{81}\\), \\eqref{eq:L81_PTO}} &amp; {\\(L_{81}\\), \\eqref{eq:L81_PTO_approx}} &amp; {\\(G = $(GLIDE_LOW)\\)} \\\\&quot;,
+        &quot;    \\midrule&quot;,
+        row(&quot;\\(L_{81}\\)&quot;, c -&gt; f&quot;{c.L81:.4f}&quot;),
+        row(&quot;\\(\\omega\\) (\\si{\\radian\\per\\second})&quot;, c -&gt; f&quot;{c.ω:.3f}&quot;),
+        row(&quot;\\(C_M\\) (\\si{\\kilo\\newton\\meter})&quot;, c -&gt; f&quot;{c.CM / 1000:.2f}&quot;),
+        row(&quot;\\(\\varepsilon\\)&quot;, c -&gt; f&quot;{c.ε:.3f}&quot;),
+        row(&quot;\\(I\\) (\\si{\\kilogram\\meter\\squared})&quot;, c -&gt; f&quot;{c.I:.0f}&quot;),
+        row(&quot;\\(b\\) (\\si{\\newton\\meter\\second\\per\\degree})&quot;, c -&gt; f&quot;{deg2rad(c.b):.1f}&quot;),
+        row(&quot;\\(pto\\) (\\si{\\kilo\\watt\\per\\square\\meter})&quot;, c -&gt; f&quot;{c.pto / 1000:.2f}&quot;),
+        row(&quot;\\(pto\\) as \\(I_{\\min}\\to0\\) (\\si{\\kilo\\watt\\per\\square\\meter})&quot;, c -&gt; f&quot;{c.pto0 / 1000:.2f}&quot;),
+        &quot;    \\midrule&quot;,
+        row(&quot;Sequential design: \\(I\\) (\\si{\\kilogram\\meter\\squared})&quot;, c -&gt; f&quot;{c.Iseq:.0f}&quot;),
+        row(&quot;Sequential design: \\(pto\\) (\\si{\\kilo\\watt\\per\\square\\meter})&quot;, c -&gt; f&quot;{c.Wseq / 1000:.2f}&quot;),
+        &quot;    \\bottomrule&quot;, &quot;\\end{tabular}&quot;, &quot;\\end{table}&quot;,
+    ]
+    # the text claims the two expressions of L81 give the same power take-off
+    abs(cols[1].pto - cols[2].pto) / cols[1].pto &lt; 0.01 ||
+        @warn &quot;the text says the PTO estimate does not depend on the expression of L81&quot; cols[1].pto cols[2].pto
+    return join(lines, &quot;\n&quot;)
 end
 
 &quot;&quot;&quot;
@@ -645,6 +719,7 @@ function numbers_tex(; p_start, p_ref, opt_iter, winds, sweep, dtheta, dtheta_op
         &quot;CurvPointRadius&quot; =&gt; r2(cc.rpt),
         &quot;CurvAOne&quot; =&gt; r2(cc.A1), &quot;CurvATwo&quot; =&gt; r2(cc.A2),
         &quot;PtoTs&quot; =&gt; string(round(Int, PTO_TS)),
+        &quot;PtoLEightApprox&quot; =&gt; f&quot;{l81_approx(p_start):.3f}&quot;,
         &quot;PtoI&quot; =&gt; string(round(Int, pto.I)), &quot;PtoB&quot; =&gt; r1(deg2rad(pto.b)),  # b per degree, as in the tables
         &quot;PtoPower&quot; =&gt; r1(pto.pto / 1000), &quot;PtoPowerZero&quot; =&gt; r1(pto.pto0 / 1000),
         &quot;PtoEps&quot; =&gt; f&quot;{pto.ε:.3f}&quot;, &quot;PtoISeq&quot; =&gt; string(round(Int, pto.Iseq)),
@@ -940,6 +1015,7 @@ function run_optimization(; fast::Bool=false)
     push!(files, write_table(&quot;table2&quot;, table_descr), write_table(&quot;table3&quot;, table_opt))
     @warn &quot;table4: values to be checked vs. Alain&#39;s computation&quot;
     push!(files, write_table(&quot;table4&quot;, comparison_table(p_start, p_ref)))
+    push!(files, write_table(&quot;table6&quot;, pto_table(p_start)))
     push!(files, write_table(&quot;numbers&quot;, numbers_tex(; p_start, p_ref, opt_iter=opt_ref.iter, winds, sweep, dtheta, dtheta_opt, dtheta_lost)))
     #endregion
 
@@ -948,7 +1024,7 @@ function run_optimization(; fast::Bool=false)
     #region fig_wind_sweep
     (; fig, panels) = plot_wind_sweep(winds, sweep, i_ref, GUIDES)
     for (f, panel) in zip(panels, (&quot;power&quot;, &quot;tension&quot;, &quot;params&quot;))
-        plot!(f, size=plot_size(1, 1), leftmargin=10Plots.mm, bottommargin=6Plots.mm)
+        plot!(f, size=plot_size(4 / 3, 2), leftmargin=10Plots.mm, bottommargin=6Plots.mm)  # full text width
         append!(files, save_figure(f, &quot;optimization_wind_sweep_$(panel)&quot;))
     end
     #endregion
@@ -980,4 +1056,4 @@ end
 
 if abspath(PROGRAM_FILE) == @__FILE__
     run_optimization()
-end</code></pre></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="src-analysis-jl.html">« src/analysis.jl</a><a class="docs-footer-nextpage" href="figs-configuration-tex.html">figs/configuration.tex »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Saturday 28 November 2026 12:20">Saturday 28 November 2026</span>. Using Julia version 1.13.4.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
+end</code></pre></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="src-analysis-jl.html">« src/analysis.jl</a><a class="docs-footer-nextpage" href="figs-configuration-tex.html">figs/configuration.tex »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Saturday 28 November 2026 13:23">Saturday 28 November 2026</span>. Using Julia version 1.13.4.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
