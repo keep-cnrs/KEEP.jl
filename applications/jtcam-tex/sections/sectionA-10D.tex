@@ -1,8 +1,8 @@
 
 \section{10D model} \label{sec:model10D}
 \subsection{Model description}
-% TODO cite Fagiano PhD thesis and Diehl PhD thesis
-In this appendix, we describe the model designed by Alain Nême inspired by Fagiano PhD thesis and Diehl PhD thesis. 
+% QUESTION (PR #78, abavoil): which work of Diehl is meant? (his PhD thesis, doi:10.11588/heidok.00001659, is on real-time optimization of process plants, not kites)
+In this appendix, we describe the model designed by Alain Nême inspired by the PhD thesis of Fagiano~\cite{Fagiano2009PhD} and by the work of Diehl. 
 The objective is to have an ODE that does not involve a control to simulate a kite flying horizontal eights, or lemniscates, while the arm extracts energy from the system.
 The kite $K$ is attached to the tip of a rotating arm $A$ of length $a$ with four lines of length $\ell$ (assumed constant), the arm rotates around $\vu z$ at the origin $O$.
 
@@ -24,10 +24,10 @@ Let us define three unit vectors: $\vu a$ follows the arm, $\hat{\boldsymbol{\el
     \end{cases}.
 \end{align}
 %
-Here, $\alpha$ is the angle between the arm and the $x$-axis (aligned with the wind), $\theta_\ell$, $\phi_\ell$ are the spherical coordinates of $K$ in $(A, \vu a, \vu z \times \vu a, \vu z)$, and $R$, $\theta$ and $\phi$ are the spherical coordinates of $K$ in $(O, \vu x, \vu y, \vu z)$.
+Here, $\alpha$ is the angle between the arm and the $x$-axis (aligned with the wind), $\theta_\ell$, $\phi_\ell$ are the spherical coordinates of $K$ in $(A, \vu a, \vu z \times \vu a, \vu z)$, and $r$, $\theta$ and $\phi$ are the spherical coordinates of $K$ in $(O, \vu x, \vu y, \vu z)$.
 Spherical coordinates use the physics convention also found in ISO 80000-2:2019:
 \begin{itemize}
-    \item $R$ is the radius,
+    \item $r$ is the radius,
     \item $\theta$ is the polar angle from the $z$-axis,
     \item $\phi$ is the azimuthal angle from the $x$-axis.
 \end{itemize}
@@ -35,7 +35,7 @@ Spherical coordinates use the physics convention also found in ISO 80000-2:2019:
 % TODO Spherical coordinates in annex with more details and a figure?
 The state of the system at time $t$ is given by the configuration vector
 \begin{equation} \label{eq:state_vector}
-    \vq(t) = (\alpha(t), \theta_\ell(t), \phi_\ell(t), R(t), \tau(t))
+    \vq(t) = (\alpha(t), \theta_\ell(t), \phi_\ell(t), r(t), \tau(t))
 \end{equation}
 %
 and its corresponding velocities $\dq(t)$, while $\theta_0$, $\Delta \theta$ and $\Delta \phi$ are the parameters that control the shape of the lemniscate.
@@ -43,7 +43,7 @@ Note that:
 \begin{itemize}
     \item $\vb a$ depends only on state $\alpha$,
     \item $\boldsymbol{\ell}$ depends only on state $\theta_\ell$ and $\phi_\ell$,
-    \item $\vb r$ depends only on state $R$ and $\tau$.
+    \item $\vb r$ depends only on state $r$ and $\tau$.
 \end{itemize}
 %
 Using Chasles' relation, we get the following loop closure condition:
@@ -57,9 +57,9 @@ We define
     \vb g : \vq \in \R^5 \mapsto
     \vb g(\vq) &= \vb r(\vq) - \vb a(\vq) - \boldsymbol{\ell}(\vq) \\
     &= \begin{pmatrix}
-        R \sin(\theta(\tau)) \cos(\phi(\tau)) - a \cos(\alpha) - \ell \sin(\theta_\ell) \cos(\alpha + \phi_\ell) \\
-        R \sin(\theta(\tau)) \sin(\phi(\tau)) - a \sin(\alpha) - \ell \sin(\theta_\ell) \sin(\alpha + \phi_\ell) \\
-        R \cos(\theta(\tau)) - \ell \cos(\theta_\ell)
+        r \sin(\theta(\tau)) \cos(\phi(\tau)) - a \cos(\alpha) - \ell \sin(\theta_\ell) \cos(\alpha + \phi_\ell) \\
+        r \sin(\theta(\tau)) \sin(\phi(\tau)) - a \sin(\alpha) - \ell \sin(\theta_\ell) \sin(\alpha + \phi_\ell) \\
+        r \cos(\theta(\tau)) - \ell \cos(\theta_\ell)
     \end{pmatrix} \in \R^3
 \end{split}
 \end{equation}
@@ -82,7 +82,7 @@ We want to determine $\ddq$ in terms of $\vq$ and $\dq$.
 % \subsubsection*{Aerodynamic forces}
 \label{sec:model10D-dyn-aero}
 
-We choose the 1/7-power-law profile to model the wind, such that the wind speed $\vb w$ at altitude $z$ is given by $\vb w(z) = w_r \qty( z / z_r )^{1/7} \vu x$.
+We choose the 1/7-power-law profile to model the wind, such that the wind speed $\vb w$ at altitude $z$ is given by $\vb w(z) = w_0 \qty( z / z_0 )^{1/7} \vu x$.
 The apparent wind, the wind which is felt by the kite, is then $\vb w_a = \vb w - \dot{\vb r}$.
 The lift $L$ and drag $D$ of the kite are respectively
 \begin{align}
@@ -189,9 +189,9 @@ To understand this section better, let's picture a train on a railway.
 The train doesn't control where by steering (a \emph{control} in the mathematical sense), instead, the railway exerts a force on the train, always perpendicular to railway/the direction of the train, that keeps the train on the track passively.
 We want the eight-shaped cone to play the role of the railway to passively steer the kite into eight-shaped trajectories.
 One way to physically describe this interaction is that the kite glides without friction on the manifold, therefore it feels a fictitious force $\vb F_c$ always perpendicular to the manifold.
-The cone has two tangent vectors $\pdv{\vb r}{R}$ and $\pdv{\vb r}{\tau}$, therefore it is normal to both:
+The cone has two tangent vectors $\pdv{\vb r}{r}$ and $\pdv{\vb r}{\tau}$, therefore it is normal to both:
 \begin{equation}\begin{cases} \label{eq:f_cone_constraint_10D}
-    \vb F_c \cdot \pdv{\vb r}{R} = 0 \\
+    \vb F_c \cdot \pdv{\vb r}{r} = 0 \\
     \vb F_c \cdot \pdv{\vb r}{\tau} = 0.
 \end{cases}\end{equation}
 
@@ -211,7 +211,7 @@ From \eqref{eq:newton_kite_10D}, we have that
 %
 The acceleration of the kite $\ddot{\vb r}$ obtained by differentiating twice its position $\vb r$:
 \begin{equation}
-    \vb r = R \vu r = R \begin{pmatrix}
+    \vb r = r \vu r = r \begin{pmatrix}
         \sin(\theta) \cos(\phi) \\
         \sin(\theta) \sin(\phi) \\
         \cos(\theta)
@@ -219,25 +219,25 @@ The acceleration of the kite $\ddot{\vb r}$ obtained by differentiating twice it
 \end{equation}
 %
 \begin{equation}\begin{split}
-    \dot{\vb r} &= \dot R \vu r + R \dot{\vu r}
-    = \dot R \begin{pmatrix}
+    \dot{\vb r} &= \dot r \vu r + r \dot{\vu r}
+    = \dot r \begin{pmatrix}
         \sin(\theta) \cos(\phi) \\
         \sin(\theta) \sin(\phi) \\
         \cos(\theta)
-    \end{pmatrix} + R \begin{pmatrix}
+    \end{pmatrix} + r \begin{pmatrix}
         \cos(\theta) \cos(\phi) \dot \theta - \sin(\theta) \sin(\phi) \dot \phi \\
         \cos(\theta) \sin(\phi) \dot \theta + \sin(\theta) \cos(\phi) \dot \phi \\
         -\sin(\theta) \dot \theta
     \end{pmatrix} \\
     &= \begin{pmatrix}
-        \sin(\theta) \cos(\phi) \dot R + \cos(\theta) \cos(\phi) \dot \theta - \sin(\theta) \sin(\phi) \dot \phi \\
-        \sin(\theta) \sin(\phi) \dot R + \cos(\theta) \sin(\phi) \dot \theta + \sin(\theta) \cos(\phi) \dot \phi \\
-        \cos(\theta) \dot R - \sin(\theta) \dot \theta
+        \sin(\theta) \cos(\phi) \dot r + \cos(\theta) \cos(\phi) \dot \theta - \sin(\theta) \sin(\phi) \dot \phi \\
+        \sin(\theta) \sin(\phi) \dot r + \cos(\theta) \sin(\phi) \dot \theta + \sin(\theta) \cos(\phi) \dot \phi \\
+        \cos(\theta) \dot r - \sin(\theta) \dot \theta
     \end{pmatrix},
 \end{split}\end{equation}
 %
 \begin{equation}\begin{split}
-    \ddot{\vb r} &= \ddot R \vu r + \dot R \dot{\vu r} + \dot R \dot{\vu r} + R \ddot{\vu r} = \ddot R \vu r + 2 \dot R \dot{\vu r} + R \ddot{\vu r}.
+    \ddot{\vb r} &= \ddot r \vu r + \dot r \dot{\vu r} + \dot r \dot{\vu r} + r \ddot{\vu r} = \ddot r \vu r + 2 \dot r \dot{\vu r} + r \ddot{\vu r}.
 \end{split}\end{equation}
 %
 % TODO continue developing to have the full expression of ddot OK?
@@ -248,11 +248,11 @@ We have written every quantity in \eqref{eq:f_cone_newton_10D} explicitly in ter
 By combining \eqref{eq:f_cone_constraint_10D} and \eqref{eq:loop_closure_function}, we obtain the following system of two implicit second order \ac{ode}s and three algebraic equations (or constraints):
 %
 \begin{equation}\begin{cases}
-    \vb F_c(\vq, \dq, \ddq) \cdot {\pdv{\vb r}{R}}(\vq) = 0 \\
+    \vb F_c(\vq, \dq, \ddq) \cdot {\pdv{\vb r}{r}}(\vq) = 0 \\
     \vb F_c(\vq, \dq, \ddq) \cdot {\pdv{\vb r}{\tau}}(\vq) = 0 \\
-    R \sin(\theta(\tau)) \cos(\phi(\tau)) - a \cos(\alpha) - \ell \sin(\theta_\ell) \cos(\alpha + \phi_\ell) = 0 \\
-    R \sin(\theta(\tau)) \sin(\phi(\tau)) - a \sin(\alpha) - \ell \sin(\theta_\ell) \sin(\alpha + \phi_\ell) = 0 \\
-    R \cos(\theta(\tau)) - \ell \cos(\theta_\ell) = 0,
+    r \sin(\theta(\tau)) \cos(\phi(\tau)) - a \cos(\alpha) - \ell \sin(\theta_\ell) \cos(\alpha + \phi_\ell) = 0 \\
+    r \sin(\theta(\tau)) \sin(\phi(\tau)) - a \sin(\alpha) - \ell \sin(\theta_\ell) \sin(\alpha + \phi_\ell) = 0 \\
+    r \cos(\theta(\tau)) - \ell \cos(\theta_\ell) = 0,
 \end{cases}\end{equation}
 %
 which can be rewritten as
@@ -266,7 +266,7 @@ with
 %
 \begin{equation}
     \vb f(\vq, \dq, \ddq) = \begin{pmatrix}
-        \vb F_c(\vq, \dq, \ddq) \cdot {\pdv{\vb r}{R}}(\vq) \\
+        \vb F_c(\vq, \dq, \ddq) \cdot {\pdv{\vb r}{r}}(\vq) \\
         \vb F_c(\vq, \dq, \ddq) \cdot {\pdv{\vb r}{\tau}}(\vq)
     \end{pmatrix}
 \end{equation}
@@ -307,7 +307,7 @@ To make the solving easier, we set
 and let the user choose $(\tau(t_0), \dot \tau) \in \R^2$.
 We again use a symbolic solver to determine the rest of the initial conditions as a function of $(\tau(t_0), \dot \tau(t_0))$.
 
-We can finally solve the system numerically using an \ac{ode} solver like Runge-Kutta 5(4) to get the trajectory shown on the left pane of Fig.~\ref{fig:traj-10D}.
+We can finally solve the system numerically using an \ac{ode} solver such as the Runge--Kutta 5(4) pair of Tsitouras~\cite{tsitouras2011rk54} to get the trajectory shown on the left pane of Fig.~\ref{fig:traj-10D}.
 
 On the left pane, over a short horizon, $\vb a + \boldsymbol{\ell}$ seems to coincide with $\vb r$; yet on the middle pane, by integrating for longer, the two trajectories diverge.
 Even though we initialize such that $\dg(\vq(t_0)) = 0$ and the \ac{ode} part enforces $\ddg(\vq, \vb v, \dot{\vb v}) = 0$, the slight integration error made at each time step accumulate and make $\dg$, and eventually $\vb g$, drift away from zero (Fig.~\ref{fig:residuals-10D}).
@@ -318,7 +318,6 @@ Even though we initialize such that $\dg(\vq(t_0)) = 0$ and the \ac{ode} part en
 
 We just saw that the method in not stable for longer integration periods.
 
-% TODO cite diffeqcallback.jl
 This can be avoided by using a callback to project $(\vq, \vb v)$ on the acceptable manifold
 \begin{equation}
     \left\{ (\vq, \vb v) \in \R^{5+5} \mid \vb g(\vq) = 0 \land \dg(\vq, \vb v) = 0 \right\}

@@ -71,7 +71,7 @@ const GUIDES = (; ymin=0.9, line=(; c=:black, lw=5, alpha=0.3),
 const TEX = Dict(:l => (raw"$\ell$", raw"\si{\meter}", identity),
     :I => (raw"$I$", raw"\si{\kilogram\meter\squared}", identity),
     :b => (raw"$b$", raw"\si{\newton\meter\second\per\degree}", x -> x / rad2deg(1)),
-    :Δφ => (raw"$\Delta\varphi$", raw"\si{\degree}", rad2deg))
+    :Δφ => (raw"$\Delta\phi$", raw"\si{\degree}", rad2deg))
 
 # Parameter names and units for the axis titles and the legends
 const LABELS = Dict(:l => "ℓ", :I => "I", :b => "b",
