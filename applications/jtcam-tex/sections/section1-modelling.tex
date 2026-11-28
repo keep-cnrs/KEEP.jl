@@ -19,7 +19,7 @@ The position of the kite, \(\vb r\), is restricted by two geometric constraints 
 \begin{figure}
   \centering
   \includestandalone[width=0.6\textwidth]{figs/configuration}
-  \caption{Configuration of the system. The vector $\vb a$ represents the arm, connected at point $A$ (tip of the arm) to the kite $K$ by the lines $\boldsymbol{\ell}$.}
+  \caption{Configuration of the system. The vector $\vb a$ represents the arm, connected at point $A$ (tip of the arm) to the kite $K$ by the lines, of length $\ell$; the vector $\boldsymbol{\ell}$ goes from $A$ to $K$.}
   \label{fig:config}
   % web-code: figs/configuration.tex
 \end{figure}
@@ -98,7 +98,7 @@ For \(a=0\), both sheets reduce to the sphere of radius \(\ell\), and so does \(
 \begin{figure}
   \centering
   \includegraphics{figs/spindle_torus}
-  \caption{The spindle torus \(\mathscr{T}\) swept by the sphere of radius \(\ell\) centred at the arm tip, with its outer sheet (apple) and its inner sheet (lemon). The kite lies in the solid \(\mathscr{S}\) between the two sheets. The trajectory is open and its distance to \(O\) varies. Not to scale.}
+  \caption{The spindle torus \(\mathscr{T}\) swept by the sphere of radius \(\ell\) centred at the arm tip, with its outer sheet (apple) and its inner sheet (lemon). The kite lies in the solid \(\mathscr{S}\) between the two sheets. Not to scale.}
   \label{fig:spindle_torus}
   % web-code: src/modelling.jl#spindle_torus
 \end{figure}
@@ -174,12 +174,12 @@ Second-order derivatives, needed for the accelerations, can be obtained for nume
 % - resistive torque
 % - line torque
 
-We model the wind velocity profile \( \vb w \) using a standard power-law wind shear model. % TODO cite 1/7 power law
+We model the wind velocity profile \( \vb w \) using a standard power-law wind shear model~\cite{PetersonHennessey1978}.
 Since the unit vector \( \vu x \) points downwind, the wind field is given by
 \begin{equation}
-    \vb w(z) = w_{\text{ref}} \qty(\frac{z}{z_{\text{ref}}})^{1/7} \vu x,
+    \vb w(z) = w_0 \qty(\frac{z}{z_0})^{1/7} \vu x,
 \end{equation}
-where \( w_{\text{ref}} \) is the reference wind speed at altitude \( z_{\text{ref}} \).
+where \( w_0 \) is the reference wind speed at altitude \( z_0 \).
 The altitude of the kite is
 \begin{equation}
     z = \vb r \vdot \vu z = r(\alpha, \tau) \cos\theta(\tau),

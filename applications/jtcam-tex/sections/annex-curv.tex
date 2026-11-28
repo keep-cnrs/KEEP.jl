@@ -1,7 +1,7 @@
 \section{Curvature of the kite trajectory: computations and proofs} \label{app:curv}
 
 This appendix gathers the computations and proofs behind Section~\ref{sec:opt-curvature}, whose notation is used throughout.
-Primes denote derivatives with respect to \(\tau\), and the subscript \(\sigma\) a derivative with respect to the arclength \(\sigma\) of the spherical eight.
+Primes denote derivatives with respect to \(\tau\), and the subscript \(s\) a derivative with respect to the arclength \(s\) of the spherical eight.
 
 % \paragraph{Radial distance.}
 From \(\norm{\vb r - \vb a}^2 = \ell^2\) with \(\vb r = r\,\vu r\), one gets \(r^2 - 2pr + a^2 - \ell^2 = 0\), where \(p = \vu r \vdot \vb a\).
@@ -34,41 +34,41 @@ At \(\tau=\pi/2\): \(\theta=\theta_0\), \(v = 2\Delta\theta\), and \(\kappa_g = 
 At \(\tau = 3\pi/4\): \(\theta = \theta_0-\Delta\theta\), \(\cos2\tau=0\), \(v = \Delta\phi\sin(\theta_0-\Delta\theta)/\sqrt2\), which gives the stated value.
 
 % \paragraph{Curvature formula.}
-To obtain \eqref{eq:curv-formula}, work in the frame \((\vu r, \vu t, \vu n)\); using \(\vu r_\sigma = \vu t\) and \(\vu t_\sigma = -\vu r + \kappa_g\vu n\),
+To obtain \eqref{eq:curv-formula}, work in the frame \((\vu r, \vu t, \vu n)\); using \(\vu r_s = \vu t\) and \(\vu t_s = -\vu r + \kappa_g\vu n\),
 \begin{equation}
-    \vb r_\sigma = r_\sigma\,\vu r + r\,\vu t, \qquad
-    \vb r_{\sigma\sigma} = (r_{\sigma\sigma} - r)\,\vu r + 2r_\sigma\,\vu t + r\kappa_g\,\vu n .
+    \vb r_s = r_s\,\vu r + r\,\vu t, \qquad
+    \vb r_{s s} = (r_{s s} - r)\,\vu r + 2r_s\,\vu t + r\kappa_g\,\vu n .
 \end{equation}
-Then \(\norm{\vb r_\sigma}^2 = r^2 + r_\sigma^2\) and
+Then \(\norm{\vb r_s}^2 = r^2 + r_s^2\) and
 \begin{equation}
-    \norm{\vb r_\sigma \times \vb r_{\sigma\sigma}}^2 = r^2\kappa_g^2\,(r^2 + r_\sigma^2) + (r^2 + 2r_\sigma^2 - r\,r_{\sigma\sigma})^2 .
+    \norm{\vb r_s \times \vb r_{s s}}^2 = r^2\kappa_g^2\,(r^2 + r_s^2) + (r^2 + 2r_s^2 - r\,r_{s s})^2 .
 \end{equation}
-With \(r_\sigma = r\,u_\sigma\) and \(r_{\sigma\sigma} = r\,(u_{\sigma\sigma} + u_\sigma^2)\), this gives \(\norm{\vb r_\sigma}^2 = r^2(1+u_\sigma^2)\) and
+With \(r_s = r\,u_s\) and \(r_{s s} = r\,(u_{s s} + u_s^2)\), this gives \(\norm{\vb r_s}^2 = r^2(1+u_s^2)\) and
 \begin{equation}
-    \norm{\vb r_\sigma \times \vb r_{\sigma\sigma}}^2 = r^4\bigl[\kappa_g^2(1+u_\sigma^2) + (1+u_\sigma^2 - u_{\sigma\sigma})^2\bigr],
+    \norm{\vb r_s \times \vb r_{s s}}^2 = r^4\bigl[\kappa_g^2(1+u_s^2) + (1+u_s^2 - u_{s s})^2\bigr],
 \end{equation}
-and \(\kappa = \norm{\vb r_\sigma\times\vb r_{\sigma\sigma}}/\norm{\vb r_\sigma}^3\) is \eqref{eq:curv-formula}.
+and \(\kappa = \norm{\vb r_s\times\vb r_{s s}}/\norm{\vb r_s}^3\) is \eqref{eq:curv-formula}.
 
 % \paragraph{Decomposition on the cone.}
-Parametrise \(\mathscr C\) by \(X(r,\sigma) = r\,\vu r(\sigma)\).
-Then \(X_r = \vu r\), \(X_\sigma = r\,\vu t\), the unit normal is \(\vu n\), and \(X_{rr} = 0\), \(X_{r\sigma} = \vu t\), \(X_{\sigma\sigma} = r\,(-\vu r + \kappa_g\vu n)\).
+Parametrise \(\mathscr C\) by \(X(r,s) = r\,\vu r(s)\).
+Then \(X_r = \vu r\), \(X_s = r\,\vu t\), the unit normal is \(\vu n\), and \(X_{rr} = 0\), \(X_{r s} = \vu t\), \(X_{s s} = r\,(-\vu r + \kappa_g\vu n)\).
 The fundamental forms are
 \begin{equation}
-    \mathrm{I} = \dd r^2 + r^2\dd\sigma^2, \qquad \mathrm{II} = r\,\kappa_g\,\dd\sigma^2,
+    \mathrm{I} = \dd r^2 + r^2\dd s^2, \qquad \mathrm{II} = r\,\kappa_g\,\dd s^2,
 \end{equation}
 so the principal curvatures are \(0\) (direction \(\vu r\)) and \(\kappa_g/r\) (direction \(\vu t\)), and the Gauss curvature vanishes.
-Since \(\mathrm I\) is the Euclidean metric in polar coordinates \((r,\sigma)\), the map \((r,\sigma)\mapsto(r\cos\sigma, r\sin\sigma)\) is a local isometry onto the plane (the development of the cone).
-For the trajectory \(\sigma\mapsto(r(\sigma),\sigma)\), by Meusnier's theorem,
+Since \(\mathrm I\) is the Euclidean metric in polar coordinates \((r,s)\), the map \((r,s)\mapsto(r\cos s, r\sin s)\) is a local isometry onto the plane (the development of the cone).
+For the trajectory \(s\mapsto(r(s),s)\), by Meusnier's theorem,
 \begin{equation}
-    \kappa_n = \frac{\mathrm{II}(\vb r_\sigma,\vb r_\sigma)}{\mathrm{I}(\vb r_\sigma,\vb r_\sigma)} = \frac{r\kappa_g}{r^2 + r_\sigma^2} = \frac{\kappa_g}{r\,(1+u_\sigma^2)},
+    \kappa_n = \frac{\mathrm{II}(\vb r_s,\vb r_s)}{\mathrm{I}(\vb r_s,\vb r_s)} = \frac{r\kappa_g}{r^2 + r_s^2} = \frac{\kappa_g}{r\,(1+u_s^2)},
 \end{equation}
-with \(\sin^2\beta = r^2/(r^2+r_\sigma^2)\) for the angle \(\beta\) between \(\vb r_\sigma\) and \(\vu r\).
-The geodesic curvature is intrinsic, hence equal to the curvature of the developed planar curve given in polar form by \(r(\sigma)\), namely
+with \(\sin^2\beta = r^2/(r^2+r_s^2)\) for the angle \(\beta\) between \(\vb r_s\) and \(\vu r\).
+The geodesic curvature is intrinsic, hence equal to the curvature of the developed planar curve given in polar form by \(r(s)\), namely
 \begin{equation}
-    \frac{r^2 + 2r_\sigma^2 - r\,r_{\sigma\sigma}}{(r^2+r_\sigma^2)^{3/2}} = \frac{1 + u_\sigma^2 - u_{\sigma\sigma}}{r\,(1+u_\sigma^2)^{3/2}}.
+    \frac{r^2 + 2r_s^2 - r\,r_{s s}}{(r^2+r_s^2)^{3/2}} = \frac{1 + u_s^2 - u_{s s}}{r\,(1+u_s^2)^{3/2}}.
 \end{equation}
 Their squares add up to \eqref{eq:curv-formula}.
-For \(a=0\), \(r\equiv\ell\), \(u_\sigma = u_{\sigma\sigma} = 0\), and the developed curve is the circle of radius \(\ell\).
+For \(a=0\), \(r\equiv\ell\), \(u_s = u_{s s} = 0\), and the developed curve is the circle of radius \(\ell\).
 
 % \paragraph{Arm-free lower bound.}
 For \(a=0\), \(\kappa = \sqrt{1+\kappa_g^2}/\ell \ge 1/\ell\).
@@ -102,14 +102,14 @@ Hence
 and \(v\ge\Delta\phi\sin\theta\,\abs{\cos\tau}\ge m\Delta\phi\,\abs{\cos\tau}\) bounds the last term by \(2C/m\); the first is at most \(2\sqrt2\,M\Delta\theta_+\Delta\phi_+/v_*^3\) by the lower bound \(v\ge v_*\).
 
 % \paragraph{Upper bound, step 3: reduction to the second derivative of \(u\).}
-With \(s = u_\sigma^2\ge0\) and \(w = u_{\sigma\sigma}\), \(\kappa_g^2(1+s)/(1+s)^3\le\kappa_g^2\) and
+With \(y = u_s^2\ge0\) and \(\xi  = u_{s s}\), \(\kappa_g^2(1+y)/(1+y)^3\le\kappa_g^2\) and
 \begin{equation}
-    \frac{(1+s-w)^2}{(1+s)^3} \le \frac{(1+s+\abs{w})^2}{(1+s)^3} = \frac{\bigl(1+\abs{w}/(1+s)\bigr)^2}{1+s} \le (1+\abs{w})^2,
+    \frac{(1+y-\xi)^2}{(1+y)^3} \le \frac{(1+y+\abs{\xi})^2}{(1+y)^3} = \frac{\bigl(1+\abs{\xi}/(1+y)\bigr)^2}{1+y} \le (1+\abs{\xi})^2,
 \end{equation}
-so that \(r\kappa\le\sqrt{\kappa_g^2 + (1+\abs{u_{\sigma\sigma}})^2}\), and \(r\ge\ell-a\ge\ell_--a\).
+so that \(r\kappa\le\sqrt{\kappa_g^2 + (1+\abs{u_{s s}})^2}\), and \(r\ge\ell-a\ge\ell_--a\).
 
-% \paragraph{Upper bound, step 4: bound on \(u_{\sigma\sigma}\).}
-We show \(\abs{u_{\sigma\sigma}}\le U\).
+% \paragraph{Upper bound, step 4: bound on \(u_{s s}\).}
+We show \(\abs{u_{s s}}\le U\).
 Write \(p = a\,g\) with \(g = \sin\theta\cos\psi\), \(\psi = \phi-\alpha\).
 Then
 \begin{equation}
@@ -127,18 +127,18 @@ Next, \(v' = (\vu r'\vdot\vu r'')/v = \vu t\vdot\vu r''\) is bounded by the tang
 \begin{equation}
     \abs{v'}\le\abs{\theta''} + \tfrac12\phi'^2 + \abs{\phi''} + 2\abs{\theta'}\abs{\phi'}\le V_1 .
 \end{equation}
-Finally \(\abs{u_{\sigma\sigma}}\le\abs{u''}/v^2 + \abs{u'}\abs{v'}/v^3\), and \(v\ge v_*\) gives \(U\).
+Finally \(\abs{u_{s s}}\le\abs{u''}/v^2 + \abs{u'}\abs{v'}/v^3\), and \(v\ge v_*\) gives \(U\).
 
 % \paragraph{Conclusion of the upper bound.}
-Combining the bounds on \(\kappa_g\), on \(r\kappa\) and on \(u_{\sigma\sigma}\), \(\kappa\le\sqrt{\bar\kappa_g^2 + (1+U)^2}/r\le\sqrt{\bar\kappa_g^2 + (1+U)^2}/(\ell_--a)\).
+Combining the bounds on \(\kappa_g\), on \(r\kappa\) and on \(u_{s s}\), \(\kappa\le\sqrt{\bar\kappa_g^2 + (1+U)^2}/r\le\sqrt{\bar\kappa_g^2 + (1+U)^2}/(\ell_--a)\).
 For \(a=0\), \(U=0\) and \(r=\ell\ge\ell_-\), and the lower bound was proved above.
 As \(\varepsilon' = \varepsilon/\sqrt{1-\varepsilon^2}\), \(U = O(\varepsilon)\).
 
 % \paragraph{Expansion for small arm length.}
 From the expression of \(r\), \(r = \ell\bigl(\varepsilon g + \sqrt{1-\varepsilon^2+\varepsilon^2g^2}\bigr)\), so that \(u = \ln\ell + \varepsilon g + O(\varepsilon^2)\) and \(1/r = (1-\varepsilon g)/\ell + O(\varepsilon^2)\), with \(O(\varepsilon^2)\) remainders whose first two \(\tau\)-derivatives are \(O(\varepsilon^2)\) when \(\alpha'\), \(\alpha''\) are bounded.
-Since \(v\ge v_*>0\), \(u_\sigma = O(\varepsilon)\) and \(u_{\sigma\sigma} = \varepsilon\,g_{\sigma\sigma} + O(\varepsilon^2)\) uniformly.
+Since \(v\ge v_*>0\), \(u_s = O(\varepsilon)\) and \(u_{s s} = \varepsilon\,g_{s s} + O(\varepsilon^2)\) uniformly.
 Then \eqref{eq:curv-formula} gives
 \begin{equation}
-    r\kappa = \sqrt{\kappa_g^2 + (1-u_{\sigma\sigma})^2} + O(\varepsilon^2) = K - \varepsilon\,\frac{g_{\sigma\sigma}}{K} + O(\varepsilon^2),
+    r\kappa = \sqrt{\kappa_g^2 + (1-u_{s s})^2} + O(\varepsilon^2) = K - \varepsilon\,\frac{g_{s s}}{K} + O(\varepsilon^2),
 \end{equation}
 and multiplying by \(\ell/r\) yields \eqref{eq:curv-first-order}.

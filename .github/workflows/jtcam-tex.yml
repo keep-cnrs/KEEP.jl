@@ -4,7 +4,9 @@ name: jtcam-tex
 #   compile  : on every push / PR that touches the paper, compile main.tex from the committed
 #              figs/ and tables/ and upload main.pdf.
 #   figures  : on manual dispatch or a tag, regenerate figs/ and tables/ with main.jl (fast=true
-#              for a quick smoke test of the workflow) and compile the paper from them.
+#              for a quick smoke test of the workflow) and compile the paper from them; also,
+#              with the paper's settings (not fast), on every push / PR that changes the KEEP
+#              code the pipeline depends on (src/**, Project.toml, Manifest.toml).
 #   web      : web version (applications/jtcam-tex/web, see web/PLAN.md). After `figures` on a
 #              dispatch with fast=false or a tag: checks the regenerated tables against the
 #              committed ones, builds the site from the regenerated results and deploys it to
@@ -19,11 +21,16 @@ on:
     tags: '*'
     paths:
       - 'applications/jtcam-tex/**'
+      - 'src/**'
+      - 'Project.toml'
+      - 'Manifest.toml'
       - '.github/workflows/jtcam-tex.yml'
   pull_request:
     paths:
       - 'applications/jtcam-tex/**'
-      - 'src/Optimization.jl'
+      - 'src/**'
+      - 'Project.toml'
+      - 'Manifest.toml'
       - '.github/workflows/jtcam-tex.yml'
   workflow_dispatch:
     inputs:
@@ -41,9 +48,34 @@ defaults:
     working-directory: applications/jtcam-tex
 
 jobs:
+  changes:
+    # does this push / PR change the KEEP code (not only the paper)?
+    runs-on: ubuntu-latest
+    outputs:
+      keep: ${{ steps.diff.outputs.keep }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: diff
+        working-directory: .
+        run: |
+          case "${{ github.event_name }}" in
+            pull_request) base="${{ github.event.pull_request.base.sha }}" ;;
+            push) base="${{ github.event.before }}" ;;
+            *) echo "keep=false" >> "$GITHUB_OUTPUT"; exit 0 ;;
+          esac
+          if git cat-file -e "$base" 2>/dev/null && \
+             git diff --name-only "$base" HEAD | grep -qE '^(src/|Project\.toml$|Manifest\.toml$)'; then
+            echo "keep=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "keep=false" >> "$GITHUB_OUTPUT"
+          fi
+
   figures:
-    # heavy: only on manual dispatch or on a tag
-    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/')
+    # heavy: on manual dispatch, on a tag, or when the KEEP code changed
+    needs: changes
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/') || needs.changes.outputs.keep == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 240
     steps:

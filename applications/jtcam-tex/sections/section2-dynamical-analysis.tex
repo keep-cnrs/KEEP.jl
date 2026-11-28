@@ -28,7 +28,7 @@ The solutions of~\eqref{eq:equilibria} lie at the intersections of the nullcline
 The symmetry~\eqref{eq:symmetry} maps an equilibrium \((\alpha, \tau)\) onto the equilibrium \((-\alpha, \tau + \pi)\), with the kite on the other side of the plane of the wind, so that the equilibria come in \(\EqCount/2\) pairs.
 They realize the eight combinations of three binary features: the arm points downwind or upwind; the kite is near the centre of the eight or near one of its tips; it is on the left or on the right of the plane of the wind.
 Their configurations are drawn in Fig.~\ref{fig:equilibria-eight-circle}, and Table~\ref{tab:equilibria} gives their positions and the eigenvalues of the Jacobian of \(f\).
-The two members of a pair have the same spectrum, since \(\sigma\) is linear and conjugates the vector field to itself; as the vector field is analytic, the Jacobians are computed by \ac{ad} at the equilibria themselves, and the spectra of the two members agree to rounding error.
+The two members of a pair have the same spectrum, since \(\sigma\) is affine, with a constant linear part, and conjugates the vector field to itself; as the vector field is analytic, the Jacobians are computed by \ac{ad} at the equilibria themselves, and the spectra of the two members agree to rounding error.
 
 All the equilibria are unstable.
 The two pairs with the kite near the centre of the eight have a real eigenvalue between \(\EqReCenterMin\) and \SI{\EqReCenterMax}{\per\second}, which repels the trajectories on a time scale of a tenth of a second; the two pairs with the kite near a tip have a pair of complex eigenvalues with real part between \(\EqReTipMin\) and \SI{\EqReTipMax}{\per\second}, an unstable oscillation.
@@ -97,18 +97,18 @@ four equations for the four unknowns \((\alpha_0, \dot\alpha_0, \dot\tau_0, T)\)
 The crossings of \(\Sigma\) are located during the integration by an event function (the continuous callbacks of DifferentialEquations.jl) and evaluated on the dense output of the integrator.
 A limit cycle is computed in two steps: the trajectory from \(\vb x_0^\pm\) is integrated until two successive crossings agree within \(10\times\IntTol\), and this approximation of the fixed point is refined by Newton's method on~\eqref{eq:cycle-bvp}, the Jacobian being obtained by forward-mode \ac{ad} through the integrator.
 
-The iterates \(\vb x_{i+1} = P(\vb x_i)\) converge to the fixed point \(\vb x_\infty\) exponentially (Fig.~\ref{fig:limit_cycle_convergence}): the distance to the limit is divided by about \(10^{\ConvRatePlus}\) (\(\dot\tau > 0\)) or \(10^{\ConvRateMinus}\) (\(\dot\tau < 0\)) at each lap, until it stalls at the integration tolerance.
+The iterates \(\vb x_{i+1} = P(\vb x_i)\) converge to the fixed point \(\vb x_\infty\), computed by Newton's method as above, exponentially (Fig.~\ref{fig:limit_cycle_convergence}, integrated with tolerance \(\ConvTol\)): averaged over laps \(\ConvLapFirst\) to \(\ConvLapLast\), the distance to the fixed point is divided by about \(10^{\ConvRatePlus}\) (\(\dot\tau > 0\)) or \(10^{\ConvRateMinus}\) (\(\dot\tau < 0\)) at each lap, until it stalls near \(\ConvTol\).
 This rate is explained by the Floquet multipliers of the cycles, the eigenvalues of the monodromy matrix \(\partial\varphi^T/\partial\vb x\) at \(\vb x_\infty\), computed by \ac{ad} through the integrator.
 One multiplier is trivially \(1\), the derivative along the flow, which the computation recovers to within \(\FloquetTrivialErr\); the other three are the eigenvalues of the derivative of \(P\).
 The largest of them is real, of modulus \(\FloquetPlus\) (\(\dot\tau > 0\)) and \(\FloquetMinus\) (\(\dot\tau < 0\)), that is \(10^{-\FloquetRatePlus}\) and \(10^{-\FloquetRateMinus}\): it sets the asymptotic rate of convergence.
-The other two form a complex pair of smaller modulus, \(10^{-\FloquetPairRatePlus}\) and \(10^{-\FloquetPairRateMinus}\); over the few laps before the distance reaches the tolerance, this faster, oscillating component still contributes, so that the observed rates are slightly above the asymptotic ones and vary from one lap to the next.
+The other two form a complex pair of smaller modulus, \(10^{-\FloquetPairRatePlus}\) and \(10^{-\FloquetPairRateMinus}\); this faster, oscillating component makes the ratio of two successive distances vary from one lap to the next around the asymptotic value, and the mean rates above agree with the Floquet rates within \(\ConvRateGap\) decade per lap.
 Both cycles are therefore strongly attracting: a perturbation is damped by more than two orders of magnitude at each lap.
 
 \begin{figure}[thpb]
     \centering
     \includegraphics{figs/limit_cycle_convergence}
-    \caption{Convergence to the fixed point of the first return map, for \(\dot\tau > 0\) (left) and \(\dot\tau < 0\) (right): distance from the \(i\)-th crossing of \(\Sigma\) to the limit, as a function of the number of laps of the eight (a lap is a sweep of \(\tau\) over \(2\pi\)).
-    The linear trend in log scale shows an exponential convergence: at each lap, the distance to the limit is divided by about \(10^{\ConvRatePlus}\) (\(\dot\tau > 0\)) or \(10^{\ConvRateMinus}\) (\(\dot\tau < 0\)), until it stalls near the integration tolerance, set at \(\ConvTol\).}
+    \caption{Convergence to the fixed point of the first return map, for \(\dot\tau > 0\) (left) and \(\dot\tau < 0\) (right): distance from the \(i\)-th crossing of \(\Sigma\) to the fixed point computed by Newton's method, as a function of the number of laps of the eight (a lap is a sweep of \(\tau\) over \(2\pi\)).
+    The linear trend in log scale shows an exponential convergence: on average over laps \(\ConvLapFirst\) to \(\ConvLapLast\), the distance is divided by about \(10^{\ConvRatePlus}\) (\(\dot\tau > 0\)) or \(10^{\ConvRateMinus}\) (\(\dot\tau < 0\)) at each lap, until it stalls near the tolerance \(\ConvTol\) of this integration (the other computations of this section use \(\IntTol\)).}
     \label{fig:limit_cycle_convergence}
     % web-code: src/analysis.jl#limit_cycle_convergence
 \end{figure}
