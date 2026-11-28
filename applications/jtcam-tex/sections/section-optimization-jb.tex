@@ -1,9 +1,7 @@
 \section{Optimization} \label{sec:optimization}
 
 We designed this model to evaluate the average power output of KEEP.
-%\alter{add a label to the dynamical analysis section and reference it}
 In the previous section, we computed limit cycles for a given set of environment and design parameters.
-%\alter{do we keep 'limit cycle'?}
 We now fix the environment, mainly the reference wind speed \(w_0\), and maximize the average power output over one revolution of a periodic orbit by tuning a selection of design parameters.
 
 \subsection{Optimizing for maximum average power} \label{sec:opt-power}
@@ -23,7 +21,6 @@ Since the trajectory converges to the same periodic orbit (given \(\dot \tau > 0
 
 For the solution of the \ac{ivp} to be a periodic orbit, looping constraints must be enforced at \(t_f\), which yields a \ac{bvp}.
 Without loss of generality, we fix the phase by imposing \(\tau(0) = 0\), so that \(\tau(t_f) = \pm 2\pi\).
-%\alter{this is probably going to be a repeat of the previous section}
 The sign determines the direction of travel of the kite: it rises either on the sides of the eight (\(\tau(t_f) = +2\pi\)) or in its center (\(\tau(t_f) = -2\pi\)).
 To avoid the lines sliding against each other, we choose the former.
 
@@ -49,7 +46,6 @@ In the search for parameters that provide more power, the solver thus also deter
 
 % \paragraph{Initial guess.}
 We reuse our work on equilibria and limit cycles to provide the solver with an initial guess that satisfies the constraints.
-%\alter{can we get them from Alain's kinematic model in the appendix? ``We start with values obtained from annex X where we use a kinematic model to determine the optimal parameters...''}
 Starting from a physically reasonable set of parameters \(\Theta_0\), we compute the corresponding limit cycle (with the correct direction of travel), from which we extract \(\alpha_0, \dot \alpha_0, \dot \tau_0, t_f\) and \(\bar P\); this results into a feasible point.
 
 % \paragraph{Implementation.}
@@ -57,9 +53,7 @@ The problem is modelled with ADNLPModels.jl \cite{soaressiqueira2026adnlpmodels}
 It is solved by the interior point method implemented in Ipopt \cite{WachterBiegler2006} (tolerance \(\IpoptTol\)), called through NLPModelsIpopt.jl, with linear solver MUMPS \cite{amestoy2001mumps}.
 The \ac{ivp} appearing in the nonlinear constraints is solved at tolerance \(\IvpTol\) with Vern9, Verner's Runge--Kutta 9(8) method~\cite{Verner2010} from DifferentialEquations.jl \cite{rackauckas2017differentialequations}.
 The limit cycles from which the tables, figures and numbers of this section are computed are recomputed from the parameters, by settling and Newton's method (Section~\ref{sec:analysis-cycles}), with integration tolerance \(\PostTol\).
-%\alter{Ipopt requires a bounding box; we give it as large as possible to avoid saturating a bound.}
 The parameters and their bounds are described in Table~\ref{tab:opt_descr}, while the result of the optimization is presented in Table~\ref{tab:opt_results}.
-%\alter{ECC run: 11 iterations, \SI{0.5}{\second} on an M2 MacBook Air, but at tolerance \(10^{-6}\); update iteration count and timing for \(10^{-8}\)}
 Ipopt solves the problem in \IpoptIter{} iterations; as for any interior point method, the solution is a local optimum.
 The pipeline stops if Ipopt does not reach its tolerance, or if the power of its periodic orbit differs from that of the cycle recomputed at the optimum by settling and Newton's method (Section~\ref{sec:analysis-cycles}).
 Figure~\ref{fig:opt-landscape} shows the average power along one-dimensional slices through the optimum, each parameter varying while the others are held.
@@ -89,7 +83,6 @@ Since the optimization converges quickly, we repeat the procedure for a range of
 For each integer wind speed from \SIrange{\SweepWindMin}{\SweepWindMax}{\meter\per\second}, we find the set of parameters (Figure~\ref{fig:parameterized_optimization_params}) that maximizes power (Figure~\ref{fig:parameterized_optimization_power}) and show the corresponding minimum and maximum line tension over the limit cycle (Figure~\ref{fig:parameterized_optimization_tension}).
 For comparison, we also compute the power and line tension extrema using the set of parameters obtained in Section~\ref{sec:opt-power}, optimized for a wind speed of \SI{\WindRef}{\meter\per\second}.
 Over this whole range, this fixed set of parameters yields at most \(\SweepMaxLoss\%\) less power than the actual optimum, with a maximum line tension at most \(\SweepMaxTensionIncrease\%\) higher.
-%\alter{landscape of the objective around the optimum: no asymmetry, just aim for the middle?}
 Along this sweep, the optimal design and its performance follow power laws of the wind speed \(w_0\) closely, although the model is not scale invariant: the length of the arm, the mass of the kite and the other parameters outside \(\Theta\) are held fixed, so that no change of units maps the problem at one wind speed onto the problem at another.
 Least-squares power laws along the optimized sweep give the following trends:
 \begin{itemize}
