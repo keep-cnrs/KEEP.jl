@@ -263,6 +263,17 @@ local function to_html(blocks)
   return pandoc.write(pandoc.Pandoc(blocks), "html", wopts)
 end
 
+-- HTML of a chunk of the page, for the VitePress (Vue) pages of DocumenterVitepress: in a
+-- `v-pre` block, so that Vue does not read the maths ({{, }}) as template syntax, and
+-- without blank lines, so that markdown-it keeps the whole chunk as one HTML block (after a
+-- blank line, text such as \( would be read as markdown, and the backslash dropped).
+local function raw_block(html)
+  html = html:gsub("\n%s*\n", "\n")
+  -- relative figure paths as explicit relative imports, which Vite bundles (base-aware)
+  html = html:gsub('src="figs/', 'src="./figs/')
+  return '<div v-pre class="paper">\n' .. html .. '\n</div>'
+end
+
 local function code_blocks(id)
   local items = data.webcode[id]
   if not items then return "" end
@@ -296,7 +307,7 @@ local function render_page(page)
   local chunk = pandoc.Blocks({})
   local function flush()
     if #chunk > 0 then
-      table.insert(out, "```@raw html\n" .. to_html(chunk) .. "\n```\n\n")
+      table.insert(out, "```@raw html\n" .. raw_block(to_html(chunk)) .. "\n```\n\n")
       chunk = pandoc.Blocks({})
     end
   end
