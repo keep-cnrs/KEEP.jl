@@ -47,6 +47,14 @@
 \keywords{dynamical system, parametric optimization, limit cycle, airborne wind energy, kite, power generation}
 \addbibresource{refs.bib}
 
+% floats: no page with only figures or tables (placement [htb] everywhere, no p)
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{4}
+
 \begin{document}
 
 
@@ -63,14 +71,16 @@
 \input{sections/section2-dynamical-analysis}
 \input{sections/section-optimization-jb}
 
+\section*{Acknowledgements}
+The authors warmly thank Christian Jochum and Jean-Baptiste Leroux for many fruitful discussions.
+
+\printbibliography
+
 \appendix
 \input{sections/sectionA-10D}
 \input{sections/sectionB-explicit-ddq}
 \input{sections/appendix-eight}
 \input{sections/annex-curv}
-
-\section*{Acknowledgements}
-The authors warmly thank Christian Jochum and Jean-Baptiste Leroux for many fruitful discussions.
 
 \clearpage
 \printglossaries

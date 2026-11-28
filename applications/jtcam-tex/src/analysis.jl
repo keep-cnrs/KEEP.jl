@@ -96,9 +96,9 @@ function param_table(p)
 
 
     table_str = raw"""
-\begin{table}[thpb]
+\begin{table}[htb]
 \centering
-\caption{Parameter Description and Values}
+\caption{Parameters of the model: geometry of the arm, of the lines and of the eight, mass and aerodynamic coefficients of the kite and of the lines, wind profile, and generator. These are the values used throughout the paper unless stated otherwise: the analysis of Section~\ref{sec:analysis} and the initial guess of the optimization of Section~\ref{sec:optimization}. The braking coefficient \(b\) solves the fixed-point condition \(b = I\omega\) of Section~\ref{sec:analysis}, and the drag coefficient of the lines is zero, their drag being lumped into that of the kite.}
 \label{tab:params}
 \begin{tabular}{l p{3.2cm} r l}
     \toprule
@@ -440,9 +440,9 @@ function equilibria_table(pairs)
         "    $arm & $zone & \$($(f"{α:.1f}"), $(f"{τ:.1f}"))\$ & \$$ev\$ & $(p.nunstable) \\\\"
     end
     return raw"""
-\begin{table}[thpb]
+\begin{table}[htb]
 \centering
-\caption{Equilibria of the system for the parameters of Table~\ref{tab:params}, by pairs exchanged by the symmetry~\eqref{eq:symmetry}: one representative \((\alpha, \tau)\) of each pair (in degrees, \(0 \leq \tau < 180\)), eigenvalues of the Jacobian of \(f\) (in \si{\per\second}) and number of eigenvalues with positive real part.}
+\caption{Equilibria of the system for the parameters of Table~\ref{tab:params}, by pairs exchanged by the symmetry~\eqref{eq:symmetry}: one representative \((\alpha, \tau)\) of each pair (in degrees, \(0 \leq \tau < 180\)), eigenvalues of the Jacobian of \(f\) (in \si{\per\second}) and number of eigenvalues with positive real part. All the equilibria lie on the fold curves (arm and lines in the same vertical plane), with the arm pointing downwind or upwind and the kite near the centre or near a tip of the eight. All are unstable: the most unstable eigenvalue, real at the centre and complex at the tips, moves the kite along the eight, and the upwind equilibria have one more, slow, unstable eigenvalue, a mode of the arm.}
 \label{tab:equilibria}
 \begin{tabular}{l l c l c}
     \toprule

@@ -44,7 +44,7 @@ Near a tip, it is an unstable oscillation along the eight: the motion of the kit
 
 \input{tables/table5}
 
-\begin{figure}[thpb]
+\begin{figure}[htb]
     \centering
     \includegraphics{figs/equilibria_phase_space}
     \caption{Zero-velocity accelerations and equilibria.
@@ -54,7 +54,7 @@ Near a tip, it is an unstable oscillation along the eight: the motion of the kit
     \label{fig:equilibria-phase-space}
 \end{figure}
 
-\begin{figure}[thpb]
+\begin{figure}[htb]
     \centering
     \includegraphics{figs/equilibria_eight_circle}
     \caption{Configurations of the equilibria, top view, for a downwind (left) and an upwind (right) arm, with the markers of Fig.~\ref{fig:equilibria-phase-space}.
@@ -68,10 +68,11 @@ Near a tip, it is an unstable oscillation along the eight: the motion of the kit
 Starting from the configuration \(\vq = (0, 0)\) at rest except for the kite, \(\vb x_0^\pm = (0, 0, 0, \pm\SI{\DtauInit}{\radian\per\second})\), the trajectory settles after a few seconds into a periodic motion, along which the kite runs indefinitely along the eight in the direction given by the sign of \(\dot\tau(0)\) and the arm swings back and forth (Fig.~\ref{fig:timeseries}).
 The angle \(\tau\) is then monotone, and a period is a lap of the eight, along which \(\tau\) increases or decreases by \(2\pi\) while \(\alpha\), \(\dot\alpha\) and \(\dot\tau\) return to their initial values.
 
-\begin{figure}[thpb]
+\begin{figure}[htb]
     \centering
     \includegraphics{figs/time_series_4D}
-    \caption{Time series of the state over \SI{\TsDuration}{\second} from \(\vb x_0^+\). After a few seconds the same pattern repeats: the trajectory approaches a limit cycle.}
+    \caption{Time series of the state \((\alpha, \tau, \dot\alpha, \dot\tau)\) over \SI{\TsDuration}{\second}, from the initial state \(\vb x_0^+\) (arm at rest along the wind, kite at the centre of the eight with \(\dot\tau > 0\)), for the parameters of Table~\ref{tab:params}.
+    After a short transient of a few seconds, the same pattern repeats with the period \SI{\LcPeriodPlus}{\second}: the trajectory approaches the limit cycle with \(\dot\tau > 0\) studied in this section, along which the arm swings back and forth while the kite runs along the eight.}
     \label{fig:timeseries}
 \end{figure}
 
@@ -100,7 +101,7 @@ The largest of them is real, of modulus \(\FloquetPlus\) (\(\dot\tau > 0\)) and 
 The other two form a complex pair of smaller modulus, \(10^{-\FloquetPairRatePlus}\) and \(10^{-\FloquetPairRateMinus}\); this faster, oscillating component makes the ratio of two successive distances vary from one lap to the next around the asymptotic value, and the mean rates above agree with the Floquet rates within \(\ConvRateGap\) decade per lap.
 Both cycles are therefore strongly attracting: a perturbation is damped by more than two orders of magnitude at each lap.
 
-\begin{figure}[thpb]
+\begin{figure}[htb]
     \centering
     \includegraphics{figs/limit_cycle_convergence}
     \caption{Convergence to the fixed point of the first return map, for \(\dot\tau > 0\) (left) and \(\dot\tau < 0\) (right): distance from the \(i\)-th crossing of \(\Sigma\) to the fixed point computed by Newton's method, as a function of the number of laps of the eight (a lap is a sweep of \(\tau\) over \(2\pi\)).
@@ -127,10 +128,11 @@ Over a lap, gravity does no net work, so that the power of the generator equals 
 Diving at the tips of the eight, the kite of the cycle with \(\dot\tau < 0\) is accelerated there by gravity: its mean speed near the tips is \SI{\LcSpeedTipMinus}{\meter\per\second}, against \SI{\LcSpeedTipPlus}{\meter\per\second} for \(\dot\tau > 0\), and \SI{\LcSpeedMinus}{\meter\per\second} against \SI{\LcSpeedPlus}{\meter\per\second} over the lap.
 The faster kite meets a stronger apparent wind, and takes more power from the wind, \SI{\LcCaptureMinus}{\kilo\watt} against \SI{\LcCapturePlus}{\kilo\watt}, but its drag dissipates more, \SI{\LcLossMinus}{\kilo\watt} against \SI{\LcLossPlus}{\kilo\watt}: the extra speed costs more than it brings, and the slower cycle, with \(\dot\tau > 0\), delivers the larger power.
 
-\begin{figure}[thpb]
+\begin{figure}[htb]
     \centering
     \includegraphics{figs/yz_limit_cycles}
-    \caption{Projection of the trajectory of the kite on the \(YZ\) plane for the two limit cycles, with opposite directions of travel (the arrows give the direction of motion of the kite). The inset, a zoom, shows that the two paths are distinct.}
+    \caption{Trajectories of the kite on the two limit cycles of Table~\ref{tab:params}'s parameters, with opposite directions of travel (\(\dot\tau > 0\) and \(\dot\tau < 0\); the arrows give the direction of motion), projected on the vertical plane \(YZ\) orthogonal to the wind.
+    The two paths both follow the eight on the cone, but differ by the radial distance \(r\), which depends on the motion of the arm; the inset, a zoom, shows that they are distinct.}
     \label{fig:yz_limit_cycle}
 \end{figure}
 
