@@ -4,7 +4,7 @@ using Logging: NullLogger, with_logger
 
 import KEEP.PointMass4 as PM4
 using KEEP.LimitCycle
-using KEEP.PointMassPara: build_para, build_vbpara
+using KEEP.PointMassPara: build_para, build_vbpara, optimal_torque_slope
 
 "Replicate the settling step of `compute_limit_cycle` (no refinement)."
 function settled_shooting(u0, vbp; tol)
@@ -66,4 +66,15 @@ end
     @test lc !== nothing
     sense = lc.u[1][4] > 0 ? (+) : (-)
     @test maximum(abs, endpoint_residuals(lc; sense=sense)) < 10tol
+end
+
+@testset "optimal_torque_slope: error message on non-convergence" begin
+    err = try
+        optimal_torque_slope(build_para(); maxiter=1, rtol=0.0)
+        nothing
+    catch e
+        e
+    end
+    @test err isa ErrorException
+    @test occursin("in 1 iterations (rtol = 0.0)", err.msg)
 end
