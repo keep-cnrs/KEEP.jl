@@ -284,7 +284,7 @@ function write_reproduce()
     # Reproducing the results
 
     Every figure (`figs/*.png`, `figs/*.pdf`), table (`tables/table*.tex`) and number quoted in
-    the text (`tables/numbers.tex`, `tables/numbers_analysis.tex`) is written by `main.jl`. From
+    the text (`tables/numbers_optimization.tex`, `tables/numbers_analysis.tex`) is written by `main.jl`. From
     the root of the [KEEP.jl repository](https://$GITHUB), at commit `$(commit())`:
 
     ```sh

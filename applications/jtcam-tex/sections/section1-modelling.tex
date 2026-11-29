@@ -36,7 +36,7 @@ where
 The curve \(\mathscr{E} = \vu r(\mathbf{S}^1)\) is a figure eight drawn on \(\mathbf{S}^2\) (Figs.~\ref{fig:eight_plot} and~\ref{fig:cone_eight}).
 It is centred at the point of polar angle \(\theta_0\) in the vertical plane \((O,\vu x,\vu z)\) that contains the wind, and its shape is controlled by two amplitudes: \(\Delta\phi\) is its half-width in azimuth, and \(\Delta\theta\) its half-height in polar angle.
 We assume \(\Delta\theta>0\), \(0<\Delta\phi<\pi\) and \(0<\theta_0-\Delta\theta<\theta_0+\Delta\theta<\pi/2\), so that the eight lies in the upper hemisphere.
-Then \(\mathscr{E}\) is a regular closed curve: its speed \(v = \norm{\vu r'}\), given by
+Then \(\mathscr{E}\) is a regular closed curve: its speed \(v = \norm{\vu r'}\) (here and in the rest of the paper, a prime denotes a derivative with respect to \(\tau\)), given by
 \begin{equation}
     v^2 = 4\Delta\theta^2\cos^2 2\tau + \Delta\phi^2\sin^2\theta\cos^2\tau,
 \end{equation}
@@ -160,9 +160,9 @@ Differentiating \eqref{eq:radial-quadratic} in time, \(\dot r = r\,\dot p/R\), w
 \begin{equation}
     \dot p = \vu r\vdot\dot{\vb a} + \dot\tau\,\vu r'\vdot\vb a = a\,\dot\alpha\,\vu r\vdot(\vu z\times\vu a) + \dot\tau\,\vu r'\vdot\vb a.
 \end{equation}
-Second-order derivatives, needed for the accelerations, can be obtained for numerical purposes by \ac{ad}.
+The second-order derivatives, needed for the accelerations, are not written out: the code computes them by \ac{ad}.
 
-\subsection{Force model} \label{sec:model-forces}
+\subsection{Forces} \label{sec:model-forces}
 %kite:
 % - inertia
 % - gravity
@@ -200,7 +200,7 @@ The aerodynamic resultant is computed from the apparent wind using the same mode
     \vb F_a = L \vu k_t + D \vu k_b + \tilde D_\ell \vu w_a^\perp,
 \end{equation}
 where the lift \(L\) and drag \(D\) are proportional to \(\norm{\vb w_a}^2\), and the line drag \(\tilde D_\ell\), along the component \(\vu w_a^\perp\) of the apparent wind orthogonal to the lines, is given by the integral approximation~\eqref{eq:line-drag-10D} of Appendix~\ref{sec:model10D}.
-In all the computations of this paper, the drag coefficient of the lines is \(C_{D,\ell} = 0\): their drag is lumped into the drag coefficient \(C_D\) of the kite, independently of the length \(\ell\).
+In all the computations of this paper, the drag coefficient of the lines is \(C_{D,\ell} = 0\): their drag is lumped into the drag coefficient \(C_D\) of the kite, independently of the length \(\ell\). This is how drag coefficients of kites are measured: the measured drag includes that of the lines, and the two contributions are difficult to separate (the drag of the kite alone could be estimated by subtracting from the measured total a line drag computed from measured values per unit length, which is not done here).
 As the drag of the lines grows linearly with \(\ell\), accounting for it separately would penalize long lines, and would tend to lower the optimal length found in Section~\ref{sec:optimization}.
 
 The lines pull the kite towards \(A\): with \(\hat{\boldsymbol{\ell}} = \boldsymbol{\ell}/\ell\) and \(F_\ell\) the tension, the force they exert on the kite is \(\vb F_\ell = -F_\ell\,\hat{\boldsymbol{\ell}}\), and the force they exert on the arm at \(A\) is \(-\vb F_\ell\).
@@ -217,12 +217,11 @@ so that Newton's second law for the arm yields
     I \ddot\alpha = a F_\ell\,\hat{\boldsymbol{\ell}} \vdot (\vu z \times \vu a) + T(\dot \alpha),
 \end{equation}
 where the tension \(F_\ell\) is an unknown of the problem, determined together with the accelerations: it is the reaction of the lines, which enforce the spindle torus constraint.
-The lever arm \(a\lambda\) of the tension has a geometric meaning:
-as \(\vb a\vdot(\vu z\times\vu a) = 0\),
+The lever arm of the tension is \(a\lambda\), where, as \(\vb a\vdot(\vu z\times\vu a) = 0\),
 \begin{equation} \label{eq:lever-arm}
     \lambda := \hat{\boldsymbol{\ell}} \vdot (\vu z \times \vu a) = \frac{r}{\ell}\,\vu r\vdot(\vu z\times\vu a) = \frac{r}{\ell}\sin\theta\sin(\phi-\alpha),
 \end{equation}
-which vanishes exactly on the fold curves \(\alpha = \phi\) and \(\alpha = \phi+\pi\) of \(\Phi\): when the kite reaches an edge \(\Gamma_\pm\) of the band, i.e.\ the spindle torus, the lines and the arm are in the same vertical plane, the lines exert no torque on the arm, and the arm is only braked by the generator, \(I\ddot\alpha = T(\dot\alpha)\).
+\emph{Remark.} The lever arm vanishes exactly on the fold curves \(\alpha = \phi\) and \(\alpha = \phi+\pi\) of \(\Phi\): when the kite reaches an edge \(\Gamma_\pm\) of the band, i.e.\ the spindle torus, the lines and the arm are in the same vertical plane, the lines exert no torque on the arm, and the arm is only braked by the generator, \(I\ddot\alpha = T(\dot\alpha)\).
 Since lines can only pull, physically admissible motions moreover require \(F_\ell\geq0\); this condition is not imposed by the model and must be checked a posteriori.
 
 \subsection{Equations of motion} \label{sec:model-eom}
@@ -238,6 +237,7 @@ Newton's second law for the kite reads
     m \ddot{\vb r} = \vb F_a + \vb F_g + \vb F_\ell + \vb F_c.
 \end{equation}
 Projecting it onto the tangent plane of the cone, that is, onto \(\vu r\) and \(\vu r'\), eliminates the constraint force by \eqref{eq:cone_constraint}.
+This is d'Alembert's principle for an ideal constraint: for every virtual displacement \(\delta\vb r\) tangent to the cone, the virtual work of the given forces minus the inertia force vanishes, \((\vb F_a + \vb F_g + \vb F_\ell - m\ddot{\vb r})\vdot\delta\vb r = 0\), and the reaction \(\vb F_c\), which does no virtual work, drops out of the equations of motion.
 Since \(\ddot{\vb r}\) is affine in \(\ddq\), these two projections and the equation~\eqref{eq:newton_arm} of the arm form a \(3\times3\) linear system in \((\ddot\alpha, \ddot\tau, F_\ell)\), with coefficients that depend on \(\vq\) only.
 Solving the equation of the arm for the tension, \(F_\ell = (I\ddot\alpha - T(\dot\alpha))/(a\lambda)\), would leave a \(2\times2\) system for \(\ddq\) whose matrix and right-hand side both blow up on the fold curves, where the accelerations would be obtained as \(0/0\).
 We solve it for the acceleration of the arm instead, dividing by \(I>0\):
@@ -254,7 +254,7 @@ Hence the accelerations \(\ddq\) and the tension \(F_\ell\) are analytic functio
 The only singularities of the model are aerodynamic: a vanishing apparent wind, \(\vb w_a = 0\), and an apparent wind parallel to the lines, where the frame of the kite of Section~\ref{sec:model10D-dyn-aero} is undefined.
 % (z > 0 is guaranteed by theta0 + Dtheta < pi/2, see the wind model above.)
 
-The state of the dynamical system is \(\vb x = (\vq, \dq) = (\alpha, \tau, \dot \alpha, \dot \tau) \in \mathbf{T}^2\times\mathbf{R}^2\), and the evolution function \(f\) is defined by
+The state of the dynamical system is \(\vb x = (\vq, \dq) = (\alpha, \tau, \dot \alpha, \dot \tau) \in \mathbf{T}^2\times\R^2\), and the evolution function \(f\) is defined by
 \begin{equation}
     f(\vb x) = f(\vq, \dq) = (\dq, \ddq),
 \end{equation}

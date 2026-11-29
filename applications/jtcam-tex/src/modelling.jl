@@ -84,7 +84,7 @@ function run_modelling(; fast::Bool=false)
     #endregion
 
     #region eight_plot
-    ## Parametrisation in tau
+    ## Parametrization in tau
     τ_φ = 90.0
     τ_θ = 225.0
     dx, dy = 1 / 4, 1 / 2

@@ -12,7 +12,7 @@
 #
 # Outputs: figs/{optimization_wind_sweep_{power,tension,params},optimization_dtheta,
 # optimization_landscape,optimization_timeseries_all}.{pdf,png} and
-# tables/table{2,3,4,6}.tex, tables/numbers.tex.
+# tables/table{2,3,4,6}.tex, tables/numbers_optimization.tex.
 #
 # Not part of the paper build (kept in applications/jtcam/Section_Optimization.jl):
 # the 10×10 shape map and the console report.
@@ -694,7 +694,7 @@ function pto_table(p)
 end
 
 """
-`tables/numbers.tex`: every number the text of the optimization section quotes, as
+`tables/numbers_optimization.tex`: every number the text of the optimization section quotes, as
 LaTeX macros, so that the text cannot drift from the generated tables and figures.
 """
 function numbers_tex(; p_start, p_ref, opt_iter, winds, sweep, dtheta, dtheta_opt, dtheta_lost, ms, land)
@@ -762,6 +762,10 @@ function numbers_tex(; p_start, p_ref, opt_iter, winds, sweep, dtheta, dtheta_op
     # §2 against §4: the 1D estimate is an upper bound of the power of the full model
     claim(pto.pto * p_start.S > s1.P, "the 1D estimate exceeds the power of the full model (upper bound)")
     claim(s1.Tmax > Fs, "the optimum exceeds the tension T_s S of the PTO estimate (no tension constraint)"; s1.Tmax, Fs)
+    claim(s1.Tmax < 1.15 * Fs, "the optimum is only slightly past T_s S at the reference wind (within 15%)"; s1.Tmax, Fs)
+    bnds = (l=L_BOUNDS, I=I_BOUNDS, b=B_BOUNDS, Δφ=DPHI_BOUNDS)
+    claim(all(k -> bnds[k][1] * (1 + 1e-3) < getproperty(p_ref, k) < bnds[k][2] * (1 - 1e-3), SYMS),
+        "the optimum lies strictly inside the box of Table opt_descr (no parameter on a bound)")
     # landscape (caption of fig:opt-landscape): maximum at the optimum, most sensitive to ℓ,
     # almost insensitive to b
     lmin = [minimum(y) for y in land.ys]
@@ -1118,7 +1122,7 @@ function run_optimization(; fast::Bool=false)
     @warn "table4: values to be checked vs. Alain's computation"
     push!(files, write_table("table4", comparison_table(p_start, p_ref)))
     push!(files, write_table("table6", pto_table(p_start)))
-    push!(files, write_table("numbers", numbers_tex(; p_start, p_ref, opt_iter=opt_ref.iter, winds, sweep, dtheta, dtheta_opt, dtheta_lost, ms, land=LANDSCAPE)))
+    push!(files, write_table("numbers_optimization", numbers_tex(; p_start, p_ref, opt_iter=opt_ref.iter, winds, sweep, dtheta, dtheta_opt, dtheta_lost, ms, land=LANDSCAPE)))
     #endregion
 
     ## Figures

@@ -156,6 +156,42 @@ function shoot(shooting, vbp; tol=DEFAULT_TOLERANCE, kwargs...)
     return PM4.integrate(u0, T, vbp; tol=tol, kwargs...)
 end
 
+function _refine_shooting(shooting, vbp; sense, tol=DEFAULT_TOLERANCE, maxiter=8, target=tol / 100)
+    function Ffull(s)
+        local sol = shoot(s, vbp; tol=tol)
+        return endpoint_residuals(sol; sense=sense), sol
+    end
+    F(s) = first(Ffull(s))
+    valid(s) = sign(s[3]) == sign(shooting[3]) && s[4] > 0
+    s, (r, sol) = shooting, Ffull(shooting)
+    res = maximum(abs, r)
+    for _ in 1:maxiter
+        res <= target && break
+        δ = try
+            ForwardDiff.jacobian(F, s) \ r
+        catch
+            break  # singular Jacobian (non-hyperbolic cycle) or failed integration
+        end
+        improved = false
+        t = 1.0
+        while t >= 1 / 64
+            s_new = s - t * δ
+            if valid(s_new)
+                r_new, sol_new = Ffull(s_new)
+                res_new = maximum(abs, r_new)
+                # a failed integration stops before T: its endpoint says nothing on closure
+                if SciMLBase.successful_retcode(sol_new) && res_new < res
+                    s, r, res, sol, improved = s_new, r_new, res_new, sol_new, true
+                    break
+                end
+            end
+            t /= 2
+        end
+        improved || break
+    end
+    return s, res, sol
+end
+
 """
     refine_shooting(shooting, vbp; sense, tol, maxiter=8, target=tol / 100)
 
@@ -175,43 +211,21 @@ Return `(shooting, residual)`. The refined shooting is only kept if it decreases
 residual, keeps the sign of `dτ0` and has `T > 0`; otherwise the input is returned,
 so that refining never makes a cycle worse."""
 function refine_shooting(shooting, vbp; sense, tol=DEFAULT_TOLERANCE, maxiter=8, target=tol / 100)
-    F(s) = endpoint_residuals(shoot(s, vbp; tol=tol); sense=sense)
-    valid(s) = sign(s[3]) == sign(shooting[3]) && s[4] > 0
-    s, r = shooting, F(shooting)
-    res = maximum(abs, r)
-    for _ in 1:maxiter
-        res <= target && break
-        δ = try
-            ForwardDiff.jacobian(F, s) \ r
-        catch
-            break  # singular Jacobian (non-hyperbolic cycle) or failed integration
-        end
-        improved = false
-        t = 1.0
-        while t >= 1 / 64
-            s_new = s - t * δ
-            if valid(s_new)
-                r_new = F(s_new)
-                res_new = maximum(abs, r_new)
-                if res_new < res
-                    s, r, res, improved = s_new, r_new, res_new, true
-                    break
-                end
-            end
-            t /= 2
-        end
-        improved || break
-    end
+    s, res, _ = _refine_shooting(shooting, vbp; sense, tol, maxiter, target)
     return s, res
 end
 
 """
-Compute a limite cycle by integrating from u0.
+Compute a limit cycle by integrating from u0 until two successive crossings of the
+Poincaré section are within `10 tol`.
 
 The shooting obtained by settling is refined by [`refine_shooting`](@ref) unless
 `refine = false`.
 
-Return its shooting parameters [α0, dα0, dτ0, T]."""
+Return the `ODESolution` of one period of the cycle (extra `kwargs` are passed to the
+integration of that period), or `nothing` if the settling integration fails, never
+settles, or the trajectory does not close (residual above `max(100 tol, 1e-6)`); a
+`@warn` signals a cycle accepted with a residual above `100 tol`."""
 function compute_limit_cycle(u0, vbp; tf=1e9, tol=DEFAULT_TOLERANCE, refine=true, kwargs...)
     cb = build_poincare_callback(10tol)
     sol = PM4.integrate(u0, tf, vbp; callback=cb, save_end=false, tol=tol)
@@ -222,9 +236,17 @@ function compute_limit_cycle(u0, vbp; tf=1e9, tol=DEFAULT_TOLERANCE, refine=true
     shooting = build_shooting(sol)
     shooting === nothing && return nothing
     if refine
-        shooting, _ = refine_shooting(shooting, vbp; sense=shooting[3] > 0 ? (+) : (-), tol=tol)
+        if isempty(kwargs)
+            shooting, _, lc = _refine_shooting(shooting, vbp;
+                sense=shooting[3] > 0 ? (+) : (-), tol=tol)
+        else
+            shooting, _ = refine_shooting(shooting, vbp;
+                sense=shooting[3] > 0 ? (+) : (-), tol=tol)
+            lc = shoot(shooting, vbp; tol=tol, kwargs...)
+        end
+    else
+        lc = shoot(shooting, vbp; tol=tol, kwargs...)
     end
-    lc = shoot(shooting, vbp; tol=tol, kwargs...)
     # `build_shooting` keeps the last two section crossings, which are unrelated when the
     # trajectory has not settled: check that what comes back closes on itself, in the
     # direction it actually travels, before handing it out as a limit cycle.
@@ -234,6 +256,10 @@ function compute_limit_cycle(u0, vbp; tf=1e9, tol=DEFAULT_TOLERANCE, refine=true
         @error "compute_limit_cycle: the trajectory is not a limit cycle" res T = lc.t[end] Δτ = lc.u[end][2] - lc.u[1][2] dτ0 = shooting[3] tol
         return nothing
     end
+    # Accepted (below the absolute floor 1e-6) but well above the integration tolerance:
+    # the cycle is usable, its closure is not at the level `tol` asks for.
+    res > 100tol &&
+        @warn "compute_limit_cycle: the cycle closes only to $res, more than 100 tol" res tol refine
     return lc
 end
 

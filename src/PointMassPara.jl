@@ -34,7 +34,7 @@ DEFAULT_PARA = ComponentArray(
     C_L=0.6, # 1, Should be between 0.7 and 1 "Aerodynamic characterization of a soft kite by in situ flow measurement"
     C_D=0.6 / 7, # 1, Should be 0.2 instead of ~0.085 (L/D between 4 and 6)
     d_l=3e-3, # m
-    C_D_l=0.0, # 1, already taken into account in C_D
+    C_D_l=0.0, # line drag lumped into C_D: measured kite drag coefficients include the drag of the lines, which is hard to separate (one could subtract a computed line drag from the measured total, which is not done)
     ρ_l=707.0, # kg m^-3
     I=1300.0, # kg m^2
     Ωmax=deg2rad(360), # rad s^-1
@@ -155,13 +155,15 @@ function get_char_time(p)
 end
 
 """
-    optimal_torque_slope(p = build_para(); sense = +, tol = 1e-3, maxiter = 5, rtol = 1e-4)
+    optimal_torque_slope(p = build_para(); sense = +, tol = 1e-3, maxiter = 20, rtol = 1e-4)
 
 Torque slope `b` that satisfies the kinetic criterion `b = I ω`, with `ω` the
 angular frequency of the limit cycle (`ω = 2π/period`, period in seconds from a
 simulation). The period depends on `b`, so the value is a fixed point: solve the
-cycle, set `b = I 2π/period`, solve again until `b` stops moving. Returns `b`
-in the units of `p.b` and prints nothing.
+cycle, set `b = I 2π/period`, solve again until `b` stops moving (relative change
+at most `rtol`). Returns `b` in the units of `p.b` and prints nothing; throws an
+error if no limit cycle is found or if the fixed point is not reached within
+`maxiter` iterations.
 
 ```julia
 p0 = build_para()
@@ -178,12 +180,12 @@ function optimal_torque_slope(p=build_para(); sense=+, tol=1e-3, maxiter=20, rto
     b = p.b
     for _ in 1:maxiter
         lc = parentmodule(@__MODULE__).LimitCycle.compute_limit_cycle(vbp; sense, tol)
-        lc === nothing && error("optimal_torque_slope: no limit cycle at b = \$(vbp.b * M * L^2 / T)")
+        lc === nothing && error("optimal_torque_slope: no limit cycle at b = $(vbp.b * M * L^2 / T)")
         b = p.I * 2π / lc.t[end]
         abs(vbp.b * M * L^2 / T - b) <= rtol * b && return b
         vbp.b = b * T / (M * L^2)  # physical b -> normalized
     end
-    error("optimal_torque_slope: the fixed point b = I ω(b) did not converge in \$maxiter iterations (rtol = \$rtol)")
+    error("optimal_torque_slope: the fixed point b = I ω(b) did not converge in $maxiter iterations (rtol = $rtol)")
 end
 
 @doc raw"""
