@@ -112,6 +112,7 @@ end
 
 "Did Ipopt report convergence?"
 _solved(status::Symbol) = status === :first_order
+_solved(status) = false   # any other status type: not converged (the L-BFGS fallback then retries)
 
 """
 Performs optimization to find optimal limit cycle parameters using Ipopt.
