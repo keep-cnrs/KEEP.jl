@@ -179,7 +179,8 @@ function _refine_shooting(shooting, vbp; sense, tol=DEFAULT_TOLERANCE, maxiter=8
             if valid(s_new)
                 r_new, sol_new = Ffull(s_new)
                 res_new = maximum(abs, r_new)
-                if res_new < res
+                # a failed integration stops before T: its endpoint says nothing on closure
+                if SciMLBase.successful_retcode(sol_new) && res_new < res
                     s, r, res, sol, improved = s_new, r_new, res_new, sol_new, true
                     break
                 end
@@ -215,12 +216,16 @@ function refine_shooting(shooting, vbp; sense, tol=DEFAULT_TOLERANCE, maxiter=8,
 end
 
 """
-Compute a limite cycle by integrating from u0.
+Compute a limit cycle by integrating from u0 until two successive crossings of the
+Poincaré section are within `10 tol`.
 
 The shooting obtained by settling is refined by [`refine_shooting`](@ref) unless
 `refine = false`.
 
-Return its shooting parameters [α0, dα0, dτ0, T]."""
+Return the `ODESolution` of one period of the cycle (extra `kwargs` are passed to the
+integration of that period), or `nothing` if the settling integration fails, never
+settles, or the trajectory does not close (residual above `max(100 tol, 1e-6)`); a
+`@warn` signals a cycle accepted with a residual above `100 tol`."""
 function compute_limit_cycle(u0, vbp; tf=1e9, tol=DEFAULT_TOLERANCE, refine=true, kwargs...)
     cb = build_poincare_callback(10tol)
     sol = PM4.integrate(u0, tf, vbp; callback=cb, save_end=false, tol=tol)
@@ -251,6 +256,10 @@ function compute_limit_cycle(u0, vbp; tf=1e9, tol=DEFAULT_TOLERANCE, refine=true
         @error "compute_limit_cycle: the trajectory is not a limit cycle" res T = lc.t[end] Δτ = lc.u[end][2] - lc.u[1][2] dτ0 = shooting[3] tol
         return nothing
     end
+    # Accepted (below the absolute floor 1e-6) but well above the integration tolerance:
+    # the cycle is usable, its closure is not at the level `tol` asks for.
+    res > 100tol &&
+        @warn "compute_limit_cycle: the cycle closes only to $res, more than 100 tol" res tol refine
     return lc
 end
 
