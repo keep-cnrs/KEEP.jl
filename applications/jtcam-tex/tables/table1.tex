@@ -1,0 +1,31 @@
+\begin{table}[htb]
+\centering
+\caption{Parameters of the model: geometry of the arm, of the lines and of the eight, mass and aerodynamic coefficients of the kite and of the lines, wind profile, and generator. These are the values used throughout the paper unless stated otherwise: the analysis of Section~\ref{sec:analysis} and the initial guess of the optimization of Section~\ref{sec:optimization}. The braking coefficient \(b\) solves the fixed-point condition \(b = I\omega\) of Section~\ref{sec:analysis}, and the drag coefficient of the lines is zero, their drag being lumped into that of the kite.}
+\label{tab:params}
+\begin{tabular}{l p{3.2cm} r l}
+    \toprule
+    {Symbol} & {Description} & {Value} & {Unit} \\
+    \midrule
+    $a$ & Arm length & $2$ & \si{\meter} \\ 
+    $b$ & Arm braking coefficient & $50.41$ & \si{\newton\meter\second\per\degree} \\ 
+    $C_D$ & Kite drag coefficient & $C_L / 7$ &  \\ 
+    $C_{D,\ell}$ & Line drag coefficient & $0$ &  \\ 
+    $C_L$ & Kite lift coefficient & $0.6$ &  \\ 
+    $d_\ell$ & Line diameter & $0.003$ & \si{\meter} \\ 
+    $g$ & Gravity & $9.81$ & \si{\meter\per\square\second} \\ 
+    $I$ & Arm inertia & $1300$ & \si{\kg\square\meter} \\ 
+    $\ell$ & Line length & $31$ & \si{\meter} \\ 
+    $m$ & Kite mass & $6$ & \si{\kg} \\ 
+    $m_\ell$ & Line mass & $0.62$ & \si{\kg} \\ 
+    $n$ & Number of lines & $4$ &  \\ 
+    $S$ & Kite surface & $10$ & \si{\square\meter} \\ 
+    $w_0$ & Wind reference speed & $9$ & \si{\meter\per\second} \\ 
+    $z_0$ & Wind reference altitude & $10$ & \si{\meter} \\ 
+    $\Delta\theta$ & Lemniscate polar half-height & $6$ & \si{\degree} \\ 
+    $\Delta\phi$ & Lemniscate azimuthal half-width & $50$ & \si{\degree} \\ 
+    $\theta_0$ & Lemniscate mean polar angle & $65$ & \si{\degree} \\ 
+    $\rho_a$ & Air density & $1.225$ & \si{\kg\per\cubic\meter} \\ 
+    $\rho_\ell$ & Line density & $707$ & \si{\kg\per\cubic\meter} \\ 
+    \bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,15 @@
+\begin{table}[htb]
+\centering
+\caption{Design parameters \(\Theta = (\ell, I, b, \Delta\phi)\) of the optimization of Section~\ref{sec:opt-power} and their box constraints. The half-height of the eight is held fixed, \(\Delta\theta = \SI{6.0}{\degree}\), as are the other parameters of Table~\ref{tab:params}. The lower bound on the length \(\ell\) of the lines keeps the kite manoeuvrable; the lower bound on the inertia \(I\) of the arm is that of a tube which withstands the maximum tension of the lines; the other bounds are wide, so as not to constrain the optimum, which is interior (Table~\ref{tab:opt_results}).}
+\begin{tabular}{l S S}
+    \toprule
+    {Symbol (Unit)} & {Lower bound} & {Upper bound} \\
+    \midrule
+    $\ell$ (\si{\meter}) & 15.0 & 200.0 \\ 
+    $I$ (\si{\kilogram\meter\squared}) & 62.0 & 1000000.0 \\ 
+    $b$ (\si{\newton\meter\second\per\degree}) & 0.0175 & 17453.3 \\ 
+    $\Delta\phi$ (\si{\degree}) & 10.0 & 90.0 \\ 
+    \bottomrule
+\end{tabular}
+\label{tab:opt_descr}
+\end{table}

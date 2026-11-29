@@ -1,0 +1,143 @@
+name: jtcam-tex
+
+# Paper build for applications/jtcam-tex.
+#   compile  : on every push / PR that touches the paper, compile main.tex from the committed
+#              figs/ and tables/ and upload main.pdf.
+#   figures  : on manual dispatch or a tag, regenerate figs/ and tables/ with main.jl (fast=true
+#              for a quick smoke test of the workflow) and compile the paper from them; also,
+#              with the paper's settings (not fast), on every push / PR that changes the code
+#              the outputs depend on: the KEEP code (src/**, Project.toml) or the pipeline itself
+#              (applications/jtcam-tex/{src/**,main.jl,Project.toml,Manifest.toml}). A full run
+#              then compares the regenerated tables with the committed ones (web/check_results.jl)
+#              and fails on a difference, after uploading them.
+#   compile  : fails on an undefined reference or citation; lists the TODO / WARNING / \alter
+#              markers of the TeX and Julia sources in the job summary (markers.sh, report only).
+# Committing regenerated files stays a manual step (download the artifact).
+
+on:
+  push:
+    branches:
+      - main
+    tags: '*'
+    paths:
+      - 'applications/jtcam-tex/**'
+      - 'src/**'
+      - 'Project.toml'
+      - 'Manifest.toml'
+      - '.github/workflows/jtcam-tex.yml'
+  pull_request:
+    paths:
+      - 'applications/jtcam-tex/**'
+      - 'src/**'
+      - 'Project.toml'
+      - 'Manifest.toml'
+      - '.github/workflows/jtcam-tex.yml'
+  workflow_dispatch:
+    inputs:
+      fast:
+        description: 'Fast mode: reduced iteration limits and grids (smoke test, not the paper results)'
+        type: boolean
+        default: true
+
+defaults:
+  run:
+    working-directory: applications/jtcam-tex
+
+jobs:
+  changes:
+    # does this push / PR change the code the outputs depend on (not only the text)?
+    runs-on: ubuntu-latest
+    outputs:
+      keep: ${{ steps.diff.outputs.keep }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: diff
+        working-directory: .
+        run: |
+          case "${{ github.event_name }}" in
+            pull_request) base="${{ github.event.pull_request.base.sha }}" ;;
+            push) base="${{ github.event.before }}" ;;
+            *) echo "keep=false" >> "$GITHUB_OUTPUT"; exit 0 ;;
+          esac
+          if git cat-file -e "$base" 2>/dev/null && \
+             git diff --name-only "$base" HEAD | grep -qE '^(src/|Project\.toml$|applications/jtcam-tex/(src/|main\.jl$|Project\.toml$|Manifest\.toml$))'; then
+            echo "keep=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "keep=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  figures:
+    # heavy: on manual dispatch, on a tag, or when the code changed
+    needs: changes
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/') || needs.changes.outputs.keep == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1.13.4'  # same as applications/jtcam-tex/Manifest.toml
+      - uses: julia-actions/cache@v2
+      - name: System packages (latex + dvipng for the math labels of the Plots figures, Libertine font)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends texlive-latex-base texlive-fonts-extra fonts-linuxlibertine dvipng
+      - name: Instantiate
+        run: julia --project=. -e 'import Pkg; Pkg.instantiate()'
+      - name: Regenerate figures and tables
+        env:
+          GKSwstype: '100'
+        run: julia --project=. main.jl ${{ (github.event_name == 'workflow_dispatch' && inputs.fast) && '--fast' || '' }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jtcam-tex-figs-tables
+          path: |
+            applications/jtcam-tex/figs
+            applications/jtcam-tex/tables
+      - name: Compare with the committed tables (full runs only)
+        # a code change that moves a number fails here until its outputs are committed
+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.fast) }}
+        run: julia --project=. web/check_results.jl
+
+  compile:
+    needs: figures
+    # run after `figures` when it ran, and alone otherwise
+    # (also after a failed comparison of the tables: the regenerated ones are then compiled)
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Use the regenerated figures and tables
+        if: needs.figures.result != 'skipped'
+        continue-on-error: true  # figures failed before the upload: compile the committed ones
+        uses: actions/download-artifact@v4
+        with:
+          name: jtcam-tex-figs-tables
+          path: applications/jtcam-tex
+      - name: TeX Live
+        # the package list is a first guess: adjust it from the first run's missing-file errors
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended \
+            texlive-fonts-extra texlive-science texlive-publishers texlive-bibtex-extra \
+            texlive-pictures texlive-plain-generic biber latexmk
+      - name: Compile
+        run: latexmk -pdf -interaction=nonstopmode -outdir="$RUNNER_TEMP/build" main.tex
+      - name: No undefined reference or citation
+        run: |
+          if grep -E "(Reference|Citation).*undefined|There were undefined references|undefined citations" "$RUNNER_TEMP/build/main.log"; then
+            echo "::error::undefined references or citations in main.log"; exit 1
+          fi
+      - name: Work-in-progress markers (report only, never fails)
+        if: always()
+        run: ./markers.sh --markdown >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: jtcam-tex-pdf
+          path: |
+            ${{ runner.temp }}/build/main.pdf
+            ${{ runner.temp }}/build/main.log
