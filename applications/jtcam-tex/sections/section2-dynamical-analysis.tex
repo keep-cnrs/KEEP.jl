@@ -12,7 +12,7 @@ All the trajectories are integrated with the order-9 Verner method \parencite{Ve
 
 The equilibria, or steady states, of the system are the states \(\vb x_0 = (\vq_0, 0)\) with zero velocity and zero acceleration, that is the solutions of
 \begin{equation} \label{eq:equilibria}
-    \ddq(\vq_0, \dq = 0) = 0 \in \mathbf{R}^2.
+    \ddq(\vq_0, \dq = 0) = 0 \in \R^2.
 \end{equation}
 At such a state, the arm is at rest and the generator exerts no torque, so that~\eqref{eq:ddalpha} reduces to \(a\lambda F_\ell = 0\): either the lines are slack, or the lever arm~\eqref{eq:lever-arm} of the tension vanishes.
 In the latter case, the kite lies on one of the edges \(\Gamma_\pm\) of the band of reachable positions, the fold curves \(\alpha = \phi(\tau)\) (arm pointing towards the kite, downwind arm) and \(\alpha = \phi(\tau) + \pi\) (arm pointing away from the kite, upwind arm) of Section~\ref{sec:model-geometry}.
@@ -31,9 +31,9 @@ Their configurations are drawn in Fig.~\ref{fig:equilibria-eight-circle}, and Ta
 The two members of a pair have the same spectrum, since \(\sigma\) is affine, with a constant linear part, and conjugates the vector field to itself; as the vector field is analytic, the Jacobians are computed by \ac{ad} at the equilibria themselves, and the spectra of the two members agree to rounding error.
 
 All the equilibria are unstable.
-The two pairs with the kite near the centre of the eight have a real eigenvalue between \(\EqReCenterMin\) and \SI{\EqReCenterMax}{\per\second}, which repels the trajectories on a time scale of a tenth of a second; the two pairs with the kite near a tip have a pair of complex eigenvalues with real part between \(\EqReTipMin\) and \SI{\EqReTipMax}{\per\second}, an unstable oscillation.
+The two pairs with the kite near the centre of the eight have a real eigenvalue between \(\EqReCenterMin\) and \SI{\EqReCenterMax}{\per\second}, along which a perturbation is multiplied by \(e\) in less than a tenth of a second; the two pairs with the kite near a tip have a pair of complex eigenvalues with real part between \(\EqReTipMin\) and \SI{\EqReTipMax}{\per\second}, an unstable oscillation.
 With an upwind arm, each equilibrium has one more unstable eigenvalue, real and small, than its downwind counterpart.
-None of the equilibria is a possible operating point of the device, which motivates the study of the periodic motions below.
+None of the equilibria is a possible operating point of the device, which motivates the study of the periodic motions below; nor are they needed to find these motions, which are reached from any state where the kite already runs fast enough along the eight.
 At every equilibrium, the eigenvector of the most unstable eigenvalue moves the kite along the eight, in \(\tau\) and \(\dot\tau\), while the arm hardly moves (its components in the eigenvector are below \(\ArmWeightMax\%\) of those of the kite): the main instability is that of the kite on its prescribed path, not that of the arm.
 The additional, slow, unstable eigenvalue of the upwind equilibria is, on the contrary, a mode of the arm: the lines pull the tip of an arm pointing upwind, away from the kite, towards the pivot, and a small rotation of the arm is amplified, as for an inverted pendulum, whereas they stabilize an arm pointing downwind, towards the kite.
 Indeed, with the kite frozen and the tension held at its value at rest, linearizing~\eqref{eq:ddalpha} at the fold curve with~\eqref{eq:lever-arm} gives \(I\,\delta\ddot\alpha + b\,\delta\dot\alpha = k\,\delta\alpha\), with \(k = -a F_\ell\,(r/\ell)\sin\theta\cos(\phi-\alpha)\), positive for an upwind arm (\(\alpha = \phi+\pi\)) and negative for a downwind one (\(\alpha = \phi\)).
@@ -68,7 +68,7 @@ At the equilibrium, the component of the aerodynamic force and of the weight alo
 
 \subsection{Periodic orbits} \label{sec:analysis-cycles}
 
-Starting from the configuration \(\vq = (0, 0)\) at rest except for the kite, \(\vb x_0^\pm = (0, 0, 0, \pm\SI{\DtauInit}{\radian\per\second})\), the trajectory settles after a few seconds into a periodic motion, along which the kite runs indefinitely along the eight in the direction given by the sign of \(\dot\tau(0)\) and the arm swings back and forth (Fig.~\ref{fig:timeseries}).
+Starting from the configuration \(\vq = (0, 0)\) at rest except for the kite, \(\vb x_0^\pm = (0, 0, 0, \pm\SI{\DtauInit}{\radian\per\second})\) (the value of \(\abs{\dot\tau(0)}\) is not critical: it only selects the direction of travel, and the inventory at the end of this section shows that initial states with a wide range of velocities lead to the same two cycles), the trajectory settles after a few seconds into a periodic motion, along which the kite runs indefinitely along the eight in the direction given by the sign of \(\dot\tau(0)\) and the arm swings back and forth (Fig.~\ref{fig:timeseries}).
 The angle \(\tau\) is then monotone, and a period is a lap of the eight, along which \(\tau\) increases or decreases by \(2\pi\) while \(\alpha\), \(\dot\alpha\) and \(\dot\tau\) return to their initial values.
 
 \begin{figure}[htb]
@@ -82,14 +82,14 @@ The angle \(\tau\) is then monotone, and a period is a lap of the eight, along w
 
 We study these motions on the Poincaré section
 \begin{equation}
-    \Sigma = \{\vb x \in \mathbf{T}^2 \times \mathbf{R}^2 \mid \tau = 0 \bmod 2\pi\},
+    \Sigma = \{\vb x \in \mathbf{T}^2 \times \R^2 \mid \tau \equiv 0 \pmod{2\pi}\},
 \end{equation}
-which every trajectory along which \(\tau\) is monotone crosses once per lap.
+in the state space \(\mathbf{T}^2 \times \R^2\) (the tangent bundle of the torus of configurations, which is trivial), which every trajectory monotone in \(\tau\) crosses once per lap.
 Let \(\varphi^t\) be the flow of \(f\), and \(\Delta t(\vb x) = \min\{t > 0 \mid \varphi^t(\vb x) \in \Sigma\}\) the time to the next crossing; the first return map is
 \begin{equation}
     \mathscr{P} : \vb x \in \Sigma \mapsto \varphi^{\Delta t(\vb x)}(\vb x) \in \Sigma,
 \end{equation}
-and \(\Sigma\) is parametrized by \((\alpha, \dot\alpha, \dot\tau)\).
+where, since \(\tau = 0\) on \(\Sigma\), a point of \(\Sigma\) is given by its other three coordinates \((\alpha, \dot\alpha, \dot\tau)\), so that \(\mathscr{P}\) is a map of three variables.
 A periodic orbit with one lap per period is a fixed point of \(\mathscr{P}\); equivalently, its initial state \(\vb x(0) = (\alpha_0, 0, \dot\alpha_0, \dot\tau_0)\) and its period \(T\) solve the boundary value problem
 \begin{equation} \label{eq:cycle-bvp}
     \vb x(T) = \vb x(0) + (0, \pm 2\pi, 0, 0), \qquad \dot{\vb x} = f(\vb x),
@@ -124,7 +124,7 @@ Preserving \(\vu z\) and the altitude \(z\), on which the shear depends, it is a
 Both keep the direction of travel along \(\mathscr{E}\), since \(\sigma\) shifts \(\tau\) by \(\pi\).
 A map of \(\mathscr{E}\) onto itself that reverses its direction, \(\tau\mapsto\pi-\tau\) or \(\tau\mapsto-\tau\), exchanges \(\theta_0+\delta\) with \(\theta_0-\delta\), that is a kite climbing through the centre of the eight with a kite diving through it; it is not induced by an isometry, since the centre of the eight is not in a plane of symmetry of the wind (\(\theta_0 \ne \pi/2\)), and gravity and the shear add to this asymmetry.
 Time reversal, \(t\mapsto-t\), which also reverses the direction of travel, is not a symmetry either, because of the dissipation by the generator and by the aerodynamic drag.
-Each cycle is in fact invariant under~\(\sigma\): \(\sigma(\vb x(t)) = \vb x(t + T/2)\), to within \(\SigmaGap\) along the cycle, so that the second half of a lap is the mirror image of the first through the plane of the wind.
+Each cycle is in fact invariant under~\(\sigma\): \(\sigma(\vb x(t)) = \vb x(t + T/2)\) (checked numerically along the cycle), so that the second half of a lap is the mirror image of the first through the plane of the wind.
 The lines remain taut along both cycles, as required in Section~\ref{sec:model-forces}, with a tension between \SI{\LcTensionMinPlus}{\kilo\newton} and \SI{\LcTensionMaxPlus}{\kilo\newton} (\(\dot\tau > 0\)), and between \SI{\LcTensionMinMinus}{\kilo\newton} and \SI{\LcTensionMaxMinus}{\kilo\newton} (\(\dot\tau < 0\)).
 The cycle with \(\dot\tau > 0\), along which the kite dives through the centre of the eight and climbs on its sides, has the longer period and produces the larger power.
 Over a lap, gravity does no net work, so that the power of the generator equals that of the aerodynamic force, \(\vb F_a\vdot\dot{\vb r} = \vb F_a\vdot\vb w - \vb F_a\vdot\vb w_a\): the power taken from the wind minus the power dissipated by the drag (the lift is normal to the apparent wind).
@@ -136,13 +136,13 @@ The faster kite meets a stronger apparent wind, and takes more power from the wi
     \centering
     \includegraphics{figs/yz_limit_cycles}
     \caption{Trajectories of the kite on the two limit cycles of Table~\ref{tab:params}'s parameters, with opposite directions of travel (\(\dot\tau > 0\) and \(\dot\tau < 0\); the arrows give the direction of motion), projected on the vertical plane \(YZ\) orthogonal to the wind.
-    The two paths both follow the eight on the cone, but differ by the radial distance \(r\), which depends on the motion of the arm; the inset, a zoom, shows that they are distinct.}
+    The two paths both follow the eight on the cone, but differ by the radial distance \(r\), which depends on the motion of the arm; the zoom in the inset shows that they are distinct.}
     \label{fig:yz_limit_cycle}
 \end{figure}
 
-No other limit cycle was found.
-\InvSeeds{} initial states sampled on \(\Sigma\) by a Halton sequence, with \(\alpha \in [-\pi, \pi]\) and \(\abs{\dot\alpha}, \abs{\dot\tau} \leq \SI{\InvVmax}{\radian\per\second}\), are integrated with the coarser tolerance \(\sqrt{\IntTol}\) until their crossings of \(\Sigma\) settle; the settled states are clustered, and the centroid of each cluster is refined as above.
-This yields \(\InvCount\) limit cycles, the two above.
+To look for other stable limit cycles in the whole state space, and not only for those reached from \(\vb x_0^\pm\), \InvSeeds{} initial states sampled on \(\Sigma\) by a Halton sequence, with \(\alpha \in [-\pi, \pi]\) and \(\abs{\dot\alpha}, \abs{\dot\tau} \leq \SI{\InvVmax}{\radian\per\second}\), are integrated with the coarser tolerance \(\sqrt{\IntTol}\) until their crossings of \(\Sigma\) settle; the settled states are clustered, and the centroid of each cluster is refined as above.
+As the iterates of \(\mathscr{P}\) only settle on attracting fixed points, this search targets the stable cycles, the only ones that the device can follow.
 The bound on the velocities corresponds to speeds of the arm and of the kite that the generator and the aerodynamic drag quickly damp.
 The search only finds fixed points of the first return map: it does not detect cycles with several laps of the eight per period, nor cycles along which \(\tau\) is not monotone and that do not cross \(\Sigma\) once per lap.
+The clusters only give the two cycles above: no other limit cycle was found.
 This inventory is a numerical exploration, not a proof of uniqueness.

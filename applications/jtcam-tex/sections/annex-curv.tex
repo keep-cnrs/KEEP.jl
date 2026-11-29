@@ -1,7 +1,7 @@
 \section{Curvature of the kite trajectory: computations and proofs} \label{app:curv}
 
-This appendix gathers the computations and proofs behind Section~\ref{sec:opt-curvature}, whose notation is used throughout.
-Primes denote derivatives with respect to \(\tau\), and the subscript \(s\) a derivative with respect to the arclength \(s\) of the spherical eight.
+This appendix gathers the computations and proofs behind Section~\ref{sec:opt-curvature}, whose notation is used throughout, together with the geometric interpretation of the curvature formula, the constants of the upper bound~\eqref{eq:curv-bound} and its first-order expansion in the arm length.
+As in Section~\ref{sec:model}, primes denote derivatives with respect to \(\tau\), and the subscript \(s\) a derivative with respect to the arclength \(s\) of the spherical eight.
 
 % \paragraph{Radial distance.}
 From \(\norm{\vb r - \vb a}^2 = \ell^2\) with \(\vb r = r\,\vu r\), one gets \(r^2 - 2pr + a^2 - \ell^2 = 0\), where \(p = \vu r \vdot \vb a\).
@@ -50,6 +50,15 @@ With \(r_s = r\,u_s\) and \(r_{s s} = r\,(u_{s s} + u_s^2)\), this gives \(\norm
 and \(\kappa = \norm{\vb r_s\times\vb r_{s s}}/\norm{\vb r_s}^3\) is \eqref{eq:curv-formula}.
 
 % \paragraph{Decomposition on the cone.}
+The cone \(\mathscr C\) is a developable surface, with principal curvatures \(0\) along the generators and \(\kappa_g/r\) across them.
+Formula \eqref{eq:curv-formula} is the decomposition \(\kappa^2 = \kappa_n^2 + (\kappa_g^{\mathscr C})^2\) of the curvature of a curve drawn on \(\mathscr C\) into its normal and geodesic parts:
+\begin{equation}
+    \kappa_n = \frac{\kappa_g}{r}\sin^2\beta = \frac{\kappa_g}{r\,(1+u_s^2)}, \qquad \kappa_g^{\mathscr C} = \frac{1+u_s^2-u_{ss}}{r\,(1+u_s^2)^{3/2}},
+\end{equation}
+where \(\beta\) is the angle between the trajectory and the generator.
+The normal part is controlled by the curvature of the surface, \(\abs{\kappa_n}\le\abs{\kappa_g}/r\), and is entirely due to the bending of the spherical eight; the geodesic part is the curvature of the planar polar curve \(s\mapsto r(s)\) obtained by unrolling the cone, and is due to the variation of \(r=\norm{\vb r}\) along the cycle.
+The surface therefore bounds \(\kappa\) from below only, by \(\abs{\kappa_n}\); this lower bound vanishes at the inflection points of the eight, where \(\kappa_g=0\), and it gives no upper bound.
+
 Parametrise \(\mathscr C\) by \(X(r,s) = r\,\vu r(s)\).
 Then \(X_r = \vu r\), \(X_s = r\,\vu t\), the unit normal is \(\vu n\), and \(X_{rr} = 0\), \(X_{r s} = \vu t\), \(X_{s s} = r\,(-\vu r + \kappa_g\vu n)\).
 The fundamental forms are
@@ -75,6 +84,31 @@ For \(a=0\), \(\kappa = \sqrt{1+\kappa_g^2}/\ell \ge 1/\ell\).
 At \(\tau=0\) (\(\theta = \theta_0\), \(\sin\tau=0\), \(\cos\tau=1\)) the numerator of \(\kappa_g\) equals \(\Delta\phi\cos\theta_0\,(8\Delta\theta^2 + \Delta\phi^2\sin^2\theta_0)\), and at \(\tau=\pi\) its opposite.
 If \(\theta_0\ne\pi/2\), these have opposite signs, so by continuity \(\kappa_g\) vanishes on \((0,\pi)\), and likewise on \((\pi,2\pi)\); if \(\theta_0 = \pi/2\), it vanishes at \(\tau = 0,\pi\).
 Hence \(\min\kappa = 1/\ell\).
+
+% \paragraph{Constants of the upper bound.}
+The constants of the upper bound~\eqref{eq:curv-bound} are defined as follows.
+Consider a box of parameters: let \(\ell\ge\ell_->a\), \(\Delta\theta\in[\Delta\theta_-,\Delta\theta_+]\), \(\Delta\phi\in[\Delta\phi_-,\Delta\phi_+]\) with \(\Delta\theta_->0\), \(\Delta\phi_->0\), and \(\theta_0\in[\theta_{0-},\theta_{0+}]\) with \(\mathscr J = [\theta_{0-}-\Delta\theta_+,\ \theta_{0+}+\Delta\theta_+]\subset(0,\pi)\).
+Set
+\begin{equation}
+    s_- = \min_{\mathscr J}\sin, \qquad s_+ = \max_{\mathscr J}\sin, \qquad c_+ = \max_{\mathscr J}\abs{\cos},
+\end{equation}
+\begin{equation}
+    v_* = \begin{cases}
+        2\Delta\theta_- & \text{if } s_-\Delta\phi_-\ge4\Delta\theta_-, \\[2pt]
+        s_-\Delta\phi_-\sqrt{\dfrac12 - \dfrac{s_-^2\Delta\phi_-^2}{64\,\Delta\theta_-^2}} & \text{otherwise,}
+    \end{cases}
+    \qquad
+    \bar\kappa_g = \frac{2\sqrt2\,s_+\,\Delta\theta_+\Delta\phi_+}{v_*^3} + \frac{2c_+}{s_-}.
+\end{equation}
+Let the arm law satisfy \(\abs{\alpha'}\le A_1\) and \(\abs{\alpha''}\le A_2\), and set
+\begin{equation} \label{eq:curv-constants}
+\begin{split}
+    &\Upsilon_1 = 2\Delta\theta_+ + \Delta\phi_+ + A_1, \qquad \Upsilon_2 = \Upsilon_1^2 + 4\Delta\theta_+ + \Delta\phi_+ + A_2, \\
+    &V_1 = 4\Delta\theta_+ + \Delta\phi_+ + \tfrac12\Delta\phi_+^2 + 4\Delta\theta_+\Delta\phi_+, \qquad
+    U = \eta'\,\frac{\Upsilon_2 + \eta'^2\,\Upsilon_1^2}{v_*^2} + \eta'\,\frac{\Upsilon_1V_1}{v_*^3}.
+\end{split}
+\end{equation}
+The bound degenerates only when \(\Delta\theta_-\to0\), \(\Delta\phi_-\to0\), or \(\mathscr J\) reaches a pole, which is unavoidable by the exact values at the tip and at the top of the lobes given in Section~\ref{sec:opt-curvature}; and, when \(a>0\), the bound on \(\alpha''\) cannot be dispensed with, since \(u_{ss}\), which contains \(\alpha''\) linearly, enters \eqref{eq:curv-formula} through \(\abs{1+u_s^2-u_{ss}}\).
 
 % \paragraph{Upper bound, step 1: lower bound on the speed.}
 We prove \(v\ge v_*\) on the box.
@@ -135,6 +169,12 @@ For \(a=0\), \(U=0\) and \(r=\ell\ge\ell_-\), and the lower bound was proved abo
 As \(\eta' = \eta/\sqrt{1-\eta^2}\), \(U = O(\eta)\).
 
 % \paragraph{Expansion for small arm length.}
+With \(Q = \sqrt{1+\kappa_g^2}\), for a fixed eight and a fixed arm law with bounded \(\alpha',\alpha''\),
+\begin{equation} \label{eq:curv-first-order}
+    \ell\,\kappa = Q\,(1-\eta \chi ) - \eta\,\frac{\chi _{ss}}{Q} + O(\eta^2)
+\end{equation}
+uniformly in \(\tau\): the arm rescales the arm-free curvature by \(\ell/r\) and adds the contribution of the second derivative of \(\chi \) (hence of \(\alpha''\)) along the eight.
+We prove it.
 From the expression of \(r\), \(r = \ell\bigl(\eta \chi  + \sqrt{1-\eta^2+\eta^2\chi ^2}\bigr)\), so that \(u = \ln\ell + \eta \chi  + O(\eta^2)\) and \(1/r = (1-\eta \chi )/\ell + O(\eta^2)\), with \(O(\eta^2)\) remainders whose first two \(\tau\)-derivatives are \(O(\eta^2)\) when \(\alpha'\), \(\alpha''\) are bounded.
 Since \(v\ge v_*>0\), \(u_s = O(\eta)\) and \(u_{s s} = \eta\,\chi _{s s} + O(\eta^2)\) uniformly.
 Then \eqref{eq:curv-formula} gives
