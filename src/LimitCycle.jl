@@ -156,6 +156,41 @@ function shoot(shooting, vbp; tol=DEFAULT_TOLERANCE, kwargs...)
     return PM4.integrate(u0, T, vbp; tol=tol, kwargs...)
 end
 
+function _refine_shooting(shooting, vbp; sense, tol=DEFAULT_TOLERANCE, maxiter=8, target=tol / 100)
+    function Ffull(s)
+        local sol = shoot(s, vbp; tol=tol)
+        return endpoint_residuals(sol; sense=sense), sol
+    end
+    F(s) = first(Ffull(s))
+    valid(s) = sign(s[3]) == sign(shooting[3]) && s[4] > 0
+    s, (r, sol) = shooting, Ffull(shooting)
+    res = maximum(abs, r)
+    for _ in 1:maxiter
+        res <= target && break
+        δ = try
+            ForwardDiff.jacobian(F, s) \ r
+        catch
+            break  # singular Jacobian (non-hyperbolic cycle) or failed integration
+        end
+        improved = false
+        t = 1.0
+        while t >= 1 / 64
+            s_new = s - t * δ
+            if valid(s_new)
+                r_new, sol_new = Ffull(s_new)
+                res_new = maximum(abs, r_new)
+                if res_new < res
+                    s, r, res, sol, improved = s_new, r_new, res_new, sol_new, true
+                    break
+                end
+            end
+            t /= 2
+        end
+        improved || break
+    end
+    return s, res, sol
+end
+
 """
     refine_shooting(shooting, vbp; sense, tol, maxiter=8, target=tol / 100)
 
@@ -175,33 +210,7 @@ Return `(shooting, residual)`. The refined shooting is only kept if it decreases
 residual, keeps the sign of `dτ0` and has `T > 0`; otherwise the input is returned,
 so that refining never makes a cycle worse."""
 function refine_shooting(shooting, vbp; sense, tol=DEFAULT_TOLERANCE, maxiter=8, target=tol / 100)
-    F(s) = endpoint_residuals(shoot(s, vbp; tol=tol); sense=sense)
-    valid(s) = sign(s[3]) == sign(shooting[3]) && s[4] > 0
-    s, r = shooting, F(shooting)
-    res = maximum(abs, r)
-    for _ in 1:maxiter
-        res <= target && break
-        δ = try
-            ForwardDiff.jacobian(F, s) \ r
-        catch
-            break  # singular Jacobian (non-hyperbolic cycle) or failed integration
-        end
-        improved = false
-        t = 1.0
-        while t >= 1 / 64
-            s_new = s - t * δ
-            if valid(s_new)
-                r_new = F(s_new)
-                res_new = maximum(abs, r_new)
-                if res_new < res
-                    s, r, res, improved = s_new, r_new, res_new, true
-                    break
-                end
-            end
-            t /= 2
-        end
-        improved || break
-    end
+    s, res, _ = _refine_shooting(shooting, vbp; sense, tol, maxiter, target)
     return s, res
 end
 
@@ -222,9 +231,17 @@ function compute_limit_cycle(u0, vbp; tf=1e9, tol=DEFAULT_TOLERANCE, refine=true
     shooting = build_shooting(sol)
     shooting === nothing && return nothing
     if refine
-        shooting, _ = refine_shooting(shooting, vbp; sense=shooting[3] > 0 ? (+) : (-), tol=tol)
+        if isempty(kwargs)
+            shooting, _, lc = _refine_shooting(shooting, vbp;
+                sense=shooting[3] > 0 ? (+) : (-), tol=tol)
+        else
+            shooting, _ = refine_shooting(shooting, vbp;
+                sense=shooting[3] > 0 ? (+) : (-), tol=tol)
+            lc = shoot(shooting, vbp; tol=tol, kwargs...)
+        end
+    else
+        lc = shoot(shooting, vbp; tol=tol, kwargs...)
     end
-    lc = shoot(shooting, vbp; tol=tol, kwargs...)
     # `build_shooting` keeps the last two section crossings, which are unrelated when the
     # trajectory has not settled: check that what comes back closes on itself, in the
     # direction it actually travels, before handing it out as a limit cycle.
