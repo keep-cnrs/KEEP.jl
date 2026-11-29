@@ -27,6 +27,8 @@ julia --project=applications/jtcam-tex applications/jtcam-tex/main.jl [sections.
 - `table4.tex` (`tab:parameter_comparison`) carries the warning "values to be checked vs. Alain's computation".
 - Generated files are committed. Unused figures are not generated and must not be committed.
 
+Local run: `make figures [FAST=1] [SECTIONS="..."]`, `make check` (regenerated tables vs committed, `web/check_results.jl`), `make pdf` (temporary build dir, copies `main.pdf`), `make markers` (`markers.sh`: TODO/FIXME/WARNING/DRAFT/QUESTION/`\alter` in TeX and Julia, with file:line), `make all`; see the `Makefile` header. CI on the runner stays the reference for the committed outputs.
+
 CI (`.github/workflows/jtcam-tex.yml`): `compile` on every push/PR touching the paper (uploads `main.pdf`); `figures` on `workflow_dispatch` (input `fast`, default true) or a tag, regenerates `figs/` and `tables/` as an artifact and compiles from them. Committing the regenerated files is a manual step.
 
 ## Structure

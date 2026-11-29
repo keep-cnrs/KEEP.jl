@@ -10,7 +10,8 @@ name: jtcam-tex
 #              (applications/jtcam-tex/{src/**,main.jl,Project.toml,Manifest.toml}). A full run
 #              then compares the regenerated tables with the committed ones (web/check_results.jl)
 #              and fails on a difference, after uploading them.
-#   compile  : fails on an undefined reference or citation.
+#   compile  : fails on an undefined reference or citation; lists the TODO / WARNING / \alter
+#              markers of the TeX and Julia sources in the job summary (markers.sh, report only).
 # Committing regenerated files stays a manual step (download the artifact).
 
 on:
@@ -130,6 +131,9 @@ jobs:
           if grep -E "(Reference|Citation).*undefined|There were undefined references|undefined citations" "$RUNNER_TEMP/build/main.log"; then
             echo "::error::undefined references or citations in main.log"; exit 1
           fi
+      - name: Work-in-progress markers (report only, never fails)
+        if: always()
+        run: ./markers.sh --markdown >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
