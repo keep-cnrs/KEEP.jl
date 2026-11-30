@@ -33,7 +33,10 @@ import ForwardDiff
 import KEEP: DEFAULT_TOLERANCE, TAU0
 import KEEP.PointMass4 as PM4
 
-export build_poincare_callback,
+const DTAU0 = 1.0
+
+export DTAU0,
+    build_poincare_callback,
     distance_on_section,
     build_shooting,
     endpoint_residuals,
@@ -86,7 +89,7 @@ end
 
 """
 Return a callback that saves the states when passing through section = 0. If two subsequent states are within `tol` of each other, terminate the integration."""
-function build_poincare_callback(tol=DEFAULT_TOLERANCE; section=poincare_section)
+function build_poincare_callback(tol=10DEFAULT_TOLERANCE; section=poincare_section)
     # `abstol` is not a root-find tolerance: it is the re-trigger guard of
     # DiffEqBase.nudge_tprev. Below ~eps(t) the guard stops working, the same crossing
     # is saved twice, and the shooting then has T = 0. It must stay finite: `tol = Inf`
@@ -265,16 +268,16 @@ end
 
 """
 Compute the attracting limit cycle with `sense(dτ) > 0`, by integrating from the
-Poincaré-section state `u0 = (α, τ, dα, dτ) = (0, TAU0, 0, sense(1))`.
+Poincaré-section state `u0 = (α, τ, dα, dτ) = (0, TAU0, 0, sense(DTAU0))`.
 
 Both pumping cycles are attracting, so the sign of `dτ` selects one and the
 magnitude of the seed only needs to be a reasonable guess. Use `all_limit_cycles`
 for an inventory of every cycle in a box; the two calls are independent."""
 function compute_limit_cycle(vbp; sense, tol=DEFAULT_TOLERANCE, kwargs...)
-    u0 = PM4.build_u(; dτ=sense(1.0))
+    u0 = PM4.build_u(; dτ=sense(DTAU0))
     lc = compute_limit_cycle(u0, vbp; tol=tol, kwargs...)
     lc === nothing &&
-        error("compute_limit_cycle: no closed limit cycle with dτ = $(sense(1.0)) (never settled, or not periodic)")
+        error("compute_limit_cycle: no closed limit cycle with dτ = $(sense(DTAU0)) (never settled, or not periodic)")
     sense(lc.u[1][4]) > 0 || error("compute_limit_cycle: converged to a cycle with dτ of the wrong sign")
     return lc
 end
@@ -292,14 +295,16 @@ Comptue all limit cycles by sampling `N` initial conditions within a region of t
  - A rough integration with low precision (sqrt(tol))
  - Clusterize and take centroids
  - Integrate each centroid with high precision (tol)"""
-function all_limit_cycles(vbp; αmin=0., αmax=1π, vmax=10, N=100, tol=DEFAULT_TOLERANCE, kwargs...)
+function all_limit_cycles(vbp; αmin=0., αmax=1π, vmax=10, N=100, tol=DEFAULT_TOLERANCE, tf=1e3, kwargs...)
     dαmin, dαmax = dτmin, dτmax = -vmax, vmax
 
     samples = sample(N, [αmin, dαmin, dτmin], [αmax, dαmax, dτmax], HaltonSample())
     u0s = [SA[α, TAU0, dα, dτ, 0] for (α, dα, dτ) in eachcol(samples)]
     # A seed that diverges, or whose trajectory does not close, returns `nothing` and
     # the clustering cannot use it.
-    rough = [compute_limit_cycle(u0, vbp; tol=sqrt(tol), refine=false) for u0 in u0s]
+    rough = [compute_limit_cycle(u0, vbp; tol=sqrt(tol), refine=false, tf=tf) for u0 in u0s]
+    nfailed = count(isnothing, rough)
+    nfailed > 0 && @warn "all_limit_cycles: $nfailed of $N seeds did not converge within tf = $tf"
     rough_shootings = filter(!isnothing, [lc === nothing ? nothing : build_shooting(lc) for lc in rough])
     isempty(rough_shootings) && error("no limit cycle seed converged")
 
