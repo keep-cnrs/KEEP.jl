@@ -20,7 +20,7 @@
 <li><p><span class="math inline">\(\phi\)</span> is the azimuthal angle from the <span class="math inline">\(x\)</span>-axis.</p></li>
 </ul>
 <p>The state of the system at time <span class="math inline">\(t\)</span> is given by the configuration vector <a id="eq:state_vector"></a><span class="math display">\begin{equation}
- \tag{30}
+ \tag{29}
     \vb q(t) = (\alpha(t), \theta_\ell(t), \phi_\ell(t), r(t), \tau(t))
 \end{equation}</span> and its corresponding velocities <span class="math inline">\(\dot{\vb q}(t)\)</span>, while <span class="math inline">\(\theta_0\)</span>, <span class="math inline">\(\Delta \theta\)</span> and <span class="math inline">\(\Delta \phi\)</span> are the parameters that control the shape of the lemniscate. Note that:</p>
 <ul>
@@ -29,7 +29,7 @@
 <li><p><span class="math inline">\(\vb r\)</span> depends only on state <span class="math inline">\(r\)</span> and <span class="math inline">\(\tau\)</span>.</p></li>
 </ul>
 <p>Using Chasles’ relation, we get the following loop closure condition: <a id="eq:loop_closure_vector"></a><span class="math display">\begin{equation}
- \tag{31}
+ \tag{30}
     \vb r = \vb a + \boldsymbol{\ell}.
 \end{equation}</span> We define <a id="eq:func_g"></a><span class="math display">\begin{equation}
  
@@ -42,10 +42,10 @@
         r \cos(\theta(\tau)) - \ell \cos(\theta_\ell)
     \end{pmatrix} \in \mathbf{R}^3
 \end{split}
-\end{equation}</span> such that <a href="#eq:loop_closure_vector">(31)</a> rewrites to <a id="eq:loop_closure_function"></a><span class="math display">\begin{equation}
- \tag{32}
+\end{equation}</span> such that <a href="#eq:loop_closure_vector">(30)</a> rewrites to <a id="eq:loop_closure_function"></a><span class="math display">\begin{equation}
+ \tag{31}
     \vb g(\vb q) = 0_{\mathbf{R}^3}
-\end{equation}</span> We have a five dimensional state (<em>cf.</em> <a href="#eq:state_vector">(30)</a>) subject to three algebraic constraints (<em>cf.</em> <a href="#eq:loop_closure_function">(32)</a>), thus the system has two degrees of freedom (DoF).</p>
+\end{equation}</span> We have a five dimensional state (<em>cf.</em> <a href="#eq:state_vector">(29)</a>) subject to three algebraic constraints (<em>cf.</em> <a href="#eq:loop_closure_function">(31)</a>), thus the system has two degrees of freedom (DoF).</p>
 <div class="remark">
 <p>The set of acceptable positions for <span class="math inline">\(K\)</span> is the intersection between a filled torus (filled <em>spindle</em> torus if the lines are longer than the arm, <em>i.e.</em> <span class="math inline">\(\ell &gt; a\)</span>) and an eight-shaped cone. See Fig. <a href="section-1.html#fig:spindle_torus">4</a> and Section <a href="section-1.html#sec:model-geometry">1.1</a>.</p>
 </div><h2 id="sec:model10D-dynamics"><a class="docs-heading-anchor" href="#sec:model10D-dynamics">A.3 Dynamics</a><a id="sec:model10D-dynamics-1"></a><a class="docs-heading-anchor-permalink" href="#sec:model10D-dynamics" title="Permalink"></a></h2><p>We assume that all forces apply to the kite at point <span class="math inline">\(K\)</span> of mass <span class="math inline">\(m\)</span> and all moments apply to the arm which rotates around <span class="math inline">\(\vu z\)</span> at point <span class="math inline">\(O\)</span>. We want to determine <span class="math inline">\(\ddot{\vb q}\)</span> in terms of <span class="math inline">\(\vb q\)</span> and <span class="math inline">\(\dot{\vb q}\)</span>.</p>
@@ -68,20 +68,20 @@
     = \int\limits_{\xi = 0}^{\xi = \ell} \frac{1}{2} n d_\ell \rho_a C_{D,\ell} \norm{\vb w_{a,\ell}^\perp(\xi)}\, \vb w_{a,\ell}^\perp(\xi) \dd{\xi}
     = \frac{1}{2} n \ell d_\ell \rho_a C_{D,\ell} \int \limits_{\xi=0}^{\xi=1} \norm{\vb w_{a,\ell}^\perp(\ell \xi)}\, \vb w_{a,\ell}^\perp(\ell \xi) \dd{\xi}.
 \end{equation}</span> We approximate this integral by assuming that the speed of <span class="math inline">\(A\)</span> is negligible, <span class="math inline">\(\dot{\vb a} \approx 0\)</span>, and that the apparent wind varies linearly along the lines, <span class="math inline">\(\vb w_{a,\ell}(\ell\xi) \approx \xi\, \vb w_a\)</span>. Then <span class="math inline">\(\vb w_{a,\ell}^\perp(\ell\xi) \approx \xi\, \vb w_a^\perp\)</span>, and the integral of <span class="math inline">\(\xi^2\)</span> over <span class="math inline">\([0,1]\)</span> gives the approximated drag of the lines <a id="eq:line-drag-10D"></a><span class="math display">\begin{equation}
- \tag{33}
+ \tag{32}
     \tilde{\vb D}_\ell = \tilde D_\ell\, \vu w_a^\perp, \qquad \tilde D_\ell = \frac{1}{6} n \ell d_\ell \rho_a C_{D,\ell} \norm{\vb w_a^\perp}^2, \qquad \vu w_a^\perp = \frac{\vb w_a^\perp}{\norm{\vb w_a^\perp}},
 \end{equation}</span> and the total aerodynamic force of the system is <a id="eq:f_aero_10D"></a><span class="math display">\begin{equation}
- \tag{34}
+ \tag{33}
     \vb F_a = L \vu k_t + D \vu k_b + \tilde D_\ell \vu w_a^\perp.
 \end{equation}</span> In all the computations of this paper, <span class="math inline">\(C_{D,\ell} = 0\)</span>: the drag of the lines is lumped into the drag coefficient <span class="math inline">\(C_D\)</span> of the kite.</p>
 <p>The kite has mass <span class="math inline">\(m\)</span> and the lines have density <span class="math inline">\(\rho_\ell\)</span>, therefore their mass is <span class="math inline">\(m_\ell = n \pi \ell \rho_\ell d_\ell^2 / 4\)</span>. We assume that the kite lifts half of the lines, while the rest is supported by the arm. The total flying mass is then <span class="math inline">\(m + m_\ell/2\)</span> and the total weight is <a id="eq:f_grav_10D"></a><span class="math display">\begin{equation}
- \tag{35}
+ \tag{34}
     \vb F_g = -\qty(m + \frac{m_\ell}{2}) g \vu z.
 \end{equation}</span></p>
 <p>We denote <span class="math inline">\(\vb F_\ell = -F_\ell \hat{\boldsymbol{\ell}}\)</span> the tension of the lines on the kite, then, the torque applied by the lines on the arm is <span class="math display">\begin{equation}
     \vb T_\ell = \vb a \times (- \vb F_\ell) = a F_\ell \vu a \times \hat{\boldsymbol{\ell}}.
 \end{equation}</span> Since the arm rotates around the <span class="math inline">\(z\)</span> axis, only the torque in the <span class="math inline">\(z\)</span> direction has an effect, therefore we only need the <span class="math inline">\(z\)</span> component of <span class="math inline">\(\vb T_\ell\)</span>. Also, for computing the cross-product, let us rewrite the vectors <span class="math inline">\(\vu a\)</span> and <span class="math inline">\(\hat{\boldsymbol{\ell}}\)</span> in the base attached to the arm <span class="math inline">\(\mathscr B_a = (\vu a, \vu z \times \vu a, \vu z)\)</span>; trivially, <span class="math inline">\(\vu a = 1 \vu a\)</span> and <a id="eq:lhat-10D"></a><span class="math display">\begin{equation}
- \tag{36}
+ \tag{35}
     \hat{\boldsymbol{\ell}} = \sin(\theta_\ell) \cos(\phi_\ell) \vu a + \sin(\theta_\ell) \sin(\phi_\ell) (\vu z \times \vu a) + \cos(\theta_\ell) \vu z.
 \end{equation}</span> Let us now compute the cross-product: <span class="math display">\begin{equation}
     \vu z \cdot (\vu a \times \hat{\boldsymbol{\ell}}) = 1 \cdot \sin(\theta_\ell) \sin(\phi_\ell) - 0 \cdot \sin(\theta_\ell) \cos(\phi_\ell) = \sin(\theta_\ell) \sin(\phi_\ell),
@@ -93,19 +93,19 @@
     = \vb T_\ell \cdot \vu z + T(\dot \alpha)
     = a F_\ell \sin(\theta_\ell) \sin(\phi_\ell) - b \dot \alpha,
 \end{equation}</span> from which we compute <span class="math inline">\(\vb F_\ell\)</span>, directed by <span class="math inline">\(-\hat{\boldsymbol{\ell}}\)</span>: <a id="eq:f_lines-10D"></a><span class="math display">\begin{equation}
- \tag{37}
+ \tag{36}
     \vb F_\ell = \frac{-I \ddot \alpha - b \dot \alpha}{a \sin(\theta_\ell) \sin(\phi_\ell)} \hat{\boldsymbol{\ell}}.
-\end{equation}</span> In the above, the lever arm of the tension is <span class="math inline">\(a \sin(\theta_\ell) \sin(\phi_\ell)\)</span>. For <span class="math inline">\(\sin(\theta_\ell)\)</span> to be zero, the kite would have to fly underground directly below the tip of the arm, which won’t happen, or directly above it, which won’t happen either if <span class="math inline">\(\theta_0 - \Delta \theta &gt; \arctan(a/\ell)\)</span>, the polar angle of the kite when it is above the tip of the arm, <em>cf</em>. <a href="#eq:lhat-10D">(36)</a>, which is verified for realistic values of <span class="math inline">\(\theta_0\)</span> and <span class="math inline">\(\Delta \theta\)</span>. With a typical choice of parameters the kite will never fly directly above the tip of the arm, thus <span class="math inline">\(\sin(\theta_\ell) &gt; 0\)</span> at all times. However, <span class="math inline">\(\sin(\phi_\ell)\)</span> could very well be null, but the singularity is only in the equations, as we observe no exceptional behavior when the lines and the arm are aligned (<span class="math inline">\(xy\)</span>-plane); for the reduced model, it is removed by solving the equation of the arm for <span class="math inline">\(\ddot\alpha\)</span> instead of the tension (Section <a href="section-1.html#sec:model-eom">1.4</a> and Appendix <a href="appendix-B.html#sec:explicit-ddq">B</a>).</p>
+\end{equation}</span> In the above, the lever arm of the tension is <span class="math inline">\(a \sin(\theta_\ell) \sin(\phi_\ell)\)</span>. For <span class="math inline">\(\sin(\theta_\ell)\)</span> to be zero, the kite would have to fly underground directly below the tip of the arm, which won’t happen, or directly above it, which won’t happen either if <span class="math inline">\(\theta_0 - \Delta \theta &gt; \arctan(a/\ell)\)</span>, the polar angle of the kite when it is above the tip of the arm, <em>cf</em>. <a href="#eq:lhat-10D">(35)</a>, which is verified for realistic values of <span class="math inline">\(\theta_0\)</span> and <span class="math inline">\(\Delta \theta\)</span>. With a typical choice of parameters the kite will never fly directly above the tip of the arm, thus <span class="math inline">\(\sin(\theta_\ell) &gt; 0\)</span> at all times. However, <span class="math inline">\(\sin(\phi_\ell)\)</span> could very well be null, but the singularity is only in the equations, as we observe no exceptional behavior when the lines and the arm are aligned (<span class="math inline">\(xy\)</span>-plane); for the reduced model, it is removed by solving the equation of the arm for <span class="math inline">\(\ddot\alpha\)</span> instead of the tension (Section <a href="section-1.html#sec:model-eom">1.4</a> and Appendix <a href="appendix-B.html#sec:explicit-ddq">B</a>).</p>
 <p>To understand this section better, let’s picture a train on a railway. The train doesn’t control where by steering (a <em>control</em> in the mathematical sense), instead, the railway exerts a force on the train, always perpendicular to railway/the direction of the train, that keeps the train on the track passively. We want the eight-shaped cone to play the role of the railway to passively steer the kite into eight-shaped trajectories. One way to physically describe this interaction is that the kite glides without friction on the manifold, therefore it feels a fictitious force <span class="math inline">\(\vb F_c\)</span> always perpendicular to the manifold. The cone has two tangent vectors <span class="math inline">\(\pdv{\vb r}{r}\)</span> and <span class="math inline">\(\pdv{\vb r}{\tau}\)</span>, therefore it is normal to both: <a id="eq:f_cone_constraint_10D"></a><span class="math display">\begin{equation}
-\begin{cases} \tag{38}
+\begin{cases} \tag{37}
     \vb F_c \cdot \pdv{\vb r}{r} = 0 \\
     \vb F_c \cdot \pdv{\vb r}{\tau} = 0.
 \end{cases}
 \end{equation}</span></p><h2 id="applying-newtons-second-law-to-the-kite"><a class="docs-heading-anchor" href="#applying-newtons-second-law-to-the-kite">A.4 Applying Newton’s second law to the kite</a><a id="applying-newtons-second-law-to-the-kite-1"></a><a class="docs-heading-anchor-permalink" href="#applying-newtons-second-law-to-the-kite" title="Permalink"></a></h2><p>Newton’s second law applied to the kite’s center of mass gives <a id="eq:newton_kite_10D"></a><span class="math display">\begin{equation}
- \tag{39}
+ \tag{38}
     m \ddot{\vb r} = \vb F_a + \vb F_g + \vb F_\ell + \vb F_c.
-\end{equation}</span> At this point, we need to choose two equations to keep, while the others will be used at substitutions. For their nice symmetry, we keep <a href="#eq:f_cone_constraint_10D">(38)</a> and use the others to express <span class="math inline">\(\vb F_c\)</span> in terms of <span class="math inline">\(\vb q, \dot{\vb q}\)</span>, and <span class="math inline">\(\ddot{\vb q}\)</span>. From <a href="#eq:newton_kite_10D">(39)</a>, we have that <a id="eq:f_cone_newton_10D"></a><span class="math display">\begin{equation}
- \tag{40}
+\end{equation}</span> At this point, we need to choose two equations to keep, while the others will be used at substitutions. For their nice symmetry, we keep <a href="#eq:f_cone_constraint_10D">(37)</a> and use the others to express <span class="math inline">\(\vb F_c\)</span> in terms of <span class="math inline">\(\vb q, \dot{\vb q}\)</span>, and <span class="math inline">\(\ddot{\vb q}\)</span>. From <a href="#eq:newton_kite_10D">(38)</a>, we have that <a id="eq:f_cone_newton_10D"></a><span class="math display">\begin{equation}
+ \tag{39}
     \vb F_c = m \ddot{\vb r} - \vb F_a - \vb F_g - \vb F_\ell.
 \end{equation}</span> The acceleration of the kite <span class="math inline">\(\ddot{\vb r}\)</span> obtained by differentiating twice its position <span class="math inline">\(\vb r\)</span>: <span class="math display">\begin{equation}
     \vb r = r \vu r = r \begin{pmatrix}
@@ -135,8 +135,8 @@
 \begin{split}
     \ddot{\vb r} &amp;= \ddot r \vu r + \dot r \dot{\vu r} + \dot r \dot{\vu r} + r \ddot{\vu r} = \ddot r \vu r + 2 \dot r \dot{\vu r} + r \ddot{\vu r}.
 \end{split}
-\end{equation}</span> The three forces <span class="math inline">\(\vb F_g\)</span>, <span class="math inline">\(\vb F_a(\vb q, \dot{\vb q})\)</span>, and <span class="math inline">\(\vb F_\ell(\vb q, \dot{\vb q}, \ddot{\vb q})\)</span> are developed in <a href="#eq:f_grav_10D">(35)</a>, <a href="#eq:f_aero_10D">(34)</a>, and <a href="#eq:f_lines-10D">(37)</a> respectively.</p>
-<p>We have written every quantity in <a href="#eq:f_cone_newton_10D">(40)</a> explicitly in terms of <span class="math inline">\(\vb q\)</span>, <span class="math inline">\(\dot{\vb q}\)</span>, and <span class="math inline">\(\ddot{\vb q}\)</span>, thus <a href="#eq:f_cone_constraint_10D">(38)</a> is a system of two second order ODEs in <span class="math inline">\(\vb q\in \mathbf{R}^5\)</span>. By combining <a href="#eq:f_cone_constraint_10D">(38)</a> and <a href="#eq:loop_closure_function">(32)</a>, we obtain the following system of two implicit second order ODEs and three algebraic equations (or constraints): <span class="math display">\begin{equation}
+\end{equation}</span> The three forces <span class="math inline">\(\vb F_g\)</span>, <span class="math inline">\(\vb F_a(\vb q, \dot{\vb q})\)</span>, and <span class="math inline">\(\vb F_\ell(\vb q, \dot{\vb q}, \ddot{\vb q})\)</span> are developed in <a href="#eq:f_grav_10D">(34)</a>, <a href="#eq:f_aero_10D">(33)</a>, and <a href="#eq:f_lines-10D">(36)</a> respectively.</p>
+<p>We have written every quantity in <a href="#eq:f_cone_newton_10D">(39)</a> explicitly in terms of <span class="math inline">\(\vb q\)</span>, <span class="math inline">\(\dot{\vb q}\)</span>, and <span class="math inline">\(\ddot{\vb q}\)</span>, thus <a href="#eq:f_cone_constraint_10D">(37)</a> is a system of two second order ODEs in <span class="math inline">\(\vb q\in \mathbf{R}^5\)</span>. By combining <a href="#eq:f_cone_constraint_10D">(37)</a> and <a href="#eq:loop_closure_function">(31)</a>, we obtain the following system of two implicit second order ODEs and three algebraic equations (or constraints): <span class="math display">\begin{equation}
 \begin{cases}
     \vb F_c(\vb q, \dot{\vb q}, \ddot{\vb q}) \cdot {\pdv{\vb r}{r}}(\vb q) = 0 \\
     \vb F_c(\vb q, \dot{\vb q}, \ddot{\vb q}) \cdot {\pdv{\vb r}{\tau}}(\vb q) = 0 \\
@@ -145,7 +145,7 @@
     r \cos(\theta(\tau)) - \ell \cos(\theta_\ell) = 0,
 \end{cases}
 \end{equation}</span> which can be rewritten as <a id="eq:dae"></a><span class="math display">\begin{equation}
-\begin{cases} \tag{41}
+\begin{cases} \tag{40}
     \vb f(\vb q, \dot{\vb q}, \ddot{\vb q}) &amp;= 0_{\mathbf{R}^2} \\
     \vb g(\vb q) &amp;= 0_{\mathbf{R}^3},
 \end{cases}
@@ -154,7 +154,7 @@
         \vb F_c(\vb q, \dot{\vb q}, \ddot{\vb q}) \cdot {\pdv{\vb r}{r}}(\vb q) \\
         \vb F_c(\vb q, \dot{\vb q}, \ddot{\vb q}) \cdot {\pdv{\vb r}{\tau}}(\vb q)
     \end{pmatrix}
-\end{equation}</span></p><h2 id="numerical-solving"><a class="docs-heading-anchor" href="#numerical-solving">A.5 Numerical solving</a><a id="numerical-solving-1"></a><a class="docs-heading-anchor-permalink" href="#numerical-solving" title="Permalink"></a></h2><p>The system found in <a href="#eq:dae">(41)</a> consists of two ODEs and three algebraic equations of <span class="math inline">\(\vb q: t \mapsto \vb q(t) \in \mathbf{R}^5\)</span>, therefore it is a differential-algebraic system of equations (DAE). The first step toward a solution is to reduce it to a system of ODEs, which is called index reduction. It consists in differentiating the algebraic equations with respect to time until we have a system of ODEs, while adding initial conditions to keep the original algebraic equations valid at all times. The algebraic equation <span class="math inline">\(\vb g(\vb q) = 0\)</span> is reduced to <span class="math display">\begin{equation}
+\end{equation}</span></p><h2 id="numerical-solving"><a class="docs-heading-anchor" href="#numerical-solving">A.5 Numerical solving</a><a id="numerical-solving-1"></a><a class="docs-heading-anchor-permalink" href="#numerical-solving" title="Permalink"></a></h2><p>The system found in <a href="#eq:dae">(40)</a> consists of two ODEs and three algebraic equations of <span class="math inline">\(\vb q: t \mapsto \vb q(t) \in \mathbf{R}^5\)</span>, therefore it is a differential-algebraic system of equations (DAE). The first step toward a solution is to reduce it to a system of ODEs, which is called index reduction. It consists in differentiating the algebraic equations with respect to time until we have a system of ODEs, while adding initial conditions to keep the original algebraic equations valid at all times. The algebraic equation <span class="math inline">\(\vb g(\vb q) = 0\)</span> is reduced to <span class="math display">\begin{equation}
 \begin{cases} \dot{\vb g}(\vb q, \dot{\vb q}) = 0 \\ \vb g(\vb q(t_0)) = 0,\end{cases}
 \end{equation}</span> and differentiating a second time yields <span class="math display">\begin{equation}
 \begin{cases} \ddot{\vb g}(\vb q, \dot{\vb q}, \ddot{\vb q}) = 0 \\ \dot{\vb g}(\vb q(t_0), \dot{\vb q}(t_0)) = 0 \\ \vb g(\vb q(t_0)) = 0,\end{cases}
@@ -187,7 +187,7 @@
 <figure id="fig:traj-10D" data-latex-placement="htb">
 <img src="figs/trajectory_10D_short_long_cb.png" />
 <figcaption><strong>Figure 16:</strong> Trajectory of the kite for the 10D model of this appendix, integrated with a loose tolerance (<span class="math inline">\(10^{-3}\)</span>) to exacerbate the drift: over a short horizon (left), over a long horizon (middle), and over the same long horizon with the callback that projects the state on the constraint manifold (right). The legend entries are the two positions of the kite that the five configuration variables give: <span class="math inline">\(K1(R, \tau)\)</span> is <span class="math inline">\(\vb r\)</span>, computed from the radial distance (written <span class="math inline">\(R\)</span> in the legend, <span class="math inline">\(r\)</span> in the text) and <span class="math inline">\(\tau\)</span>, and <span class="math inline">\(K2(\alpha, \theta_\ell, \phi_\ell)\)</span> is <span class="math inline">\(\vb a + \boldsymbol{\ell}\)</span>, computed from the angle of the arm and the angles of the lines; <span class="math inline">\(A(\alpha)\)</span> is the tip of the arm, and the grey segments are the arm and the lines. Without the callback, the two positions of the kite drift apart, since the algebraic constraints are only enforced through their second derivative; with the callback, they stay consistent.</figcaption>
-</figure><details class="web-code"><summary>Code that produced this figure</summary><p><a href="https://github.com/keep-cnrs/KEEP.jl/blob/787c8c5e653dcab9c435d667b817353fa14da6c2/applications/jtcam-tex/src/numerics_10d.jl#L20-L28">src/numerics<em>10d.jl (region setup</em>10d)</a>, see also <a href="code/src-numerics_10d-jl.html">the full file</a>.</p><pre><code class="language-julia hljs">    ## Setup
+</figure><details class="web-code"><summary>Code that produced this figure</summary><p><a href="https://github.com/keep-cnrs/KEEP.jl/blob/cccd8248d7aebf992f89ffcd7f5def37a58aac07/applications/jtcam-tex/src/numerics_10d.jl#L20-L28">src/numerics<em>10d.jl (region setup</em>10d)</a>, see also <a href="code/src-numerics_10d-jl.html">the full file</a>.</p><pre><code class="language-julia hljs">    ## Setup
     p = PMP.build_para()
     τ0, dτ0 = 1e-10, 10
     u0_10 = PM10.init_u(τ0, dτ0, p)
@@ -195,7 +195,7 @@
     # Projection callback: its tolerance is independent of the integrator tolerance.
     cb_tol = 1e-10
     callback = PM10.build_manifold_projection(u0_10; save=true, tol=cb_tol)
-    callback_no_save = PM10.build_manifold_projection(u0_10; save=false, tol=cb_tol)</code></pre><p><a href="https://github.com/keep-cnrs/KEEP.jl/blob/787c8c5e653dcab9c435d667b817353fa14da6c2/applications/jtcam-tex/src/numerics_10d.jl#L32-L54">src/numerics<em>10d.jl (region traj</em>10d)</a>, see also <a href="code/src-numerics_10d-jl.html">the full file</a>.</p><pre><code class="language-julia hljs">    # Physical plots at loose tolerance, to exaggerate the drift of the raw 10D model.
+    callback_no_save = PM10.build_manifold_projection(u0_10; save=false, tol=cb_tol)</code></pre><p><a href="https://github.com/keep-cnrs/KEEP.jl/blob/cccd8248d7aebf992f89ffcd7f5def37a58aac07/applications/jtcam-tex/src/numerics_10d.jl#L32-L54">src/numerics<em>10d.jl (region traj</em>10d)</a>, see also <a href="code/src-numerics_10d-jl.html">the full file</a>.</p><pre><code class="language-julia hljs">    # Physical plots at loose tolerance, to exaggerate the drift of the raw 10D model.
     tf_short, tf, tol = 20, 100, 1e-3
     sol10 = PM10.integrate(u0_10, tf, p, Tsit5(); save_everystep=true, tol)
     sol10_cb = PM10.integrate(u0_10, tf, p, Tsit5(); save_everystep=true, tol, callback=callback_no_save)
@@ -220,7 +220,7 @@
     files = save_figure(tf_fig, &quot;trajectory_10D_short_long_cb&quot;)</code></pre></details><figure id="fig:residuals-10D" data-latex-placement="htb">
 <img src="figs/residuals_10D_interp.png" />
 <figcaption><strong>Figure 17:</strong> Residuals of the algebraic constraints of the 10D model along the trajectory: on the positions, <span class="math inline">\(\norm{\vb g(\vb q)}\)</span> (top), and on the velocities, <span class="math inline">\(\norm{\dot{\vb g}(\vb q, \dot{\vb q})}\)</span> (bottom), without (drifting) and with (bounded) the manifold projection callback. The residuals of the unprojected integration grow along the trajectory, whereas the projection keeps them small.</figcaption>
-</figure><details class="web-code"><summary>Code that produced this figure</summary><p><a href="https://github.com/keep-cnrs/KEEP.jl/blob/787c8c5e653dcab9c435d667b817353fa14da6c2/applications/jtcam-tex/src/numerics_10d.jl#L20-L28">src/numerics<em>10d.jl (region setup</em>10d)</a>, see also <a href="code/src-numerics_10d-jl.html">the full file</a>.</p><pre><code class="language-julia hljs">    ## Setup
+</figure><details class="web-code"><summary>Code that produced this figure</summary><p><a href="https://github.com/keep-cnrs/KEEP.jl/blob/cccd8248d7aebf992f89ffcd7f5def37a58aac07/applications/jtcam-tex/src/numerics_10d.jl#L20-L28">src/numerics<em>10d.jl (region setup</em>10d)</a>, see also <a href="code/src-numerics_10d-jl.html">the full file</a>.</p><pre><code class="language-julia hljs">    ## Setup
     p = PMP.build_para()
     τ0, dτ0 = 1e-10, 10
     u0_10 = PM10.init_u(τ0, dτ0, p)
@@ -228,7 +228,7 @@
     # Projection callback: its tolerance is independent of the integrator tolerance.
     cb_tol = 1e-10
     callback = PM10.build_manifold_projection(u0_10; save=true, tol=cb_tol)
-    callback_no_save = PM10.build_manifold_projection(u0_10; save=false, tol=cb_tol)</code></pre><p><a href="https://github.com/keep-cnrs/KEEP.jl/blob/787c8c5e653dcab9c435d667b817353fa14da6c2/applications/jtcam-tex/src/numerics_10d.jl#L58-L79">src/numerics<em>10d.jl (region residuals</em>10d)</a>, see also <a href="code/src-numerics_10d-jl.html">the full file</a>.</p><pre><code class="language-julia hljs">    ## Interpolated residuals
+    callback_no_save = PM10.build_manifold_projection(u0_10; save=false, tol=cb_tol)</code></pre><p><a href="https://github.com/keep-cnrs/KEEP.jl/blob/cccd8248d7aebf992f89ffcd7f5def37a58aac07/applications/jtcam-tex/src/numerics_10d.jl#L58-L79">src/numerics<em>10d.jl (region residuals</em>10d)</a>, see also <a href="code/src-numerics_10d-jl.html">the full file</a>.</p><pre><code class="language-julia hljs">    ## Interpolated residuals
     tf_long = fast ? 100 : 1000
     sol10 = PM10.integrate(u0_10, tf_long, p, Tsit5(); save_everystep=true, tol=1e-6)
     sol10_cb_t = PM10.integrate(u0_10, tf_long, p, Tsit5(); save_everystep=true, tol=1e-6, callback=callback_no_save)
@@ -249,4 +249,4 @@
     fig_speed = plot!(ts, norm.(getindex.(res_cb, Ref(4:6))))
     plot(fig_pos, fig_speed, layout=(2, 1), size=SIZE_HALF .* (2, 1.5))  # full text width
     plot!(bottommargin=3Plots.mm, leftmargin=6Plots.mm)
-    append!(files, save_figure(current(), &quot;residuals_10D_interp&quot;))</code></pre></details><p>As previously mentioned, this model has five configuration variables but only two degrees of freedom; this observation motivates the main result of the paper, which is a whole rewrite of the model by having only two configuration variables and no configuration constraint. The pure ODE form makes the analytical work much easier, the numerical solution has no drift and is computed much faster because of the reduced number of dimensions, no symbolic solver is required, nor is a callback.</p></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="acknowledgements.html">« Acknowledgements</a><a class="docs-footer-nextpage" href="appendix-B.html">B Explicit dynamics »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Saturday 28 November 2026 19:36">Saturday 28 November 2026</span>. Using Julia version 1.13.4.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
+    append!(files, save_figure(current(), &quot;residuals_10D_interp&quot;))</code></pre></details><p>As previously mentioned, this model has five configuration variables but only two degrees of freedom; this observation motivates the main result of the paper, which is a whole rewrite of the model by having only two configuration variables and no configuration constraint. The pure ODE form makes the analytical work much easier, the numerical solution has no drift and is computed much faster because of the reduced number of dimensions, no symbolic solver is required, nor is a callback.</p></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="acknowledgements.html">« Acknowledgements</a><a class="docs-footer-nextpage" href="appendix-B.html">B Explicit dynamics »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Monday 30 November 2026 00:11">Monday 30 November 2026</span>. Using Julia version 1.13.4.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
