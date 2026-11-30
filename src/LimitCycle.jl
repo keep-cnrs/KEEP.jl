@@ -42,6 +42,7 @@ export build_poincare_callback,
     compute_limit_cycle,
     refine_shooting,
     average_power,
+    get_convergence_rate,
     unpack_shooting,
     all_limit_cycles
 
@@ -61,6 +62,31 @@ end
 Compute the distance between two states after projecting them to the Poincaré section."""
 function distance_on_section(u1, u2)
     return maximum(abs, project_to_section(u1) - project_to_section(u2))
+end
+
+"""
+    get_convergence_rate(distances, indices)
+
+Mean convergence rate (decades per lap) between the first and last laps in `indices`,
+where `distances[i]` is the distance to the fixed point after `i` laps.
+Return `(; rate, i1, i2)`; throw `ArgumentError` when `i2 <= i1`.
+"""
+function get_convergence_rate(distances, indices)
+    i1, i2 = first(indices), last(indices)
+    i2 > i1 || throw(ArgumentError("get_convergence_rate: need at least two laps, got $indices"))
+    return (; rate=-(log10(distances[i2]) - log10(distances[i1])) / (i2 - i1), i1, i2)
+end
+
+"""
+    get_convergence_rate(distances; ceiling=Inf, floor=0.0)
+
+Mean convergence rate between the first lap below `ceiling` and the last lap above
+`floor`, delegating to the explicit-index method.
+"""
+function get_convergence_rate(distances; ceiling=Inf, floor=0.0)
+    i1 = something(findfirst(d -> d < ceiling, distances), firstindex(distances))
+    i2 = something(findlast(d -> d > floor, distances), lastindex(distances))
+    return get_convergence_rate(distances, i1:i2)
 end
 
 """

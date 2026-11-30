@@ -208,26 +208,10 @@ end
 
 ## Convergence rate of the two cycles (helpers)
 const LC_CONV_TOL = 1e-13
-const CONV_LAPS = 1:6     # laps (returns to Σ) over which the convergence rate is averaged
 const EQ_SEEDS = 100      # initial values of τ per fold curve for SteadyState.all_steady_states
 const DTAU_INIT = 1.0     # |dτ(0)| (rad/s) of the initial states x0± (KEEP's LC.compute_limit_cycle default)
 const TS_DURATION = 10    # duration (s) of the time series of fig:timeseries
 const CB = LC.build_poincare_callback(eps(1.0))
-
-"""
-Mean convergence rate (decades per lap) between the laps `laps`, `distances[i]` being the
-distance to the refined fixed point after `i` laps, stopping before the distance reaches
-`floor`. The ratio of successive distances oscillates (complex pair of Floquet
-multipliers): the mean over several laps is compared with the asymptotic (Floquet) rate.
-Returns the rate and the first and last laps actually used (quoted in the text).
-"""
-function get_slope(distances; laps=CONV_LAPS, floor)
-    i1 = first(laps)
-    above = filter(i -> distances[i] > floor, i1:min(last(laps), length(distances)))
-    i2 = isempty(above) ? i1 : maximum(above)
-    i2 > i1 || error("get_slope: not enough laps above the floor")
-    return (; slope=-(log10(distances[i2]) - log10(distances[i1])) / (i2 - i1), i1, i2)
-end
 
 function plot_convergence_panel(p, dτ, color; q0, tf=50, ntrace=5, legend=true, tol=LC_CONV_TOL)
     seed = PM4.build_u(; α=q0[1], τ=q0[2], dτ)
@@ -240,8 +224,8 @@ function plot_convergence_panel(p, dτ, color; q0, tf=50, ntrace=5, legend=true,
     # sol.u = [x(0), first return, second return, ...]: d_all[i + 1] is the distance after i laps
     d_all = [LC.distance_on_section(u, u_infty) for u in sol.u[1:(end-1)]][1:min(end, n_max)]
     distances = d_all[2:end]            # distances[i]: after i laps
-    fit = get_slope(distances; floor=10tol)
-    slope, i1 = fit.slope, fit.i1
+    fit = LC.get_convergence_rate(distances, 1:5)
+    slope, i1 = fit.rate, fit.i1
     stall = sort(distances[(end-2):end])[2]   # level where the distance stalls (rounding): median of the last three
 
     plt = plot(; yscale=:log10, xlim=(0, n_max), xticks=0:2:100,
