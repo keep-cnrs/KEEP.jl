@@ -89,21 +89,13 @@ function update_initial_guess!(target, guess, scales)
 end
 
 """
-Solve `model` with `solver` (`:ipopt`, or `:madnlp` when `using MadNLP`).
+Solve `model` with Ipopt.
 
-`hessian = :auto` keeps the solver's default (exact Hessian, differentiated through
+`hessian = :auto` keeps Ipopt's default (exact Hessian, differentiated through
 the ODE). `:lbfgs` uses a limited-memory quasi-Newton Hessian, which costs one
 constraint and one Jacobian evaluation per iteration instead of a full Hessian;
 `:exact` forces the exact Hessian.
 """
-function solve_nlp(model, solver::Symbol; tol, max_wall_time, linear_solver="mumps",
-    hessian=:auto, print_level=0)
-    solver === :ipopt && return _solve_ipopt(model; tol, max_wall_time, linear_solver,
-        hessian, print_level)
-    solver === :madnlp && return _solve_madnlp(model; tol, max_wall_time, hessian, print_level)
-    throw(ArgumentError("unknown solver `$solver`: use :ipopt or :madnlp"))
-end
-
 function _solve_ipopt(model; tol, max_wall_time, linear_solver="mumps", hessian=:auto, print_level=0)
     kw = Dict{Symbol,Any}(:tol => tol, :max_wall_time => max_wall_time,
         :linear_solver => linear_solver, :print_level => print_level)
@@ -118,19 +110,9 @@ function _solve_ipopt(model; tol, max_wall_time, linear_solver="mumps", hessian=
     return ipopt(model; kw...)
 end
 
-# The MadNLP backend registers itself here when its package extension loads; a plain
-# method definition would be an illegal method overwrite during precompilation.
-const MADNLP_BACKEND = Ref{Any}(nothing)
-
-"Did the solver report convergence? (Ipopt returns a `Symbol`, MadNLP a SolverCore status.)"
+"Did Ipopt report convergence?"
 _solved(status::Symbol) = status === :first_order
-_solved(status) = occursin("SOLVE_SUCCEEDED", string(status))
-
-function _solve_madnlp(model; kwargs...)
-    MADNLP_BACKEND[] === nothing && error("solver=:madnlp requires the MadNLP extension: " *
-        "run `using MadNLP` (and `import KEEP`) first.")
-    return MADNLP_BACKEND[](model; kwargs...)
-end
+_solved(status) = false   # any other status type: not converged (the L-BFGS fallback then retries)
 
 """
 Performs optimization to find optimal limit cycle parameters using Ipopt.
@@ -150,11 +132,9 @@ Performs optimization to find optimal limit cycle parameters using Ipopt.
   tolerance `tol`.
 - `max_wall_time`: Maximum wall-clock time in seconds for the Ipopt solver.
 - `linear_solver`: The linear solver to use for the Ipopt solver, cf. https://coin-or.github.io/Ipopt/OPTIONS.html#OPT_Linear_Solver. Defaults to "mumps".
-- `solver`: `:ipopt` (default) or `:madnlp`; the latter needs `using MadNLP` (KEEP ships
-  it as a package extension, so Ipopt-only users pay nothing).
 - `hessian`: `:exact` (default) uses the exact Hessian. `:lbfgs` uses a limited-memory
   quasi-Newton Hessian — cheaper per iteration but it wanders on bad starts, so it retries
-  with the exact Hessian when the cheap attempt fails or throws. `:auto` leaves the solver
+  with the exact Hessian when the cheap attempt fails or throws. `:auto` leaves Ipopt's
   default (exact). On the whole `paper.jl` the exact Hessian is 1.9x faster (154 s against
   287 s), because failed L-BFGS attempts dominate the sweeps.
 - `rhs`: `:auto` (default, the closed-form `PointMass4.dynamics`) or `:verified`
@@ -175,7 +155,7 @@ Performs optimization to find optimal limit cycle parameters using Ipopt.
 The optimization is performed in a normalized (dimensionless) space to improve solver conditioning.
 The `optim_para_lower`, `optim_para_upper`, and `initial_guess` inputs are expected in physical units and are converted to normalized units internally. While the raw `stats.solution` remains in normalized units, the returned `solution` ComponentArray is automatically scaled back to physical units.
 """
-function optimize(p, optim_para_syms, optim_para_lower, optim_para_upper; sense=(+), tol=10DEFAULT_TOLERANCE, max_wall_time=120., linear_solver="mumps", solver=:ipopt, hessian=:exact,
+function optimize(p, optim_para_syms, optim_para_lower, optim_para_upper; sense=(+), tol=10DEFAULT_TOLERANCE, max_wall_time=120., linear_solver="mumps", hessian=:exact,
     rhs=:auto, symmetry=false, initial_guess=(;))
     @info "To remove logging, use a Logging level below Info"
 
@@ -281,7 +261,7 @@ function optimize(p, optim_para_syms, optim_para_lower, optim_para_upper; sense=
     model = ADNLPModel!(
         x -> obj(x, vbp), collect(optim_vars), collect(lb), collect(ub), (c, x) -> cons!(c, x, vbp), collect(lc), collect(uc); minimize=false, backend=:generic)
     @info "Starting solve"
-    solve = h -> solve_nlp(model, solver; tol=tol, max_wall_time=max_wall_time,
+    solve = h -> _solve_ipopt(model; tol=tol, max_wall_time=max_wall_time,
         linear_solver=linear_solver, hessian=h, print_level=ifelse(should_verbose(), 5, 0))
 
     # A limited-memory Hessian is ~20x cheaper per iteration but can wander on badly
