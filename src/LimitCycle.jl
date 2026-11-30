@@ -42,6 +42,7 @@ export build_poincare_callback,
     compute_limit_cycle,
     refine_shooting,
     average_power,
+    convergence_indices,
     get_convergence_rate,
     unpack_shooting,
     all_limit_cycles
@@ -78,20 +79,30 @@ function get_convergence_rate(distances, indices)
 end
 
 """
-    get_convergence_rate(distances; ceiling=Inf, floor=10*distances[end-1], offset=0)
+    convergence_indices(distances; ceiling=Inf, floor=10*distances[end-1], offset=0)
 
-Mean convergence rate over the largest window of laps whose distances all lie below
-`ceiling` and above `floor` (`floor` defaults to ten times the latest residual).
-The window is robust to non-monotone residuals: it starts after the last lap at or
-above `ceiling` and ends before the first lap at or below `floor`; `offset` shrinks
-both ends. Delegate to the explicit-index method.
+Return the lap window `(i1, i2)` over which every distance lies below `ceiling` and
+above `floor` (default: ten times the latest residual). Robust to non-monotone
+residuals: start after the last lap at or above `ceiling`, end before the first lap
+at or below `floor`; `offset` shrinks both ends.
 """
-function get_convergence_rate(distances; ceiling=Inf, floor=10*distances[end-1], offset=0)
+function convergence_indices(distances; ceiling=Inf, floor=10*distances[end-1], offset=0)
     # first index from which onward every distance is below `ceiling`
     i1 = something(findlast(d -> d >= ceiling, distances), 0) + 1
     # last index up to which every distance is above `floor`
     i2 = something(findfirst(d -> d <= floor, distances), length(distances)+1) - 1
     i1 += offset; i2 -= offset
+    return i1, i2
+end
+
+"""
+    get_convergence_rate(distances; ceiling=Inf, floor=10*distances[end-1], offset=0)
+
+Mean convergence rate on the window selected by [`convergence_indices`](@ref),
+delegating to the explicit-index method.
+"""
+function get_convergence_rate(distances; ceiling=Inf, floor=10*distances[end-1], offset=0)
+    i1, i2 = convergence_indices(distances; ceiling, floor, offset)
     return get_convergence_rate(distances, i1:i2)
 end
 

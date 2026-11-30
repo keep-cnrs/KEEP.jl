@@ -213,7 +213,8 @@ const DTAU_INIT = 1.0     # |dτ(0)| (rad/s) of the initial states x0± (KEEP's 
 const TS_DURATION = 10    # duration (s) of the time series of fig:timeseries
 const CB = LC.build_poincare_callback(eps(1.0))
 
-function plot_convergence_panel(p, dτ, color; q0, tf=50, ntrace=5, legend=true, tol=LC_CONV_TOL)
+"Distances to the refined fixed point over the first 11 crossings of the Poincaré section."
+function convergence_distances(p, dτ, q0; tf=50, tol=LC_CONV_TOL)
     seed = PM4.build_u(; α=q0[1], τ=q0[2], dτ)
     sol = PM4.integrate(seed, tf, p; callback=CB, save_end=false, tol)
     # the limit: the fixed point refined by Newton's method (not the last crossing)
@@ -224,7 +225,14 @@ function plot_convergence_panel(p, dτ, color; q0, tf=50, ntrace=5, legend=true,
     # sol.u = [x(0), first return, second return, ...]: d_all[i + 1] is the distance after i laps
     d_all = [LC.distance_on_section(u, u_infty) for u in sol.u[1:(end-1)]][1:min(end, n_max)]
     distances = d_all[2:end]            # distances[i]: after i laps
-    fit = LC.get_convergence_rate(distances, 1:5)
+    return (; distances, d_all, u_infty)
+end
+
+function plot_convergence_panel(p, dτ, color; q0, indices, tf=50, ntrace=5, legend=true, tol=LC_CONV_TOL,
+        pre=convergence_distances(p, dτ, q0; tf, tol))
+    (; distances, d_all, u_infty) = pre
+    n_max = 11
+    fit = LC.get_convergence_rate(distances, indices)
     slope, i1 = fit.rate, fit.i1
     stall = sort(distances[(end-2):end])[2]   # level where the distance stalls (rounding): median of the last three
 
@@ -583,8 +591,13 @@ function run_analysis(; fast::Bool=false)
     sim_4D_fig = plot_time_series(sol)
     append!(files, save_figure(sim_4D_fig, "time_series_4D"))
 
-    conv_p = plot_convergence_panel(vbp, +1, 1; q0, ntrace=0, legend=false)
-    conv_m = plot_convergence_panel(vbp, -1, 2; q0, ntrace=0)
+    pre_p = convergence_distances(vbp, +1, q0)
+    pre_m = convergence_distances(vbp, -1, q0)
+    ip = LC.convergence_indices(pre_p.distances)
+    im = LC.convergence_indices(pre_m.distances)
+    indices = max(ip[1], im[1]):min(ip[2], im[2])
+    conv_p = plot_convergence_panel(vbp, +1, 1; q0, indices, pre=pre_p, ntrace=0, legend=false)
+    conv_m = plot_convergence_panel(vbp, -1, 2; q0, indices, pre=pre_m, ntrace=0)
     p_conv_p, slope_p, p_conv_m, slope_m = conv_p.plt, conv_p.slope, conv_m.plt, conv_m.slope
     plot!(p_conv_p, leftmargin=11Plots.mm)
     plot!(p_conv_m, leftmargin=5Plots.mm)
