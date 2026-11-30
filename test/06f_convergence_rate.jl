@@ -14,16 +14,16 @@ using KEEP.LimitCycle: convergence_indices, get_convergence_rate
     @test (fit.i1, fit.i2) == (2, 4)
     @test fit.rate ≈ 1.0
 
-    # default floor inferred from the latest residuals: 10 * d[end-1] = 0.01
+    # fixed default floor 1e-12 keeps the whole series
     fit = get_convergence_rate(d)
-    @test (fit.i1, fit.i2) == (1, 2)
-    @test fit.rate ≈ 1.0  # one decade per lap on this series
+    @test (fit.i1, fit.i2) == (1, 5)
+    @test fit.rate ≈ 1.0
 end
 
 @testset "convergence_indices" begin
     d = [1.0, 0.1, 0.01, 1e-3, 1e-4]
     @test convergence_indices(d; ceiling=0.5, floor=1e-4) == (2, 4)
-    @test convergence_indices(d) == (1, 2)  # default floor = 10 * d[end-1] = 0.01
+    @test convergence_indices(d) == (1, 5)  # fixed default floor = 1e-12
 
     long = [1.0, 0.1, 0.01, 1e-3, 1e-4, 1e-5, 1e-6]
     @test convergence_indices(long; ceiling=Inf, floor=1e-6, offset=1) == (2, 5)
