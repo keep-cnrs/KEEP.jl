@@ -738,7 +738,7 @@ function run_analysis(; fast::Bool=false)
         "\\newcommand{\\ConvRateGap}{$(f"{ceil(100 * maximum(abs.([slope_p, slope_m] .- [-log10(cyc[1].μn), -log10(cyc[2].μn)]))) / 100:.2f}")}",
         "\\newcommand{\\ConvLapFirst}{$(conv_p.i1)}",
         "\\newcommand{\\ConvLapLast}{$(conv_p.i2)}",
-        "\\newcommand{\\ConvFloor}{$(expo(max(conv_p.stall, conv_m.stall)))}",
+        "\\newcommand{\\ConvFloor}{$(expo(10 * LC_CONV_TOL))}",
         "\\newcommand{\\ConvTol}{10^{$(round(Int, log10(LC_CONV_TOL)))}}",
         "\\newcommand{\\IntTol}{10^{$(round(Int, log10(DEFAULT_TOLERANCE)))}}",
         "\\newcommand{\\EqCount}{$(length(ss))}",
