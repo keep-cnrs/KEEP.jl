@@ -229,10 +229,11 @@ function get_slope(distances; laps=CONV_LAPS, floor)
     return (; slope=-(log10(distances[i2]) - log10(distances[i1])) / (i2 - i1), i1, i2)
 end
 
-function plot_convergence_panel(p, dτ, color; tf=50, ntrace=5, legend=true, tol=LC_CONV_TOL)
-    sol = PM4.integrate(PM4.build_u(; dτ), tf, p; callback=CB, save_end=false, tol)
+function plot_convergence_panel(p, dτ, color; q0, tf=50, ntrace=5, legend=true, tol=LC_CONV_TOL)
+    seed = PM4.build_u(; α=q0[1], τ=q0[2], dτ)
+    sol = PM4.integrate(seed, tf, p; callback=CB, save_end=false, tol)
     # the limit: the fixed point refined by Newton's method (not the last crossing)
-    lc = LC.compute_limit_cycle(PM4.build_u(; dτ), p; tol)
+    lc = LC.compute_limit_cycle(seed, p; tol)
     lc === nothing && error("no limit cycle for dτ = $dτ")
     u_infty = lc.u[1]
     n_max = 11
@@ -251,8 +252,9 @@ function plot_convergence_panel(p, dτ, color; tf=50, ntrace=5, legend=true, tol
     perturbed_params = (; ls=:dot, lw=2, alpha=0.4, c=:gray, label="Perturbed trajectories")
     plot!(i -> distances[i1] * exp10(-slope * (i - i1)); c=:black)
     if ntrace > 0
-        for (α, τ) in eachcol(sample(ntrace, Float64[-π, -π], Float64[π, π], HaltonSample()))
-            s = PM4.integrate(PM4.build_u(; α, τ, dτ), tf, p; callback=CB, save_end=false, tol)
+        δ = deg2rad(10)  # small Halton offsets around the equilibrium seed
+        for (δα, δτ) in eachcol(sample(ntrace, Float64[-δ, -δ], Float64[δ, δ], HaltonSample()))
+            s = PM4.integrate(PM4.build_u(; α=q0[1] + δα, τ=q0[2] + δτ, dτ), tf, p; callback=CB, save_end=false, tol)
             plot!(0:(length(s.u) - 1), [LC.distance_on_section(u, u_infty) for u in s.u] .+ 1e-16;
                 perturbed_params..., label="")
         end
@@ -478,7 +480,8 @@ function variant_cycles(p0; g=p0.g, n_wind=p0.n_wind)
     q.g = g
     q.n_wind = n_wind
     v = PMP.build_vbpara(q)
-    lcs = [LC.compute_limit_cycle(PM4.build_u(; dτ=s * DTAU_INIT), v; save_everystep=true) for s in (+1, -1)]
+    q0 = equilibrium_seed(v)
+    lcs = [LC.compute_limit_cycle(PM4.build_u(; α=q0[1], τ=q0[2], dτ=s * DTAU_INIT), v; save_everystep=true) for s in (+1, -1)]
     any(isnothing, lcs) && error("no limit cycle with g = $g, n_wind = $n_wind")
     return (; P=[lc.u[end][end] / lc.t[end] for lc in lcs], eb=energy_balance.(lcs, Ref(v)))
 end
@@ -488,6 +491,7 @@ function run_analysis(; fast::Bool=false)
     p0 = PMP.build_para()
     p0.b = PMP.optimal_torque_slope(p0; sense=(+), tol=1e-9, rtol=1e-9, maxiter=50)  # errors if not converged
     vbp = PMP.build_vbpara(p0)
+    q0 = equilibrium_seed(vbp)  # shooting seed for both pumping cycles
 
     write_table("table1", param_table(p0))
     files = String[]
@@ -589,14 +593,14 @@ function run_analysis(; fast::Bool=false)
     plot(p_downwind, p_upwind; layout=(1, 2), size=plot_size(16 / 15, 2))
     append!(files, save_figure(current(), "equilibria_eight_circle"))
 
-    u0 = PM4.build_u(; dτ=DTAU_INIT)
+    u0 = PM4.build_u(; α=q0[1], τ=q0[2], dτ=DTAU_INIT)
     sol = PM4.integrate(u0, TS_DURATION, vbp; save_everystep=true)
 
     sim_4D_fig = plot_time_series(sol)
     append!(files, save_figure(sim_4D_fig, "time_series_4D"))
 
-    conv_p = plot_convergence_panel(vbp, +1, 1; ntrace=0, legend=false)
-    conv_m = plot_convergence_panel(vbp, -1, 2; ntrace=0)
+    conv_p = plot_convergence_panel(vbp, +1, 1; q0, ntrace=0, legend=false)
+    conv_m = plot_convergence_panel(vbp, -1, 2; q0, ntrace=0)
     p_conv_p, slope_p, p_conv_m, slope_m = conv_p.plt, conv_p.slope, conv_m.plt, conv_m.slope
     plot!(p_conv_p, leftmargin=11Plots.mm)
     plot!(p_conv_m, leftmargin=5Plots.mm)
@@ -606,8 +610,8 @@ function run_analysis(; fast::Bool=false)
     append!(files, save_figure(conv_two, "limit_cycle_convergence"))
 
     r_vec = (t, sol) -> PM4.compute_OK(PM4.compute_Rτ(sol(t), sol.prob.p), sol.prob.p)
-    lc_p = LC.compute_limit_cycle(PM4.build_u(; dτ=+DTAU_INIT), vbp; save_everystep=true)
-    lc_m = LC.compute_limit_cycle(PM4.build_u(; dτ=-DTAU_INIT), vbp; save_everystep=true)
+    lc_p = LC.compute_limit_cycle(PM4.build_u(; α=q0[1], τ=q0[2], dτ=+DTAU_INIT), vbp; save_everystep=true)
+    lc_m = LC.compute_limit_cycle(PM4.build_u(; α=q0[1], τ=q0[2], dτ=-DTAU_INIT), vbp; save_everystep=true)
     (lc_p === nothing || lc_m === nothing) && error("no limit cycle from x0±")
     function compute_lens(lc_p, lc_m, τ, δ_factor; idxs=2:3)
         # τ(t) is monotone along a cycle and spans TAU0 ± 2π: find the time where

@@ -46,9 +46,9 @@ The box on \(\Theta\) is wide as well: its lower bounds only exclude unphysical 
 In the search for parameters that provide more power, the solver thus also determines the corresponding initial condition lying on the periodic orbit.
 
 % \paragraph{Initial guess.}
-We reuse the limit cycles of Section~\ref{sec:analysis-cycles} to provide the solver with an initial guess that satisfies the constraints.
+We reuse the limit cycles of Section~\ref{sec:analysis-cycles} -- themselves seeded from an equilibrium, as described there -- to provide the solver with an initial guess that satisfies the constraints: equilibria are thus used all the way from the periodic-orbit search to the optimization.
 The initial parameters \(\Theta_0\) are those of Table~\ref{tab:params}, chosen with the help of the estimate of Section~\ref{sec:1D-PTO}, which ignores the dynamics (the kite is given a constant speed along the eight); the optimization now takes the dynamics into account.
-For \(\Theta_0\), we compute the limit cycle with the chosen direction of travel, from which we extract \(\alpha_0, \dot \alpha_0, \dot \tau_0, t_f\) and \(\bar P\); this results into a feasible point.
+For \(\Theta_0\), we compute the limit cycle from the equilibrium seed perturbed by \(\dot\tau_0\) with the chosen direction of travel, from which we extract \(\alpha_0, \dot \alpha_0, \dot \tau_0, t_f\) and \(\bar P\); this results into a feasible point.
 
 % \paragraph{Implementation.}
 The problem is modelled with ADNLPModels.jl \parencite{soaressiqueira2026adnlpmodels}, which computes all required derivatives algorithmically with ForwardDiff.jl \parencite{RevelsLubinPapamarkou2016}.

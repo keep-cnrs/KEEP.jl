@@ -10,10 +10,15 @@ using PyFormattedStrings: @f_str
 
 using KEEP: PointMass4 as PM4
 using KEEP: PointMassPara as PMP
+using KEEP: SteadyState
 using KEEP: Visualization as VIZ
 using KEEP.TorqueFunction: torque_function
 
 Plots.gr()
+
+# The downwind/centre equilibrium (~(5.0°, 5.7°) of tab:equilibria), used as the
+# common shooting seed for the two pumping cycles.
+equilibrium_seed(v; τ_hint=deg2rad(5.7)) = SteadyState.steady_state(τ_hint, v; orientation=Val(:same))
 
 # --- Font Setup ---
 function setup_font(font_filename="LinLibertine_R.ttf")
