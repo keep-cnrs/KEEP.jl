@@ -42,6 +42,8 @@ export build_poincare_callback,
     compute_limit_cycle,
     refine_shooting,
     average_power,
+    convergence_indices,
+    get_convergence_rate,
     unpack_shooting,
     all_limit_cycles
 
@@ -61,6 +63,48 @@ end
 Compute the distance between two states after projecting them to the Poincaré section."""
 function distance_on_section(u1, u2)
     return maximum(abs, project_to_section(u1) - project_to_section(u2))
+end
+
+"""
+    get_convergence_rate(distances, indices)
+
+Mean convergence rate (decades per lap) between the first and last laps in `indices`,
+where `distances[i]` is the distance to the fixed point after `i` laps.
+Return `(; rate, i1, i2)`; throw `ArgumentError` when `i2 <= i1`.
+"""
+function get_convergence_rate(distances, indices)
+    i1, i2 = first(indices), last(indices)
+    i2 > i1 || throw(ArgumentError("get_convergence_rate: need at least two laps, got $indices"))
+    return (; rate=-(log10(distances[i2]) - log10(distances[i1])) / (i2 - i1), i1, i2)
+end
+
+"""
+    convergence_indices(distances; ceiling=Inf, floor=1e-12, offset=0)
+
+Return the lap window `(i1, i2)` over which every distance lies below `ceiling` and
+above `floor` (fixed at `1e-12` by default, not inferred from the tail). Robust to
+non-monotone residuals: start after the last lap at or above `ceiling`, end before
+the first lap at or below `floor`; `offset` shrinks both ends.
+"""
+function convergence_indices(distances; ceiling=Inf, floor=1e-12, offset=0)
+    # first index from which onward every distance is below `ceiling`
+    i1 = something(findlast(d -> d >= ceiling, distances), 0) + 1
+    # last index up to which every distance is above `floor`
+    i2 = something(findfirst(d -> d <= floor, distances), length(distances)+1) - 1
+    i1 += offset; i2 -= offset
+    return i1, i2
+end
+
+"""
+    get_convergence_rate(distances; ceiling=Inf, floor=1e-12, offset=0)
+
+Mean convergence rate on the window selected by [`convergence_indices`](@ref),
+with the residual floor fixed at `1e-12` by default, delegating to the explicit-index
+method.
+"""
+function get_convergence_rate(distances; ceiling=Inf, floor=1e-12, offset=0)
+    i1, i2 = convergence_indices(distances; ceiling, floor, offset)
+    return get_convergence_rate(distances, i1:i2)
 end
 
 """

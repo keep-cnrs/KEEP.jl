@@ -273,15 +273,22 @@ end
 
 """
 Δθ sweep at the optimum: take the limit cycle at each absolute angle (in
-degrees) in `angles_deg` with Θ fixed. Starting from the same
-`u0 = (α, τ, dα, dτ) = (0, τ0, 0, 1)` picks the same (dτ > 0) pumping cycle at
-every point.
+degrees) in `angles_deg` with Θ fixed. Starting from the equilibrium of the
+modified system perturbed by `dτ = 1` picks the same (dτ > 0) pumping cycle at
+every point. An explicit `u0` overrides this seed (Ipopt's feasible-point guess).
 """
-function dtheta_study(p, angles_deg; n=2001, u0=PM4.build_u(; dτ=1))
+function dtheta_study(p, angles_deg; n=2001, u0=nothing)
     return map(angles_deg) do a
         q = copy(p)
         q.Δθ = deg2rad(a)
-        sol = LC.compute_limit_cycle(u0, PMP.build_vbpara(q);
+        v = PMP.build_vbpara(q)
+        seed = if u0 === nothing
+            q0 = equilibrium_seed(v)
+            PM4.build_u(; α=q0[1], τ=q0[2], dτ=1)
+        else
+            u0
+        end
+        sol = LC.compute_limit_cycle(seed, v;
             tol=TOL, save_everystep=true, tf=100.0)
         (; Δθ=a, cycle_stats(sol; n)...)
     end
