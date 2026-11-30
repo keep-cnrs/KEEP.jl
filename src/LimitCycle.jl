@@ -78,14 +78,20 @@ function get_convergence_rate(distances, indices)
 end
 
 """
-    get_convergence_rate(distances; ceiling=Inf, floor=0.0)
+    get_convergence_rate(distances; ceiling=Inf, floor=10*distances[end-1], offset=0)
 
-Mean convergence rate between the first lap below `ceiling` and the last lap above
-`floor`, delegating to the explicit-index method.
+Mean convergence rate over the largest window of laps whose distances all lie below
+`ceiling` and above `floor` (`floor` defaults to ten times the latest residual).
+The window is robust to non-monotone residuals: it starts after the last lap at or
+above `ceiling` and ends before the first lap at or below `floor`; `offset` shrinks
+both ends. Delegate to the explicit-index method.
 """
-function get_convergence_rate(distances; ceiling=Inf, floor=0.0)
-    i1 = something(findfirst(d -> d < ceiling, distances), firstindex(distances))
-    i2 = something(findlast(d -> d > floor, distances), lastindex(distances))
+function get_convergence_rate(distances; ceiling=Inf, floor=10*distances[end-1], offset=0)
+    # first index from which onward every distance is below `ceiling`
+    i1 = something(findlast(d -> d >= ceiling, distances), 0) + 1
+    # last index up to which every distance is above `floor`
+    i2 = something(findfirst(d -> d <= floor, distances), length(distances)+1) - 1
+    i1 += offset; i2 -= offset
     return get_convergence_rate(distances, i1:i2)
 end
 
