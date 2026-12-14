@@ -547,7 +547,7 @@ function latex_tables(p_init, p_opt, lower, upper)
         raw"\centering",
         raw"\caption{Design parameters \(\Theta = (\ell, I, b, \Delta\phi)\) of the optimization of Section~\ref{sec:opt-power} and their box constraints. " *
             raw"The half-height of the eight is held fixed, \(\Delta\theta = \SI{" * string(round(rad2deg(p_init.Δθ); digits=2)) * raw"}{\degree}\), as are the other parameters of Table~\ref{tab:params}. " *
-            raw"The bounds exclude the designs that cannot be built or flown, for the reasons given in the text; the upper bounds of \(I\) and \(b\) are arbitrary. The optimum is interior (Table~\ref{tab:opt_results}).}",
+            raw"The bounds exclude designs that clearly cannot be built or flown, for the reasons given in the text; the upper bounds of \(I\) and \(b\) are arbitrary. The optimum is interior (Table~\ref{tab:opt_results}).}",
         raw"\begin{tabular}{l S S}",
         raw"    \toprule",
         "    {Symbol (unit)} & {Lower bound} & {Upper bound} \\\\",
