@@ -828,12 +828,24 @@ function numbers_tex(; p_start, p_ref, opt_iter, winds, sweep, dtheta, dtheta_op
         f"{ang[ibest]:.1f}" * "^\\circ\\), " *
         f"{100 * (Popt[ibest] - 1):.1f}" * "\\,\\% above its nominal value"
     end
-    # acceleration and tension along the re-optimized sweep, at its lowest converged angle
-    ilow = findfirst(d -> isfinite(d.P), dtheta_opt)
-    acc = getproperty.(dtheta_opt, :amax)
-    claim(ilow < i0 && acc[ilow] > 1.3 * acc[i0], "Δθ: below the nominal angle the re-optimized kite accelerates much harder"; ang, acc)
     r1(x) = f"{x:.1f}"
     r2(x) = f"{x:.2f}"
+    # power, acceleration and tension of the re-optimized design at the lowest angle of the
+    # sweep. Like `DthetaBelow`, these sentences depend on how far the continuation goes on
+    # this host: they are empty when it does not reach that angle.
+    lowtext, lowcaption = "", ""
+    if isfinite(Popt[1]) && isfinite(Popt[i0])
+        acc = getproperty.(dtheta_opt, :amax)
+        gain, ratio = Popt[1] - 1, acc[1] / acc[i0]
+        claim(0 < gain < 0.1 && ratio > 1.3, "Δθ: at the lowest angle the re-optimized kite gains little power and accelerates much harder"; ang, Popt, acc)
+        at = "at \\(" * f"{ang[1]:g}" * "^\\circ\\), "
+        lowtext = "Below it, the gain is small: " * at * "the re-optimized power is only \\(" * r1(100 * gain) *
+                  "\\%\\) above its nominal value, whereas the maximum acceleration of the kite is \\(" * r1(ratio) *
+                  "\\) times larger. The maximum tension at this angle is \\SI{" * r1(dtheta_opt[1].Tmax / 1000) *
+                  "}{\\kilo\\newton}, against \\SI{" * r2(s1.Tmax / 1000) * "}{\\kilo\\newton} at the nominal angle."
+        lowcaption = "A" * at[2:end] * "the re-optimized design gains \\(" * r1(100 * gain) *
+                     "\\%\\) of power, but the maximum acceleration is multiplied by \\(" * r1(ratio) * "\\)."
+    end
     pto = pto_estimate(p_start)
     cc = curvature_check(p_ref)
     # inertia of the lines (modeling section): one third of their mass, then all of it
@@ -928,9 +940,7 @@ function numbers_tex(; p_start, p_ref, opt_iter, winds, sweep, dtheta, dtheta_op
         "DthetaFixedLoss" => string(round(Int, 100 * (1 - last(Pfix)))),
         "LinesThird" => r1(lines3), "LinesAll" => r1(lines1),
         "DthetaBelow" => below,
-        "DthetaLow" => f"{ang[ilow]:g}", "DthetaLowGain" => r1(100 * (Popt[ilow] - 1)),
-        "DthetaLowAcc" => r1(acc[ilow] / acc[i0]),
-        "DthetaLowTension" => r1(dtheta_opt[ilow].Tmax / 1000),
+        "DthetaLowText" => lowtext, "DthetaLowCaption" => lowcaption,
         "PtoFullPower" => r2(s_pto.P / 1000),
         "DthetaOptLoss" => r1(100 * (1 - last(Popt))),
     ]

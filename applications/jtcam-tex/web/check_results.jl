@@ -24,6 +24,11 @@ const HOST_DEPENDENT = Dict(
     "CallbackSlowdown" => (a, b) -> all(b .> 1),
 )
 
+# text fragments of the Δθ sweep: they state how far the continuation below the nominal angle
+# goes, which depends on the host. Another wording is accepted; numbers are still compared
+# when the wording is the same.
+const HOST_DEPENDENT_TEXT = ("DthetaBelow", "DthetaLowText", "DthetaLowCaption")
+
 const NUM = r"[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?"
 
 numbers(s) = [parse(Float64, m.match) for m in eachmatch(NUM, s)]
@@ -38,6 +43,10 @@ function compare(file, ref)
     for (i, (a, b)) in enumerate(zip(old, new))
         a == b && continue
         if skeleton(a) != skeleton(b)
+            if macro_of(a) == macro_of(b) && macro_of(a) in HOST_DEPENDENT_TEXT
+                println("  $file:$i: other wording, accepted ($(macro_of(a)))\n  committed:   $a\n  regenerated: $b")
+                continue
+            end
             push!(errs, "$file:$i: text differs\n  committed:   $a\n  regenerated: $b")
             continue
         end

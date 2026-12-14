@@ -142,8 +142,7 @@ Furthermore, the minimum line tension remains above \SI{\SweepMinTension}{\kilo\
 The half-height \(\Delta\theta\) of the eight is held fixed in the optimization, and we now verify a posteriori that this choice does not hinder the design.
 Figure~\ref{fig:opt-dtheta} shows the effect of \(\Delta\theta\) on the power, on the tension of the lines and on the acceleration of the kite, with \(\Theta\) either held at the optimum or re-optimized at each angle.
 With \(\Theta\) re-optimized, the power decreases as \(\Delta\theta\) increases above the nominal angle.
-Below it, the gain is small: at \(\DthetaLow^\circ\), the re-optimized power is only \(\DthetaLowGain\%\) above its nominal value, whereas the maximum acceleration of the kite is \(\DthetaLowAcc\) times larger.
-The maximum tension at this angle is \SI{\DthetaLowTension}{\kilo\newton}, against \SI{\TensionMaxOpt}{\kilo\newton} at the nominal angle, a small change.
+\DthetaLowText{}
 Adding \(\Delta\theta\) to the design parameters would thus bring little power and lead to a less realistic solution, with ever sharper turns that the model, a point mass on a prescribed path, does not penalize.
 
 \subsection{Curvature of the kite trajectory} \label{sec:opt-curvature}
@@ -226,7 +225,7 @@ Such turns are at or beyond what a kite can fly: the optimum is a result of the 
     \caption{Average power (left, normalized by its value \(P^*\) at the nominal \(\Delta\theta=\DthetaFixed^\circ\)), min--max line tension (middle) and maximum acceleration of the kite (right) as \(\Delta\theta\) varies, with \(\Theta\) held at the optimum (points) and re-optimized at each angle (lines, with triangles on the left and right panels and a shaded envelope in the middle).
     \(\Theta\) is re-optimized by continuation from the nominal angle, in warm-started steps of at most \SI{\DthetaStep}{\degree}; \DthetaBelow.
     With \(\Theta\) held, the power peaks at the nominal angle and loses \SI{\DthetaFixedLoss}{\percent} at \(\DthetaMax^\circ\); re-optimized, it decreases steadily above the nominal angle and loses \SI{\DthetaOptLoss}{\percent} at \(\DthetaMax^\circ\).
-    At \(\DthetaLow^\circ\), the re-optimized design gains \(\DthetaLowGain\%\) of power, but the maximum acceleration is multiplied by \(\DthetaLowAcc\).}
+    \DthetaLowCaption}
     \label{fig:opt-dtheta}
 \end{figure}
 
