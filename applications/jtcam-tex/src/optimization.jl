@@ -44,10 +44,28 @@ const TRUST = 0.5             # relative half-width of the trust box of each con
 const DTHETA_MIN_STEP = 0.05  # a step that fails is halved down to this (deg)
 const WALL_SAFETY = 3600.0
 const WIND_REF = 9.0
+const GLIDE_LOW = 5                           # glide ratio of the sensitivity study (Table 1: 7)
 const SENSE = +
 const SYMS = [:l, :I, :b, :Δφ]  # ℓ, I, b and the half-width
 const L_BOUNDS = (15.0, 200.0)               # line length ℓ (m)
-const B_BOUNDS = (1.0, 1.0e6)                # braking slope b
+"""
+Generator and gear train that the bounds of `I` and `b` are built on (orders of magnitude,
+not a design of the power train): Siemens torque motor SIMOTICS T-1FW3, size 1FW3281 (shaft
+height 280), driven by the arm through a gear train of ratio `ratio`.
+- `M`, `n`: rated torque (N m) and speed (rpm) of the 400 rpm winding 1FW3281-3.J,
+  configuration manual 08/2020 (A5E46027705B), table 6-58;
+- `J`: moment of inertia of the rotor (kg m²), 36 100 kg cm² in the data sheet of
+  1FW3281-3EM65-6DP0 (same size; the manual lists the same frame with other windings).
+The ratio 4 is the smallest integer for which the rated torque covers the RMS torque
+`sqrt(P b)` of the arm over the whole wind sweep, at an RMS speed below the rated one (both
+checked in `numbers_tex`). Seen from the arm, the rotor has the inertia `ratio² J`. The
+inertia of the gears is not included.
+"""
+const GENERATOR = (; J=3.61, M=2350.0, n=400.0, ratio=4)
+const GENERATOR_INERTIA = GENERATOR.ratio^2 * GENERATOR.J
+# Braking slope b: the control can bring the torque down to zero (the lower bound only keeps
+# b > 0); at the upper bound the generator reaches its rated torque at an arm speed of 1 rad/s.
+const B_BOUNDS = (1.0, GENERATOR.ratio * GENERATOR.M)
 """
 Smallest inertia about the pivot (kg m²) of an arm made of a round tube of 6061-T6
 aluminum, loaded at its tip, perpendicularly to it, by the line tension `Tmax` (N): the
@@ -70,8 +88,12 @@ const PTO_TS = 1000.0                         # max wing loading T_s (N/m²) of 
 const ARM_SIZING = let p = PMP.build_para()
     arm_inertia_min(PTO_TS * p.S; a=p.a)
 end
-# No upper bound: extra mass is allowed if it buys power.
-const I_BOUNDS = (round(ARM_SIZING.I), 1.0e6)  # arm inertia I (kg m²)
+# Arm inertia I (kg m²): from the lightest arm with its generator, to the same with an extra
+# mass of 1 t at the tip of the arm.
+const EXTRA_MASS = 1000.0
+const I_BOUNDS = let Imin = round(ARM_SIZING.I + GENERATOR_INERTIA)
+    (Imin, Imin + EXTRA_MASS * PMP.build_para().a^2)
+end
 const DPHI_BOUNDS = deg2rad.((10.0, 90.0))   # fixed shape box, in radians
 const DTHETA_RANGE = (2.0, 20.0)              # Δθ sweep, in degrees
 # Starting designs (ℓ, I, b, Δφ) of the multi-start of the reference optimization (ℓ in m,
@@ -79,7 +101,7 @@ const DTHETA_RANGE = (2.0, 20.0)              # Δθ sweep, in degrees
 # then designs spread over the box (shorter or longer lines, lighter or heavier arm).
 const MULTISTARTS = [(31.0, 1300.0, :fixedpoint, 50.0), (31.0, 100.0, 5.0, 20.0),
     (18.0, 100.0, 8.0, 14.0), (20.0, 200.0, 10.0, 30.0), (40.0, 3000.0, 100.0, 70.0),
-    (50.0, 1300.0, 50.0, 50.0), (80.0, 500.0, 30.0, 40.0), (25.0, 5000.0, 150.0, 25.0)]
+    (50.0, 1300.0, 50.0, 50.0), (80.0, 500.0, 30.0, 40.0), (25.0, 3500.0, 130.0, 25.0)]
 
 # Marks shared by the wind sweep, the landscape and the Δθ plots: the floor of
 # the landscape's y axis, the translucent band that marks the reference
@@ -547,7 +569,7 @@ function latex_tables(p_init, p_opt, lower, upper)
         raw"\centering",
         raw"\caption{Design parameters \(\Theta = (\ell, I, b, \Delta\phi)\) of the optimization of Section~\ref{sec:opt-power} and their box constraints. " *
             raw"The half-height of the eight is held fixed, \(\Delta\theta = \SI{" * string(round(rad2deg(p_init.Δθ); digits=2)) * raw"}{\degree}\), as are the other parameters of Table~\ref{tab:params}. " *
-            raw"The bounds exclude designs that clearly cannot be built or flown, for the reasons given in the text; the upper bounds of \(I\) and \(b\) are arbitrary. The optimum is interior (Table~\ref{tab:opt_results}).}",
+            raw"The bounds exclude designs that clearly cannot be built or flown, for the reasons given in the text; those of \(I\) and \(b\) come from the size of the arm and from a commercial generator. The optimum is interior (Table~\ref{tab:opt_results}).}",
         raw"\begin{tabular}{l S S}",
         raw"    \toprule",
         "    {Symbol (unit)} & {Lower bound} & {Upper bound} \\\\",
@@ -756,6 +778,19 @@ function plot_pto_inertia(p)
 end
 #endregion
 
+"""
+Upper bound (W) on the average power of any periodic motion of the full model
+(eq:energy-bound): over a period the generator receives the mean work of the aerodynamic
+force on the kite, at most `2/27 ρ S C_R³ / C_D² w³` with `C_R² = C_L² + C_D²` (maximum over
+the apparent wind). `w` is the wind at the highest altitude `(l + a) cos(θ0 - Δθ)` that the
+kite can reach. The drag of the lines, zero in the paper, is not covered.
+"""
+function energy_bound(p)
+    iszero(p.C_D_l) || error("energy_bound: the drag of the lines is not taken into account")
+    w = p.w0 * ((p.l + p.a) * cos(p.θ0 - p.Δθ) / p.z0)^(1 / p.n_wind)
+    return 2 / 27 * p.ρ_a * p.S * hypot(p.C_L, p.C_D)^3 / p.C_D^2 * w^3
+end
+
 "Estimate (eq:L81_PTO_approx) of the length of the spherical eight (appendix-eight)."
 function l81_approx(p)
     s = p.Δφ * sin(p.θ0)
@@ -806,7 +841,7 @@ end
 `tables/numbers_optimization.tex`: every number the text of the optimization section quotes, as
 LaTeX macros, so that the text cannot drift from the generated tables and figures.
 """
-function numbers_tex(; p_start, p_ref, opt_iter, winds, sweep, dtheta, dtheta_opt, dtheta_lost, ms, land)
+function numbers_tex(; p_start, p_ref, opt_iter, winds, sweep, dtheta, dtheta_opt, dtheta_lost, ms, land, glide)
     s0, s1 = cycle_report(p_start), cycle_report(p_ref)
     ok = [isassigned(sweep.opt, i) && isassigned(sweep.no_opt, i) && isassigned(sweep.theta, i)
           for i in eachindex(winds)]
@@ -886,12 +921,25 @@ function numbers_tex(; p_start, p_ref, opt_iter, winds, sweep, dtheta, dtheta_op
     fq0, fq1 = floquet(p_start), floquet(p_ref)
     # the arms of the sweep (the lightest one) withstand its largest tension
     Isweep, Tsweep = minimum(par(:I)), maximum(x -> x.Tmax, [o; fx])
-    Ineed = arm_inertia_min(Tsweep; a=p_start.a).I
+    Ineed = arm_inertia_min(Tsweep; a=p_start.a).I + GENERATOR_INERTIA
+    # the generator of the bounds covers the sweep: RMS torque sqrt(P b), RMS speed sqrt(P / b)
+    Mrms, wrms = sqrt.(P(o) .* b_opt), sqrt.(P(o) ./ b_opt)
+    claim(maximum(Mrms) < GENERATOR.ratio * GENERATOR.M && maximum(wrms) * GENERATOR.ratio < GENERATOR.n * 2π / 60,
+        "the generator covers the RMS torque and speed of the arm over the sweep"; Mrms, wrms)
+    claim(maximum(Mrms) > (GENERATOR.ratio - 1) * GENERATOR.M, "the gear ratio is the smallest one for the sweep"; Mrms)
     claim(Isweep > Ineed, "the arms of the sweep withstand the largest tension of the sweep"; Isweep, Ineed, Tsweep)
     claim(fq1.μ < 1 && fq1.err < 1e-6, "the optimized cycle is attracting"; fq1)
     claim(fq1.μ > fq0.μ, "the optimized cycle is less strongly attracting than the initial one"; fq0, fq1)
     # §2 against §4: the 1D estimate is an upper bound of the power of the full model
     claim(pto.pto * p_start.S > s1.P, "the 1D estimate exceeds the power of the full model (upper bound)")
+    Ebound0, Ebound1 = energy_bound(p_start), energy_bound(p_ref)
+    claim(s0.P < 0.55Ebound0 && s1.P < 0.55Ebound1, "the full model gives at most about half of the energy bound"; P0=s0.P, Ebound0, P1=s1.P, Ebound1)
+    claim(1.8 < pto.pto * p_start.S / Ebound0 < 2.2, "the PTO estimate is about twice the energy bound"; Ppto=pto.pto * p_start.S, Ebound0)
+    # lower glide ratio: the optimization is solved again
+    sG = cycle_report(glide.p)
+    pG = copy(p_start); pG.C_D = pG.C_L / GLIDE_LOW
+    claim(glide.status == :first_order && abs(sG.P - glide.P) < 1e-3 * sG.P, "the optimization at the lower glide ratio converges"; glide.status, PG=sG.P)
+    claim(sG.P < s1.P, "a lower glide ratio gives less power"; PG=sG.P, P1=s1.P)
     claim(s1.Tmax > Fs, "the optimum exceeds the tension T_s S of the PTO estimate (no tension constraint)"; s1.Tmax, Fs)
     claim(s1.Tmax < 1.15 * Fs, "the optimum is only slightly past T_s S at the reference wind (within 15%)"; s1.Tmax, Fs)
     bnds = (l=L_BOUNDS, I=I_BOUNDS, b=B_BOUNDS, Δφ=DPHI_BOUNDS)
@@ -941,6 +989,7 @@ function numbers_tex(; p_start, p_ref, opt_iter, winds, sweep, dtheta, dtheta_op
         "PtoPowerArea" => r2(pto.pto / 1000),
         "PowerInitArea" => r2(s0.P / p_start.S / 1000), "PowerOptArea" => r2(s1.P / p_ref.S / 1000),
         "PtoRatio" => r1(pto.pto * p_start.S / s0.P), "PtoRatioOpt" => r1(pto.pto * p_start.S / s1.P),
+        "EnergyBound" => string(round(Int, Ebound0 / 1000)), "EnergyBoundOpt" => string(round(Int, Ebound1 / 1000)),
         "PtoVk" => r1(pto.Vk), "PtoOmega" => r2(pto.ω), "OmegaInit" => r2(2π / s0.period),
         "AccMaxInit" => string(round(Int, s0.amax)), "AccMaxOpt" => string(round(Int, s1.amax)),
         "VmaxInit" => r1(s0.vmax), "VmaxOpt" => r1(s1.vmax),
@@ -959,6 +1008,11 @@ function numbers_tex(; p_start, p_ref, opt_iter, winds, sweep, dtheta, dtheta_op
         "PtoIThreshold" => string(round(Int, pto.Iseq)), "PtoEps" => f"{pto.ε:.3f}",
         "PtoPowerInit" => r1(pto_optimum(p_start.I; C=pto.C, ω=pto.ω).P / 1000),
         "ArmSweepInertia" => string(round(Int, Ineed)), "SweepInertiaMin" => string(floor(Int, Isweep)), "ArmSafety" => string(round(Int, ARM_SIZING.SF)),
+        "ArmInertia" => string(round(Int, ARM_SIZING.I)), "ExtraMass" => string(round(Int, EXTRA_MASS)),
+        "GenInertia" => r2(GENERATOR.J), "GenRatio" => string(GENERATOR.ratio), "GenInertiaArm" => string(round(Int, GENERATOR_INERTIA)),
+        "GenTorque" => string(round(Int, GENERATOR.M)), "GenSpeed" => string(round(Int, GENERATOR.n)),
+        "GlideLow" => string(GLIDE_LOW), "PowerOptGlideLow" => r2(sG.P / 1000), "PowerGlideLoss" => string(round(Int, 100 * (1 - sG.P / s1.P))),
+        "PtoKitePowerGlideLow" => r1(pto_estimate(pG).pto * pG.S / 1000), "EnergyBoundGlideLow" => string(round(Int, energy_bound(pG) / 1000)),
         "ArmYield" => string(round(Int, ARM_SIZING.σy / 1e6)), "ArmDiameter" => string(round(Int, 1000ARM_SIZING.D)),
         "ArmWall" => r1(1000ARM_SIZING.wall), "ArmMass" => string(round(Int, ARM_SIZING.m)),
         "FloquetInit" => sciq(fq0.μ), "FloquetOpt" => sciq(fq1.μ),
@@ -1223,6 +1277,8 @@ function run_optimization(; fast::Bool=false)
     #region opt_landscape
     LANDSCAPE = landscape(p_ref, SYMS; lower, upper, npoints=fast ? 5 : 21)
     #endregion
+    @info "opt: reference with the glide ratio $(GLIDE_LOW)"
+    glide = opt_step(let p = copy(p_ref); p.C_D = p.C_L / GLIDE_LOW; p end, SYMS, lower, upper; iters=it_ref)
     @info "opt: multi-start of the reference optimization"
     ms = multistart(p_ref, lower, upper; iters=it_ref, starts=fast ? MULTISTARTS[1:2] : MULTISTARTS)
 
@@ -1231,7 +1287,7 @@ function run_optimization(; fast::Bool=false)
     table_descr, table_opt = latex_tables(p_start, p_ref, lower, upper)
     push!(files, write_table("table2", table_descr), write_table("table3", table_opt))
     push!(files, write_table("table6", pto_table(p_start)))
-    push!(files, write_table("numbers_optimization", numbers_tex(; p_start, p_ref, opt_iter=opt_ref.iter, winds, sweep, dtheta, dtheta_opt, dtheta_lost, ms, land=LANDSCAPE)))
+    push!(files, write_table("numbers_optimization", numbers_tex(; p_start, p_ref, opt_iter=opt_ref.iter, winds, sweep, dtheta, dtheta_opt, dtheta_lost, ms, land=LANDSCAPE, glide)))
     #endregion
 
     ## Figures
