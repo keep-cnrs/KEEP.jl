@@ -644,6 +644,7 @@ function curvature_check(p; n=4000)
     return (; rmin=1 / κmax, rbox=1 / κbox, rpt=1 / κpt, A1, A2)
 end
 
+#region pto_design
 """
 Average power `b C² / (2 (I²ω² + b²))` of the decoupled model (eq:power_PTO)."""
 pto_power(I, b; C, ω) = b * C^2 / (2 * (I^2 * ω^2 + b^2))
@@ -707,7 +708,9 @@ function pto_estimate(p; Ts=PTO_TS, Imin=I_BOUNDS[1], n=100_000, approx=false)
     return (; opt.I, opt.b, ε=opt.I / Iref, opt.active, Iref, pto=opt.P / p.S, pto0=π * C * ω / 4 / p.S,
         Iseq=Iref / sqrt(2), L81, ω, C, Vk, Wseq=π * C * ω / (4sqrt(2)) / p.S)
 end
+#endregion
 
+#region pto_figure
 """
 Power of the decoupled model at the optimal braking, as a function of the (smallest
 admissible) inertia of the arm: constraint active (blue), inactive (orange), with the
@@ -728,6 +731,7 @@ function plot_pto_inertia(p)
     scatter!(plt, [p.I], [P(p.I)]; c=:black, shape=:diamond)
     return plt
 end
+#endregion
 
 "Estimate (eq:L81_PTO_approx) of the length of the spherical eight (appendix-eight)."
 function l81_approx(p)
@@ -1153,6 +1157,7 @@ function run_optimization(; fast::Bool=false)
     it_ref, it_sweep, it_dtheta = fast ? (40, 25, 25) : (MAX_ITER, SWEEP_MAX_ITER, DTHETA_MAX_ITER)
     files = String[]
 
+    #region opt_setup
     p_start = PMP.build_para(w0=WIND_REF)
     p_start.b = PMP.optimal_torque_slope(p_start; tol=1e-9, rtol=1e-9, maxiter=50)  # b = I ω
     lower = [first(L_BOUNDS), first(I_BOUNDS), first(B_BOUNDS), first(DPHI_BOUNDS)]
@@ -1167,12 +1172,16 @@ function run_optimization(; fast::Bool=false)
         msg = "optimum: solver power $(opt_ref.P) vs recomputed cycle $Pc (rel. gap $gap)"
         gap < 1e-3 || (fast ? @warn(msg) : error(msg))
     end
+    #endregion
 
+    #region opt_wind_sweep
     winds = range(5, 15, length=fast ? 3 : 11)
     i_ref = findfirst(x -> x >= WIND_REF, winds)
     @info "opt: wind sweep, $(length(winds)) speeds from $(first(winds)) to $(last(winds)) m/s"
     sweep = wind_sweep(SYMS, p_ref, winds, lower, upper, i_ref; iters=it_sweep, strict=!fast)
+    #endregion
 
+    #region opt_dtheta
     dtheta_angles = collect(range(DTHETA_RANGE..., length=fast ? 3 : 10))
     @info "opt: Δθ sweep with Θ fixed, $(length(dtheta_angles)) angles"
     dtheta = dtheta_study(p_ref, dtheta_angles)
@@ -1180,37 +1189,49 @@ function run_optimization(; fast::Bool=false)
     dsweep = dtheta_opt_sweep(p_ref, SYMS, dtheta_angles, lower, upper;
         nominal=rad2deg(p_ref.Δθ), iters=it_dtheta, step=fast ? 3.0 : DTHETA_STEP)
     dtheta_opt, dtheta_lost = dsweep.stats, dsweep.lost_below
+    #endregion
 
+    #region opt_landscape
     LANDSCAPE = landscape(p_ref, SYMS; lower, upper, npoints=fast ? 5 : 21)
+    #endregion
     @info "opt: multi-start of the reference optimization"
     ms = multistart(p_ref, lower, upper; iters=it_ref, starts=fast ? MULTISTARTS[1:2] : MULTISTARTS)
 
+    #region opt_tables
     ## Tables
     table_descr, table_opt = latex_tables(p_start, p_ref, lower, upper)
     push!(files, write_table("table2", table_descr), write_table("table3", table_opt))
     push!(files, write_table("table6", pto_table(p_start)))
     push!(files, write_table("numbers_optimization", numbers_tex(; p_start, p_ref, opt_iter=opt_ref.iter, winds, sweep, dtheta, dtheta_opt, dtheta_lost, ms, land=LANDSCAPE)))
+    #endregion
 
     ## Figures
     my_defaults()
+    #region fig_wind_sweep
     (; fig, panels) = plot_wind_sweep(winds, sweep, i_ref, GUIDES)
     for (f, panel) in zip(panels, ("power", "tension", "params"))
         plot!(f, size=plot_size(4 / 3, 2), leftmargin=10Plots.mm, bottommargin=6Plots.mm)  # full text width
         append!(files, save_figure(f, "optimization_wind_sweep_$(panel)"))
     end
+    #endregion
 
     my_defaults()
+    #region fig_dtheta
     fig_dtheta = plot_dtheta(dtheta, dtheta_opt, GUIDES, rad2deg(p_ref.Δθ))
     append!(files, save_figure(fig_dtheta, "optimization_dtheta"))
+    #endregion
 
     my_defaults()
     append!(files, save_figure(plot_pto_inertia(p_start), "pto_inertia"))
 
     my_defaults()
+    #region fig_landscape
     fig_land = plot_landscape(LANDSCAPE, GUIDES)
     append!(files, save_figure(fig_land, "optimization_landscape"))
+    #endregion
 
     my_defaults()
+    #region fig_timeseries
     sols = map((p_start, p_ref)) do p
         LC.compute_limit_cycle(PMP.build_vbpara(p); sense=SENSE, tol=TOL, save_everystep=true)
     end
@@ -1218,6 +1239,7 @@ function run_optimization(; fast::Bool=false)
     # system optimized for average power
     fig_ts = plot_time_series_grid(sols; titles=("Initial guess", "Dynamic optimum"))
     append!(files, save_figure(fig_ts, "optimization_timeseries_all"))
+    #endregion
     check_claims("optimization"; fast)
     return files
 end

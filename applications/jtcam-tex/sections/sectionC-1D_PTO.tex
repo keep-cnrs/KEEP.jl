@@ -112,6 +112,7 @@ The optimal power is thus a continuously differentiable function of the inertia.
     The power and its derivative are continuous at the threshold, and the power decreases with the inertia everywhere: the best arm is the lightest one, \(I = I_{\min} = \SI{\PtoIMin}{\kilogram\meter\squared}\) (circle).
     Diamond: the inertia of Table~\ref{tab:params}, from which the optimization of Section~\ref{sec:optimization} starts.}
     \label{fig:pto-inertia}
+    % web-code: src/optimization.jl#pto_design src/optimization.jl#pto_figure
 \end{figure}
 
 \subsection{Optimal inertia and power take-off} \label{sec:PTO-optimum}
@@ -139,6 +140,7 @@ The numerical values are given in Table~\ref{tab:pto}.
 The estimate~\eqref{eq:L81_PTO_approx} gives \(L \simeq \PtoLEightApprox\), which is \PtoLEightErr\,\% below the integral~\eqref{eq:L81_PTO}, and the design and its power change by less than \(1\%\) depending on which expression is used.
 
 \input{tables/table6}
+% web-code: src/optimization.jl#opt_setup src/optimization.jl#pto_design src/optimization.jl#opt_tables
 
 When \(\varepsilon\) is small, the \ac{pto}~\eqref{eq:pto_PTO} varies almost linearly with the glide ratio \(G\) of the kite and with the wind speed \(w_0\).
 Without the limit \(T_s\) on the tension, the dependence on the wind speed would be cubic, since the aerodynamic pressures, and therefore the wing loading, are quadratic.

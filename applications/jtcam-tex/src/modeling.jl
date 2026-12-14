@@ -14,6 +14,7 @@ using LinearAlgebra: norm
 include(joinpath(@__DIR__, "helpers.jl"))
 
 function run_modeling(; fast::Bool=false)
+    #region spindle_torus
     ## Spindle torus
     a, l = 2, 3
 
@@ -80,7 +81,9 @@ function run_modeling(; fast::Bool=false)
         zticks=edge_ticks(fig[1], :z; include_zero=true))
 
     files = save_figure(fig, "spindle_torus")
+    #endregion
 
+    #region eight_plot
     ## Parametrization in tau
     τ_φ = 90.0
     τ_θ = 225.0
@@ -109,6 +112,7 @@ function run_modeling(; fast::Bool=false)
     annotate!(-dx + 0.05, dy + 0.25, (raw"$\dot{\tau} < 0$", ANNOTATIONFONTSIZE, :center, PALETTE[down_col]))
     plot!(size=SIZE_HALF .* (2, 1), topmargin=1Plots.mm, leftmargin=14Plots.mm)  # full text width
     append!(files, save_figure(current(), "eight_plot"))
+    #endregion
     return files
 end
 

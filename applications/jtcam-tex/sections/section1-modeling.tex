@@ -21,6 +21,7 @@ The position of the kite, \(\vb r\), is restricted by two geometric constraints 
   \includestandalone[width=0.6\textwidth]{figs/configuration}
   \caption{Configuration of the system (not to scale). The arm \(OA\), of length \(a\), turns about the vertical axis \(\Delta = (O, \vu z)\) by the angle \(\alpha\) measured from the downwind direction \(\vu x\); its tip \(A\) is connected to the kite \(K\) by the lines, of length \(\ell\). The vectors \(\vb a\), \(\boldsymbol{\ell}\) and \(\vb r = \vb a + \boldsymbol{\ell}\) go from \(O\) to \(A\), from \(A\) to \(K\) and from \(O\) to \(K\), respectively.}
   \label{fig:config}
+  % web-code: figs/configuration.tex
 \end{figure}
 
 % \paragraph{The eight on the sphere and its cone.}
@@ -48,6 +49,7 @@ Indeed, \(\vu r(\tau_1) = \vu r(\tau_2)\) with \(\tau_1\neq\tau_2\) requires \(\
   \includegraphics{figs/eight_plot}
   \caption{The spherical figure-eight \(\mathscr{E}\), parameterized by $\tau$, in the coordinates \((\phi,\theta)\); its shape is controlled by the design parameters $\theta_0$, $\Delta\theta$, and $\Delta\phi$. Trajectories with increasing $\tau$ (blue) result in a flight path that descends in the middle and ascends at the sides, while decreasing $\tau$ (orange) produces the inverse motion. The $\theta$-axis is inverted to align with the orientation of the kite's trajectory.}
   \label{fig:eight_plot}
+  % web-code: src/modeling.jl#eight_plot
 \end{figure}
 
 The kite is constrained to fly on the conical surface over the spherical figure-eight, which we call the \emph{figure-eight cone},
@@ -61,6 +63,7 @@ It is a ruled, developable surface (see Section~\ref{sec:opt-curvature}), smooth
   \includestandalone[width=0.7\textwidth]{figs/cone_eight}
   \caption{The figure-eight cone \(\mathscr{C}\) (light blue) over the spherical figure-eight \(\mathscr{E}\) (black) and a trajectory of the kite drawn on it (red). Each generator of the cone, such as the dashed one, meets \(\mathscr{E}\) at \(\vu r(\tau)\) and the trajectory at \(K = r\,\vu r(\tau)\). The trajectory is open and its distance to \(O\) varies. Not to scale.}
   \label{fig:cone_eight}
+  % web-code: figs/cone_eight.tex
 \end{figure}
 
 The pair \((r,\tau)\) provides coordinates on \(\mathscr{C}\): \(r = \norm{\vb r}\) is the distance to \(O\), and \(\tau\) labels the generator.
@@ -97,6 +100,7 @@ For \(a=0\), both sheets reduce to the sphere of radius \(\ell\), and so does \(
   \includegraphics{figs/spindle_torus}
   \caption{The spindle torus \(\mathscr{T}\) swept by the sphere of radius \(\ell\) centered at the arm tip, with its outer sheet (apple) and its inner sheet (lemon). The kite lies in the solid \(\mathscr{S}\) between the two sheets. Black mesh: the spindle torus, of the points at distance \(\ell\) from a point of the circle \(\mathscr{A}\) of the arm tip (blue); thick black lines: the arm and the lines for \(\alpha = 0\); red dot: the kite; orange and green: the meridian and the parallel of the torus through the kite. Not to scale: the lines are drawn much shorter, relative to the arm, than in Table~\ref{tab:params}.}
   \label{fig:spindle_torus}
+  % web-code: src/modeling.jl#spindle_torus
 \end{figure}
 % TODO figure: remove title, labels, tick labels, rescale properly?
 
@@ -279,3 +283,4 @@ where \(W_f=W(t_f)\) is the total extracted work.
 The parameters of the model are gathered in Table~\ref{tab:params}, with the values used in the rest of the paper.
 
 \input{tables/table1}
+% web-code: src/analysis.jl#setup_analysis src/analysis.jl#param_table src/analysis.jl#table1

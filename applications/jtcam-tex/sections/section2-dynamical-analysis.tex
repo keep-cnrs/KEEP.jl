@@ -47,6 +47,7 @@ The position term differs: near the center, \(k_\tau\) between \(\KiteACenterMin
 At the equilibrium, the component of the aerodynamic force and of the weight along the eight is balanced by the small component of the tension of the lines in this direction.
 
 \input{tables/table5}
+% web-code: src/analysis.jl#table5
 
 \begin{figure}[htb]
     \centering
@@ -56,6 +57,7 @@ At the equilibrium, the component of the aerodynamic force and of the weight alo
     The equilibria lie at their intersections: white markers for a downwind arm, black ones for an upwind arm, circles when the kite is near the center of the eight and diamonds when it is near a tip.
     The background is light gray when the arm points downwind and light red when it points upwind.}
     \label{fig:equilibria-phase-space}
+    % web-code: src/analysis.jl#setup_analysis src/analysis.jl#equilibria_style src/analysis.jl#equilibria_phase_space
 \end{figure}
 
 \begin{figure}[htb]
@@ -65,6 +67,7 @@ At the equilibrium, the component of the aerodynamic force and of the weight alo
     The eight is projected on the horizontal plane without the correction of the radial distance \(r\) by the angle of the arm.
     At every equilibrium, the projections of the arm and of the lines on the horizontal plane are aligned.}
     \label{fig:equilibria-eight-circle}
+    % web-code: src/analysis.jl#equilibria_eight_circle
 \end{figure}
 
 \subsection{Periodic orbits} \label{sec:analysis-cycles}
@@ -82,6 +85,7 @@ The angle \(\tau\) is then monotone, and a period is a lap of the eight, along w
     Top: the state, \(\alpha\), \(\tau\) modulo \(360^\circ\) (in \([-180^\circ, 180^\circ)\)), \(\dot\alpha\) and \(\dot\tau\) (labeled \(D(\alpha)\), \(D(\tau)\)), in degrees and degrees per second; middle: the instantaneous power \(P = b\dot\alpha^2\) of the generator and its average over the whole window, transient included (red line, \(\mathrm{Avg}(P)\), not the average power \SI{\LcPowerPlus}{\kilo\watt} of the cycle); bottom: the tension \(F_\ell\) of the lines.
     After a short transient of a few seconds, the same pattern repeats with the period \SI{\LcPeriodPlus}{\second}: the trajectory approaches the limit cycle with \(\dot\tau > 0\) studied in this section, along which the arm swings back and forth while the kite runs along the eight.}
     \label{fig:timeseries}
+    % web-code: src/analysis.jl#time_series_4D
 \end{figure}
 
 We study these motions on the Poincaré section
@@ -115,6 +119,7 @@ Both cycles are therefore strongly attracting: a perturbation is damped by more 
     \caption{Convergence to the fixed point of the first return map, for \(\dot\tau > 0\) (left) and \(\dot\tau < 0\) (right): distance to the fixed point computed by Newton's method of the state on \(\Sigma\) after \(i\) laps of the eight (a lap is a sweep of \(\tau\) over \(2\pi\); \(i = 0\) is the equilibrium-seeded initial state \(\vb x_0^\pm\)), as a function of \(i\).
     The linear trend in log scale shows an exponential convergence: on average between laps \(\ConvLapFirst\) and \(\ConvLapLast\) (black line), the distance is divided by about \(10^{\ConvRatePlus}\) (\(\dot\tau > 0\)) or \(10^{\ConvRateMinus}\) (\(\dot\tau < 0\)) at each lap, until it stalls near \(\ConvFloor\), the rounding level of this integration at tolerance \(\ConvTol\) (the other computations of this section use \(\IntTol\)).}
     \label{fig:limit_cycle_convergence}
+    % web-code: src/analysis.jl#limit_cycle_convergence
 \end{figure}
 
 The two limit cycles, one for each direction of travel of the kite along the eight, are close but distinct (Fig.~\ref{fig:yz_limit_cycle}).
@@ -142,6 +147,7 @@ The faster kite meets a stronger apparent wind, and takes more power from the wi
     \caption{Trajectories of the kite on the two limit cycles of Table~\ref{tab:params}'s parameters, with opposite directions of travel (\(\dot\tau > 0\) and \(\dot\tau < 0\); the arrows give the direction of motion), projected on the vertical plane \(YZ\) orthogonal to the wind.
     The two paths both follow the eight on the cone, but differ by the radial distance \(r\), which depends on the motion of the arm; the zoom in the inset shows that they are distinct.}
     \label{fig:yz_limit_cycle}
+    % web-code: src/analysis.jl#yz_limit_cycles
 \end{figure}
 
 To look for other stable limit cycles in the whole state space, and not only from the equilibrium seeds \(\vb x_0^\pm\), \InvSeeds{} initial states sampled on \(\Sigma\) by a Halton sequence, with \(\alpha \in [-\pi, \pi]\) and \(\abs{\dot\alpha}, \abs{\dot\tau} \leq \SI{\InvVmax}{\radian\per\second}\), are integrated with the coarser tolerance \(\sqrt{\IntTol}\) until their crossings of \(\Sigma\) settle; the settled states are clustered, and the centroid of each cluster is refined as above.

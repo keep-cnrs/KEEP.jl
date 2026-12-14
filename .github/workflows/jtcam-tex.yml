@@ -12,6 +12,12 @@ name: jtcam-tex
 #              and fails on a difference, after uploading them.
 #   compile  : fails on an undefined reference or citation; lists the TODO / WARNING / \alter
 #              markers of the TeX and Julia sources in the job summary (markers.sh, report only).
+#   web      : web version of the paper (applications/jtcam-tex/web, see web/PLAN.md). Never run by
+#              default (push, PR, tag): only on a manual dispatch with web=build (site uploaded as
+#              the artifact jtcam-tex-web) or web=deploy (also published in the jtcam/ folder of
+#              gh-pages; needs fast=false, so that only the paper's results are published):
+#                gh workflow run jtcam-tex.yml --ref <branch> -f web=build
+#                gh workflow run jtcam-tex.yml --ref <branch> -f web=deploy -f fast=false
 # Committing regenerated files stays a manual step (download the artifact).
 
 on:
@@ -36,6 +42,15 @@ on:
     inputs:
       fast:
         description: 'Fast mode: reduced iteration limits and grids (smoke test, not the paper results)'
+        type: boolean
+        default: true
+      web:
+        description: 'Web version of the paper: none, build (artifact only) or deploy (publish on gh-pages, needs fast=false)'
+        type: choice
+        options: [none, build, deploy]
+        default: none
+      check:
+        description: 'Web: fail if the regenerated tables differ from the committed ones (off only for a preview while the committed tables lag behind the code)'
         type: boolean
         default: true
 
@@ -98,7 +113,7 @@ jobs:
             applications/jtcam-tex/tables
       - name: Compare with the committed tables (full runs only)
         # a code change that moves a number fails here until its outputs are committed
-        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.fast) }}
+        if: ${{ !(github.event_name == 'workflow_dispatch' && (inputs.fast || !inputs.check)) }}
         run: julia --project=. web/check_results.jl
 
   compile:
@@ -141,3 +156,53 @@ jobs:
           path: |
             ${{ runner.temp }}/build/main.pdf
             ${{ runner.temp }}/build/main.log
+
+  web:
+    needs: figures
+    # on demand only: manual dispatch with web=build or web=deploy
+    if: ${{ github.event_name == 'workflow_dispatch' && (inputs.web == 'build' || inputs.web == 'deploy') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write  # deploydocs pushes to gh-pages
+    concurrency:
+      group: jtcam-web-${{ github.ref }}
+      cancel-in-progress: false
+    env:
+      DEPLOY: ${{ inputs.web == 'deploy' }}
+    steps:
+      - name: Refuse to publish smoke-test results
+        if: inputs.web == 'deploy' && inputs.fast
+        working-directory: .
+        run: echo "::error::web=deploy needs fast=false"; exit 1
+      - uses: actions/checkout@v4
+      - name: Use the regenerated figures and tables
+        uses: actions/download-artifact@v4
+        with:
+          name: jtcam-tex-figs-tables
+          path: applications/jtcam-tex
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1.13.4'
+      - uses: julia-actions/cache@v2
+      - name: Check the regenerated tables against the committed ones
+        if: env.DEPLOY == 'true' && inputs.check
+        run: julia web/check_results.jl
+      - name: TeX Live (main.aux for the numbering, TikZ figures) and pdftocairo
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended \
+            texlive-fonts-extra texlive-science texlive-publishers texlive-bibtex-extra \
+            texlive-pictures texlive-plain-generic biber latexmk poppler-utils
+      - name: Instantiate
+        run: julia --project=web -e 'import Pkg; Pkg.instantiate()'
+      - name: Build the site${{ env.DEPLOY == 'true' && ' and deploy it to gh-pages/jtcam' || '' }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          JTCAM_WEB_DEVBRANCH: ${{ github.ref_name }}
+        run: julia --project=web web/make.jl ${{ env.DEPLOY == 'true' && '--deploy' || '' }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jtcam-tex-web
+          path: applications/jtcam-tex/web/build
