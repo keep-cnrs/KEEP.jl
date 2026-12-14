@@ -13,8 +13,8 @@ The position of the arm tip is
     \vb a = a\,\vu a(\alpha), \qquad \vu a(\alpha) = \begin{pmatrix} \cos\alpha \\ \sin\alpha \\ 0 \end{pmatrix},
 \end{equation}
 where \(\alpha\in\mathbf{S}^1\) is the angle of the arm with the \(x\)-axis.
-As \(\alpha\) varies, \(A\) runs along the horizontal circle \(\mathscr{A}\) of centre \(O\) and radius \(a\).
-The position of the kite, \(\vb r\), is restricted by two geometric constraints of a different nature: a prescribed one, which forces the kite to fly along a figure eight, and a mechanical one, due to the arm and the lines.
+As \(\alpha\) varies, \(A\) runs along the horizontal circle \(\mathscr{A}\) of center \(O\) and radius \(a\).
+The position of the kite, \(\vb r\), is restricted by two geometric constraints of a different nature: a prescribed one, which forces the kite to fly along a figure-eight, and a mechanical one, due to the arm and the lines.
 
 \begin{figure}[htb]
   \centering
@@ -32,34 +32,34 @@ where
 \begin{equation} \label{eq:traject_Model_Deriv}
     \theta(\tau) = \theta_0 + \Delta\theta \sin(2\tau), \qquad \phi(\tau) = \Delta\phi \sin\tau, \qquad \tau\in\mathbf{S}^1.
 \end{equation}
-The curve \(\mathscr{E} = \vu r(\mathbf{S}^1)\) is a figure eight drawn on \(\mathbf{S}^2\) (Figs.~\ref{fig:eight_plot} and~\ref{fig:cone_eight}).
-It is centred at the point of polar angle \(\theta_0\) in the vertical plane \((O,\vu x,\vu z)\) that contains the wind, and its shape is controlled by two amplitudes: \(\Delta\phi\) is its half-width in azimuth, and \(\Delta\theta\) its half-height in polar angle.
+The curve \(\mathscr{E} = \vu r(\mathbf{S}^1)\) is a \emph{spherical figure-eight}, called the \emph{eight} for short in the rest of the paper (Figs.~\ref{fig:eight_plot} and~\ref{fig:cone_eight}).
+It is centered at the point of polar angle \(\theta_0\) in the vertical plane \((O,\vu x,\vu z)\) that contains the wind, and its shape is controlled by two amplitudes: \(\Delta\phi\) is its half-width in azimuth, and \(\Delta\theta\) its half-height in polar angle.
 We assume \(\Delta\theta>0\), \(0<\Delta\phi<\pi\) and \(0<\theta_0-\Delta\theta<\theta_0+\Delta\theta<\pi/2\), so that the eight lies in the upper hemisphere.
 Then \(\mathscr{E}\) is a regular closed curve: its speed \(v = \norm{\vu r'}\) (here and in the rest of the paper, a prime denotes a derivative with respect to \(\tau\)), given by
 \begin{equation}
     v^2 = 4\Delta\theta^2\cos^2 2\tau + \Delta\phi^2\sin^2\theta\cos^2\tau,
 \end{equation}
 does not vanish, since \(\cos\tau\) and \(\cos2\tau\) never vanish together.
-It has a single double point, its centre \(\vu r(0) = \vu r(\pi)\), where the kite crosses the plane of the wind.
+It has a single double point, its center \(\vu r(0) = \vu r(\pi)\), where the kite crosses the plane of the wind.
 Indeed, \(\vu r(\tau_1) = \vu r(\tau_2)\) with \(\tau_1\neq\tau_2\) requires \(\sin\tau_1 = \sin\tau_2\) (as \(\Delta\phi<\pi\)), i.e.\ \(\tau_2 = \pi-\tau_1\), and then \(\sin2\tau_1 = \sin2\tau_2 = -\sin2\tau_1\), i.e.\ \(\{\tau_1,\tau_2\} = \{0,\pi\}\).
 
 \begin{figure}[htb]
   \centering
   \includegraphics{figs/eight_plot}
-  \caption{The spherical eight \(\mathscr{E}\), parameterized by $\tau$, in the coordinates \((\phi,\theta)\); its shape is controlled by the design parameters $\theta_0$, $\Delta\theta$, and $\Delta\phi$. Trajectories with increasing $\tau$ (blue) result in a flight path that descends in the middle and ascends at the sides, while decreasing $\tau$ (orange) produces the inverse motion. The $\theta$-axis is inverted to align with the orientation of the kite's trajectory.}
+  \caption{The spherical figure-eight \(\mathscr{E}\), parameterized by $\tau$, in the coordinates \((\phi,\theta)\); its shape is controlled by the design parameters $\theta_0$, $\Delta\theta$, and $\Delta\phi$. Trajectories with increasing $\tau$ (blue) result in a flight path that descends in the middle and ascends at the sides, while decreasing $\tau$ (orange) produces the inverse motion. The $\theta$-axis is inverted to align with the orientation of the kite's trajectory.}
   \label{fig:eight_plot}
 \end{figure}
 
-The kite is constrained to fly on the conical hull of the eight,
+The kite is constrained to fly on the conical surface over the spherical figure-eight, which we call the \emph{figure-eight cone},
 \begin{equation}
     \mathscr{C} = \{\, r\,\vu r(\tau) \mid r>0,\ \tau\in\mathbf{S}^1 \,\},
 \end{equation}
-a cone of vertex \(O\) whose generators are the rays through the points of \(\mathscr{E}\).
-It is a ruled, developable surface (see Section~\ref{sec:opt-curvature}), smooth away from \(O\) and from the ray through the centre of the eight, along which it crosses itself.
+whose vertex is \(O\) and whose generators are the rays through the points of \(\mathscr{E}\).
+It is a ruled, developable surface (see Section~\ref{sec:opt-curvature}), smooth away from \(O\) and from the ray through the center of the eight, along which it crosses itself.
 \begin{figure}[htb]
   \centering
   \includestandalone[width=0.7\textwidth]{figs/cone_eight}
-  \caption{The cone \(\mathscr{C}\) (light blue) over the spherical eight \(\mathscr{E}\) (black) and a trajectory of the kite drawn on it (red). Each generator of the cone, such as the dashed one, meets \(\mathscr{E}\) at \(\vu r(\tau)\) and the trajectory at \(K = r\,\vu r(\tau)\). The trajectory is open and its distance to \(O\) varies. Not to scale.}
+  \caption{The figure-eight cone \(\mathscr{C}\) (light blue) over the spherical figure-eight \(\mathscr{E}\) (black) and a trajectory of the kite drawn on it (red). Each generator of the cone, such as the dashed one, meets \(\mathscr{E}\) at \(\vu r(\tau)\) and the trajectory at \(K = r\,\vu r(\tau)\). The trajectory is open and its distance to \(O\) varies. Not to scale.}
   \label{fig:cone_eight}
 \end{figure}
 
@@ -72,7 +72,7 @@ Thus, the trajectory \(t\mapsto\vb r(t) = r(t)\,\vu r(\tau(t))\) of the kite is 
 Its radial projection \(\vu r(\tau(t))\) onto the unit sphere runs along the eight, with the time law \(t\mapsto\tau(t)\), whereas its distance \(r(t)\) to \(O\) is fixed by the arm and the lines, as we now explain.
 
 % \paragraph{The spindle torus.}
-The lines impose \(\norm{\vb r - \vb a} = \ell\): the kite lies on the sphere of radius \(\ell\) centred at \(A\).
+The lines impose \(\norm{\vb r - \vb a} = \ell\): the kite lies on the sphere of radius \(\ell\) centered at \(A\).
 As \(A\) runs along \(\mathscr{A}\), this sphere sweeps a torus of revolution \(\mathscr{T}\) about \(\Delta\), of major radius \(a\) and minor radius \(\ell\).
 By \eqref{eq:ineq-l-a}, its generating circle crosses the axis: \(\mathscr{T}\) is a \emph{spindle torus} (Fig.~\ref{fig:spindle_torus}).
 In a meridian half-plane, with \(\rho\geq0\) the distance to the axis and \(z\) the altitude, it consists of two sheets that meet at the poles \((\rho,z) = (0,\pm\sqrt{\ell^2-a^2})\):
@@ -95,7 +95,7 @@ For \(a=0\), both sheets reduce to the sphere of radius \(\ell\), and so does \(
 \begin{figure}[htb]
   \centering
   \includegraphics{figs/spindle_torus}
-  \caption{The spindle torus \(\mathscr{T}\) swept by the sphere of radius \(\ell\) centred at the arm tip, with its outer sheet (apple) and its inner sheet (lemon). The kite lies in the solid \(\mathscr{S}\) between the two sheets. Black mesh: the spindle torus, of the points at distance \(\ell\) from a point of the circle \(\mathscr{A}\) of the arm tip (blue); thick black lines: the arm and the lines for \(\alpha = 0\); red dot: the kite; orange and green: the meridian and the parallel of the torus through the kite. Not to scale: the lines are drawn much shorter, relative to the arm, than in Table~\ref{tab:params}.}
+  \caption{The spindle torus \(\mathscr{T}\) swept by the sphere of radius \(\ell\) centered at the arm tip, with its outer sheet (apple) and its inner sheet (lemon). The kite lies in the solid \(\mathscr{S}\) between the two sheets. Black mesh: the spindle torus, of the points at distance \(\ell\) from a point of the circle \(\mathscr{A}\) of the arm tip (blue); thick black lines: the arm and the lines for \(\alpha = 0\); red dot: the kite; orange and green: the meridian and the parallel of the torus through the kite. Not to scale: the lines are drawn much shorter, relative to the arm, than in Table~\ref{tab:params}.}
   \label{fig:spindle_torus}
 \end{figure}
 % TODO figure: remove title, labels, tick labels, rescale properly?
@@ -191,6 +191,9 @@ The kite is subject to gravity, to the aerodynamic force, to the tension of the 
     \vb F_g = -\qty(m + \frac{m_\ell}{2}) g \vu z,
 \end{equation}
 where \(m_\ell = n \pi \ell \rho_\ell d_\ell^2 / 4\) is the total mass of the lines, half of which is assumed to be lifted by the kite.
+The mass of the lines only enters the weight, and not the inertia of the kite in~\eqref{eq:newton_kite}.
+This is a modeling choice: the lines are treated as a massless link between the arm and the kite, not as a beam or a cable with its own dynamics, and their mass \(m_\ell\) is small compared with the mass \(m\) of the kite (Table~\ref{tab:params}).
+Adding a third of the mass of the lines to the inertia of the kite at unchanged weight, as for a rigid line turning about the tip of the arm, changes the average power by at most \(\LinesThird\%\) for the initial and optimized designs of Section~\ref{sec:optimization}, and adding all of it by at most \(\LinesAll\%\).
 The aerodynamic resultant is computed from the apparent wind using the same model detailed in Section~\ref{sec:model10D-dyn-aero}, namely
 \begin{equation} \label{eq:f_aero}
     \vb F_a = L \vu k_t + D \vu k_b + \tilde D_\ell \vu w_a^\perp,
@@ -199,7 +202,7 @@ where the lift \(L\) and drag \(D\) are proportional to \(\norm{\vb w_a}^2\), an
 In all the computations of this paper, the drag coefficient of the lines is \(C_{D,\ell} = 0\): their drag is lumped into the drag coefficient \(C_D\) of the kite, independently of the length \(\ell\). This is how drag coefficients of kites are measured: the measured drag includes that of the lines, and the two contributions are difficult to separate (the drag of the kite alone could be estimated by subtracting from the measured total a line drag computed from measured values per unit length, which is not done here).
 As the drag of the lines grows linearly with \(\ell\), accounting for it separately would penalize long lines, and would tend to lower the optimal length found in Section~\ref{sec:optimization}.
 
-The lines pull the kite towards \(A\): with \(\hat{\boldsymbol{\ell}} = \boldsymbol{\ell}/\ell\) and \(F_\ell\) the tension, the force they exert on the kite is \(\vb F_\ell = -F_\ell\,\hat{\boldsymbol{\ell}}\), and the force they exert on the arm at \(A\) is \(-\vb F_\ell\).
+The lines pull the kite toward \(A\): with \(\hat{\boldsymbol{\ell}} = \boldsymbol{\ell}/\ell\) and \(F_\ell\) the tension, the force they exert on the kite is \(\vb F_\ell = -F_\ell\,\hat{\boldsymbol{\ell}}\), and the force they exert on the arm at \(A\) is \(-\vb F_\ell\).
 The arm has moment of inertia \(I\) about \(\Delta\), and the generator exerts on it the resistive torque
 \begin{equation}
     T(\dot\alpha) = -b\,\dot\alpha, \qquad b>0.
@@ -272,3 +275,7 @@ where \(W(0)=0\). The average power of a solution spanning \([0, t_f]\) is
     \bar P=\frac{W_f}{t_f},
 \end{equation}
 where \(W_f=W(t_f)\) is the total extracted work.
+
+The parameters of the model are gathered in Table~\ref{tab:params}, with the values used in the rest of the paper.
+
+\input{tables/table1}

@@ -22,7 +22,12 @@ Since the trajectory converges to the same periodic orbit (given \(\dot \tau > 0
 For the solution of the \ac{ivp} to be a periodic orbit, looping constraints must be enforced at \(t_f\), which yields a \ac{bvp}.
 Without loss of generality, we fix the phase by imposing \(\tau(0) = 0\), so that \(\tau(t_f) = \pm 2\pi\).
 The sign determines the direction of travel of the kite: it rises either on the sides of the eight (\(\tau(t_f) = +2\pi\)) or in its center (\(\tau(t_f) = -2\pi\)).
-To avoid the lines sliding against each other, we choose the former.
+We choose the former, because of the way the kite enters the eight.
+At launch, the kite is at the zenith and its lines are parallel.
+To fly down on the sides of the eight and up in its center, it would have to turn by more than \(270^\circ\) from this position, and the lines would twist around each other.
+At \(180^\circ\), the lines on the left and on the right already touch, and the quadrilateral formed by their four end points has the shape of an hourglass.
+Beyond this angle, they rub against each other.
+Flying up on the sides and down in the center avoids this twist.
 
 We optimize the line length \(\ell\), the arm inertia \(I\), the braking coefficient \(b\) of the generator and the half-width \(\Delta\phi\) of the eight, and denote by \(\Theta = (\ell, I, b, \Delta\phi)\) the vector of design parameters; the half-height \(\Delta\theta = \DthetaFixed^\circ\) of the eight is held fixed.
 The optimization problem solved by the code reads
@@ -38,34 +43,41 @@ subject to the constraints
 \end{split}
 \end{equation}
 where the components of \(\tilde{\vb x}(t_f, \Theta)\) are obtained by integrating the \ac{ivp} from \(\tilde{\vb x}_0 = (\alpha_0, 0, \dot \alpha_0, \dot \tau_0, 0)\) with parameters \(\Theta\).
-The average power \(\bar P\) is itself an unknown, and the last constraint, which sets to zero the difference between the work \(W(t_f)\) and \(\bar P t_f\) divided by their mean, makes it the average power over the period \(t_f\).
+The average power \(\bar P\) is itself an unknown, and the last constraint, which equates the work \(W(t_f)\) and \(\bar P t_f\), makes it the average power over the period \(t_f\).
 This formulation is chosen for its cost: with \(\bar P\) as an additional unknown, the objective is trivial (linear, with a constant gradient), and evaluating it requires no integration of the dynamics; the work \(W\) is integrated together with the state, so that the single integration over \([0, t_f]\) that evaluates the constraints of the periodic orbit also gives \(W(t_f)\). Maximizing \(W(t_f)/t_f\) directly would instead make the objective, and its derivatives, depend on a separate integration that more or less repeats the one already done for the constraints.
 The problem is solved in dimensionless variables, with box constraints on \(\Theta\) (Table~\ref{tab:opt_descr}) and wide bounds on the other unknowns (\(\abs{\alpha_0} \le \pi\); \(\dot\alpha_0\), \(\dot\tau_0\), \(t_f\) and \(\bar P\) bounded, the last three positive), which only exclude degenerate solutions.
-The box on \(\Theta\) is wide as well: its lower bounds only exclude unphysical designs (the lower bound of \(I\) is the inertia of a tube that withstands the maximum tension, Section~\ref{sec:1D-PTO}), and the optimum lies strictly inside the box.
+The box on \(\Theta\) excludes the designs that cannot be built or flown.
+With lines shorter than \SI{15}{\meter}, the kite would fly too close to the ground, and very long lines would require too large an operating area.
+The lower bound of \(I\) is the inertia \(I_{\min}\) of an arm that withstands the tension of the lines (Section~\ref{sec:PTO-optimum}), and its upper bound is arbitrary, since weight can always be added to the arm.
+The coefficient \(b\) is set electronically by the control of the generator, and its bounds are wide.
+An eight with a half-width \(\Delta\phi\) below \(10^\circ\) would be too compact for the kite to follow, and beyond \(90^\circ\) the kite would have to fly against the wind.
+The optimum lies strictly inside the box.
 % bounds: src/Optimization.jl (MIN_TF, MAX_TF, MIN_POWER, MAX_POWER, MIN_ALPHA, ..., MAX_ABS_D_TAU); box on Theta: src/optimization.jl (L_BOUNDS, I_BOUNDS, B_BOUNDS, DPHI_BOUNDS)
 In the search for parameters that provide more power, the solver thus also determines the corresponding initial condition lying on the periodic orbit.
 
 % \paragraph{Initial guess.}
 We reuse the limit cycles of Section~\ref{sec:analysis-cycles} -- themselves seeded from an equilibrium, as described there -- to provide the solver with an initial guess that satisfies the constraints: equilibria are thus used all the way from the periodic-orbit search to the optimization.
-The initial parameters \(\Theta_0\) are those of Table~\ref{tab:params}, chosen with the help of the estimate of Section~\ref{sec:1D-PTO}, which ignores the dynamics (the kite is given a constant speed along the eight); the optimization now takes the dynamics into account.
-For \(\Theta_0\), we compute the limit cycle from the equilibrium seed perturbed by \(\dot\tau_0\) with the chosen direction of travel, from which we extract \(\alpha_0, \dot \alpha_0, \dot \tau_0, t_f\) and \(\bar P\); this results into a feasible point.
+The initial parameters \(\Theta_0\) are those of Table~\ref{tab:params}, chosen with the help of the estimate of Section~\ref{sec:1D-PTO}, which ignores the dynamics.
+They are not the optimal design of this estimate, which has the smallest admissible inertia: the inertia \(I\) is that of Table~\ref{tab:params}, and \(b\) satisfies the condition \(b = I\omega\), which is optimal for this inertia.
+The optimization now takes the dynamics into account.
+For \(\Theta_0\), we compute the limit cycle from the equilibrium seed perturbed by \(\dot\tau_0\) with the chosen direction of travel, from which we extract \(\alpha_0, \dot \alpha_0, \dot \tau_0, t_f\) and \(\bar P\); this results in a feasible point.
 
 % \paragraph{Implementation.}
-The problem is modelled with ADNLPModels.jl \parencite{soaressiqueira2026adnlpmodels}, which computes all required derivatives algorithmically with ForwardDiff.jl \parencite{RevelsLubinPapamarkou2016}.
+The problem is modeled with ADNLPModels.jl \parencite{soaressiqueira2026adnlpmodels}, which computes all required derivatives algorithmically with ForwardDiff.jl \parencite{RevelsLubinPapamarkou2016}.
 It is solved by the interior point method implemented in Ipopt \parencite{WachterBiegler2006} (tolerance \(\IpoptTol\)), called through NLPModelsIpopt.jl, with linear solver MUMPS \parencite{amestoy2001mumps}.
 The \ac{ivp} appearing in the nonlinear constraints is solved at tolerance \(\IvpTol\) with Vern9, Verner's Runge--Kutta 9(8) method \parencite{Verner2010} from DifferentialEquations.jl \parencite{rackauckas2017differentialequations}.
 The tables, figures and numbers of this section are obtained from limit cycles recomputed from the optimal parameters, by settling and Newton's method (Section~\ref{sec:analysis-cycles}), with integration tolerance \(\PostTol\).
 The parameters and their bounds are described in Table~\ref{tab:opt_descr}, while the result of the optimization is presented in Table~\ref{tab:opt_results}.
 Ipopt solves the problem in \IpoptIter{} iterations; as for any interior point method, the solution is a local optimum, and the solve depends on its start.
 In a multi-start from \MultiStartCount{} designs spread over the box (the initial guess, and designs with shorter or longer lines, a lighter or heavier arm, a narrower or wider eight), the optimum of Table~\ref{tab:opt_results} is reached from \MultiStartRef{} of them and no start gives more power; \MultiStartOther; the other \MultiStartFail{} do not converge within the iteration limit.
-The optimum of Table~\ref{tab:opt_results} is thus the best first-order point found, and the sweeps below start each solve from a neighbouring optimum rather than from a fixed design.
+The optimum of Table~\ref{tab:opt_results} is thus the best first-order point found, and the sweeps below start each solve from a neighboring optimum rather than from a fixed design.
 The pipeline stops if Ipopt does not reach its tolerance, or if the power of its periodic orbit differs from that of the cycle recomputed at the optimum by settling and Newton's method (Section~\ref{sec:analysis-cycles}).
 Figure~\ref{fig:opt-landscape} shows the average power along one-dimensional slices through the optimum, each parameter varying while the others are held.
 The optimized cycle remains attracting, but less strongly: the largest modulus of its non-trivial Floquet multipliers is \(\FloquetOpt\), against \(\FloquetInit\) for the initial guess.
 We show the limit cycles before and after optimization in Figure~\ref{fig:time_series}: the period goes from \SI{\PeriodInit}{\second} to \SI{\PeriodOpt}{\second}, and the average power from \SI{\PowerInit}{\kilo\watt} to \SI{\PowerOpt}{\kilo\watt} (\(+\PowerGain\%\)).
-These powers depend strongly on the glide ratio of the kite, \(G = C_L/C_D = \GlideRef\) here: with \(G = \GlideLow\), a value more typical of soft kites, the optimized design produces \SI{\PowerOptGlideLow}{\kilo\watt}.
-They are well below the estimate of Section~\ref{sec:1D-PTO}, which gives \SI{\PtoKitePower}{\kilo\watt} for the kite area \(S\) of Table~\ref{tab:params}, \(\PtoRatio\) times the power of the initial design and \(\PtoRatioOpt\) times that of the optimum.
-That estimate is an upper bound rather than a prediction: it gives the kite, over the whole lap, its speed \(V_k = \SI{\PtoVk}{\meter\per\second}\) at the centre of the eight, whereas the mean speed along the cycle of the initial design is \SI{\LcSpeedPlus}{\meter\per\second} (Section~\ref{sec:analysis-cycles}), hence a pulsation \(\omega = \SI{\PtoOmega}{\radian\per\second}\) against \(2\pi/T = \SI{\OmegaInit}{\radian\per\second}\); and it assumes a torque of constant amplitude \(F_s a\sin\theta_0\), with the tension held at its maximum \(F_s = T_s S = \SI{\PtoFs}{\kilo\newton}\), whereas along the cycle the tension varies (Table~\ref{tab:opt_results}) and the lever arm \(a\lambda\) of the lines oscillates.
+These powers are well below the estimate of Section~\ref{sec:1D-PTO}, which gives \SI{\PtoKitePower}{\kilo\watt} for the kite area \(S\) of Table~\ref{tab:params}, \(\PtoRatio\) times the power of the initial design and \(\PtoRatioOpt\) times that of the optimum.
+That estimate is an upper bound rather than a prediction: it gives the kite, over the whole lap, its speed \(V_k = \SI{\PtoVk}{\meter\per\second}\) at the center of the eight, whereas the mean speed along the cycle of the initial design is \SI{\LcSpeedPlus}{\meter\per\second} (Section~\ref{sec:analysis-cycles}), hence an angular frequency \(\omega = \SI{\PtoOmega}{\radian\per\second}\) against \(2\pi/T = \SI{\OmegaInit}{\radian\per\second}\); and it assumes a torque of constant amplitude \(C = T_{\max}\,a\sin\theta_0\), with the tension held at its maximum \(T_{\max} = T_s S = \SI{\PtoFs}{\kilo\newton}\), whereas along the cycle the tension varies (Table~\ref{tab:opt_results}) and the lever arm \(a\lambda\) of the lines oscillates.
+The dynamics also changes the optimal design, and not only its power: the optimal design of the estimate, with the lightest arm and the braking coefficient of Table~\ref{tab:pto}, only produces \SI{\PtoFullPower}{\kilo\watt} in the full model, less than the initial design, whereas the inertia of the optimum is well above its lower bound.
 
 \input{tables/table2}
 
@@ -76,13 +88,13 @@ That estimate is an upper bound rather than a prediction: it gives the kite, ove
     \includegraphics{figs/optimization_timeseries_all.pdf}
     \caption{Limit cycles (\(\dot\tau > 0\)) for the initial guess of the optimization (left, the parameters of Table~\ref{tab:params}) and for the optimized parameters \(\Theta\) of Table~\ref{tab:opt_results} (right), over one period.
     Top: angles and angular velocities; middle: instantaneous power \(b\dot\alpha^2\) of the generator and its average over the period; bottom: tension \(F_\ell\) of the lines.
-    The optimized cycle is about three times faster: the period goes from \SI{\PeriodInit}{\second} to \SI{\PeriodOpt}{\second}, and the average power increases by \(\PowerGain\%\), at the price of a higher tension.}
+    The optimized cycle is about three times faster: the period goes from \SI{\PeriodInit}{\second} to \SI{\PeriodOpt}{\second}, and the average power increases by \(\PowerGain\%\), with a higher tension.}
     \label{fig:time_series}
 \end{figure}
 
 \subsection{Optimal design as a function of wind speed} \label{sec:opt-wind}
 
-We repeat the procedure for a range of reference wind speeds \(w_0\), each solve starting from the design optimized at \SI{\WindRef}{\meter\per\second} and from the optimum at the neighbouring wind speed, the best of these starts being kept.
+We repeat the procedure for a range of reference wind speeds \(w_0\), each solve starting from the design optimized at \SI{\WindRef}{\meter\per\second} and from the optimum at the neighboring wind speed, the best of these starts being kept.
 For each integer wind speed from \SIrange{\SweepWindMin}{\SweepWindMax}{\meter\per\second}, we find the set of parameters (Figure~\ref{fig:parameterized_optimization_params}) that maximizes power (Figure~\ref{fig:parameterized_optimization_power}) and show the corresponding minimum and maximum line tension over the limit cycle (Figure~\ref{fig:parameterized_optimization_tension}).
 For comparison, we also compute the power and line tension extrema using the set of parameters obtained in Section~\ref{sec:opt-power}, optimized for a wind speed of \SI{\WindRef}{\meter\per\second}.
 Over this whole range, this fixed set of parameters yields at most \(\SweepMaxLoss\%\) less power than the actual optimum, with a maximum line tension at most \(\SweepMaxTensionIncrease\%\) higher.
@@ -97,15 +109,15 @@ Least-squares power laws along the optimized sweep give the following trends:
 \end{itemize}
 
 The maximum line tension defines the strength requirements for the kite fabric and lines.
-The optimization has no tension constraint: the maximum tension of the optimum, \SI{\TensionMaxOpt}{\kilo\newton} (Table~\ref{tab:opt_results}), already exceeds the limit \(T_s S = \SI{\PtoFs}{\kilo\newton}\) on which the estimate of Section~\ref{sec:1D-PTO} is built, and along the sweep the maximum tension exceeds it from \SI{\SweepTsWind}{\meter\per\second} on, up to \SI{\SweepTmaxHigh}{\kilo\newton} (re-optimized design) and \SI{\SweepTmaxHighFixed}{\kilo\newton} (fixed design) at \SI{\SweepWindMax}{\meter\per\second}.
+The optimization has no tension constraint: the maximum tension of the optimum, \SI{\TensionMaxOpt}{\kilo\newton} (Table~\ref{tab:opt_results}), already exceeds the limit \(T_{\max} = \SI{\PtoFs}{\kilo\newton}\) on which the estimate of Section~\ref{sec:1D-PTO} is built, and along the sweep the maximum tension exceeds it from \SI{\SweepTsWind}{\meter\per\second} on, up to \SI{\SweepTmaxHigh}{\kilo\newton} (re-optimized design) and \SI{\SweepTmaxHighFixed}{\kilo\newton} (fixed design) at \SI{\SweepWindMax}{\meter\per\second}.
 At the reference wind speed, the optimum is thus only slightly past this limit, but in stronger winds it is far above it: depending on the actual strength of its fabric and on the wind speed, the kite would have to be taken down.
-We keep the problem without tension constraint: a constraint \(F_\ell \le T_s S\) would change the optimum, and the power laws above are those of the unconstrained problem.
+We keep the problem without tension constraint: a constraint \(F_\ell \le T_{\max}\) would change the optimum, and the power laws above are those of the unconstrained problem.
 Furthermore, the minimum line tension remains above \SI{\SweepMinTension}{\kilo\newton} over the whole sweep, confirming \emph{a posteriori} the modeling assumption that the lines are always taut and never push on the arm.
 
 \begin{figure}[htb]
   \centering
   \includegraphics{figs/optimization_wind_sweep_power.pdf}
-  \caption{Average power as a function of the reference wind speed \(w_0\), for the design \(\Theta\) re-optimized at each wind speed (blue) and for the design optimized at \(w_0 = \SI{\WindRef}{\meter\per\second}\) (vertical grey line) and held fixed (black, dashed).
+  \caption{Average power as a function of the reference wind speed \(w_0\), for the design \(\Theta\) re-optimized at each wind speed (blue) and for the design optimized at \(w_0 = \SI{\WindRef}{\meter\per\second}\) (vertical gray line) and held fixed (black, dashed).
     The two curves meet at the reference speed and separate at high wind speeds, where the fixed design loses \(\SweepLossHigh\%\) of the power of the re-optimized one at \SI{\SweepWindMax}{\meter\per\second}; in relative value, the loss is largest at the lowest speed, \(\SweepMaxLoss\%\) at \SI{\SweepMaxLossWind}{\meter\per\second}, where the powers are small.}
   \label{fig:parameterized_optimization_power}
 \end{figure}
@@ -113,7 +125,7 @@ Furthermore, the minimum line tension remains above \SI{\SweepMinTension}{\kilo\
 \begin{figure}[htb]
   \centering
   \includegraphics{figs/optimization_wind_sweep_tension.pdf}
-  \caption{Minimum and maximum tension \(F_\ell\) of the lines along the limit cycle, as a function of the reference wind speed \(w_0\), for the design re-optimized at each wind speed (blue, shaded band between the two) and for the design optimized at \(w_0 = \SI{\WindRef}{\meter\per\second}\) (vertical grey line) and held fixed (black, dashed).
+  \caption{Minimum and maximum tension \(F_\ell\) of the lines along the limit cycle, as a function of the reference wind speed \(w_0\), for the design re-optimized at each wind speed (blue, shaded band between the two) and for the design optimized at \(w_0 = \SI{\WindRef}{\meter\per\second}\) (vertical gray line) and held fixed (black, dashed).
     The lines remain taut at all wind speeds (minimum tension at least \SI{\SweepMinTension}{\kilo\newton}); at high wind speeds, the fixed design has the larger maximum tension, up to \(\SweepMaxTensionIncrease\%\) more than the re-optimized one.}
   \label{fig:parameterized_optimization_tension}
 \end{figure}
@@ -121,14 +133,18 @@ Furthermore, the minimum line tension remains above \SI{\SweepMinTension}{\kilo\
 \begin{figure}[htb]
   \centering
   \includegraphics{figs/optimization_wind_sweep_params.pdf}
-  \caption{Optimal design \(\Theta = (\ell, I, b, \Delta\phi)\) as a function of the reference wind speed \(w_0\), each parameter normalized by its maximum over the range (vertical grey line: the reference speed \(w_0 = \SI{\WindRef}{\meter\per\second}\)).
+  \caption{Optimal design \(\Theta = (\ell, I, b, \Delta\phi)\) as a function of the reference wind speed \(w_0\), each parameter normalized by its maximum over the range (vertical gray line: the reference speed \(w_0 = \SI{\WindRef}{\meter\per\second}\)).
     The braking coefficient \(b\) of the generator grows steadily with the wind, whereas the length \(\ell\) of the lines, the inertia \(I\) of the arm and the half-width \(\Delta\phi\) of the eight decrease slowly; the power laws fitted along this sweep are given in the text.}
   % At this level of operation and despite relatively strong changes in the environmental parameter, the braking coefficient of the arm behaves linearly with respect to wind speed.
   \label{fig:parameterized_optimization_params}
 \end{figure}
 
-The half-height \(\Delta\theta\) of the eight, held fixed in the optimization, is varied in Figure~\ref{fig:opt-dtheta}, with \(\Theta\) either held at the optimum or re-optimized at each angle.
-It is not a design variable of the optimization: the re-optimized power increases as \(\Delta\theta\) decreases from \(\DthetaMax^\circ\) to the nominal angle, while the curvature of the trajectory at the lobe tips grows like \(1/\Delta\theta^2\) (Section~\ref{sec:opt-curvature}), so that an optimization over \(\Delta\theta\) would trade power for ever sharper turns, which the model, a point mass on a prescribed path, does not penalize.
+The half-height \(\Delta\theta\) of the eight is held fixed in the optimization, and we now verify a posteriori that this choice does not hinder the design.
+Figure~\ref{fig:opt-dtheta} shows the effect of \(\Delta\theta\) on the power, on the tension of the lines and on the acceleration of the kite, with \(\Theta\) either held at the optimum or re-optimized at each angle.
+With \(\Theta\) re-optimized, the power decreases as \(\Delta\theta\) increases above the nominal angle.
+Below it, the gain is small: at \(\DthetaLow^\circ\), the re-optimized power is only \(\DthetaLowGain\%\) above its nominal value, whereas the maximum acceleration of the kite is \(\DthetaLowAcc\) times larger.
+The maximum tension at this angle is \SI{\DthetaLowTension}{\kilo\newton}, against \SI{\TensionMaxOpt}{\kilo\newton} at the nominal angle, a small change.
+Adding \(\Delta\theta\) to the design parameters would thus bring little power and lead to a less realistic solution, with ever sharper turns that the model, a point mass on a prescribed path, does not penalize.
 
 \subsection{Curvature of the kite trajectory} \label{sec:opt-curvature}
 
@@ -136,13 +152,13 @@ Besides power, a design has to be compatible with the flight of the kite: the tu
 We therefore derive upper bounds on the curvature \(\kappa\) of this curve; the computations and proofs are given in Appendix~\ref{app:curv}.
 
 % \paragraph{Setting.}
-Recall that the kite position is \(\vb r = r\,\vu r(\tau)\), where \(\vu r\) is the spherical eight \eqref{eq:sphere_Model_Deriv}--\eqref{eq:traject_Model_Deriv}, a closed curve on the unit sphere with \(0<\theta_0-\Delta\theta\) and \(\theta_0+\Delta\theta<\pi\) (the model of Section~\ref{sec:model} further assumes \(\theta_0+\Delta\theta<\pi/2\), which keeps the kite above the ground; the curvature results below only need the weaker condition), and where \(r\) solves the line-length constraint:
+Recall that the kite position is \(\vb r = r\,\vu r(\tau)\), where \(\vu r\) is the spherical figure-eight \eqref{eq:sphere_Model_Deriv}--\eqref{eq:traject_Model_Deriv}, a closed curve on the unit sphere with \(0<\theta_0-\Delta\theta\) and \(\theta_0+\Delta\theta<\pi\) (the model of Section~\ref{sec:model} further assumes \(\theta_0+\Delta\theta<\pi/2\), which keeps the kite above the ground; the curvature results below only need the weaker condition), and where \(r\) solves the line-length constraint:
 \begin{equation}
     r = p + \sqrt{p^2+\ell^2-a^2}, \qquad p = a\,\chi , \qquad \chi  = \sin\theta\cos(\phi-\alpha),
 \end{equation}
 so that \(\ell-a\le r\le\ell+a\), and \(r\equiv\ell\) when \(a=0\).
 We write \(\eta = a/\ell\) and \(\eta' = a/\sqrt{\ell^2-a^2}\).
-The kite trajectory is drawn on the \emph{cone} \(\mathscr C = \{r\,\vu r(\tau) : r>0,\ \tau\in\mathbf{S}^1\}\), the conical hull of the spherical eight.
+The kite trajectory is drawn on the cone \(\mathscr C = \{r\,\vu r(\tau) : r>0,\ \tau\in\mathbf{S}^1\}\), that is the figure-eight cone of Section~\ref{sec:model-geometry}.
 Along a periodic orbit with \(\dot\tau\ne0\), the arm angle is a function \(\alpha(\tau)\), and the curvature \(\kappa = \norm{\vb r'\times\vb r''}/\norm{\vb r'}^3\) of the space curve depends only on the curve, through its parametrization by \(\tau\), and not on the time law \(\tau(t)\): \(\kappa(t) = \kappa(\tau(t))\).
 It depends on \(\ell\), \(\Delta\theta\), \(\Delta\phi\), \(\theta_0\), \(a\), and on the arm law through \(\alpha,\alpha',\alpha''\); for \(a=0\), only on \(\ell,\Delta\theta,\Delta\phi,\theta_0\).
 
@@ -168,7 +184,7 @@ For \(a=0\), the trajectory lies on the sphere of radius \(\ell\), the cone unro
 \end{equation}
 with equality at the inflection points of the eight, which exist on each lobe.
 In particular, the floor \(1/\ell\) comes from the trajectory drawn on the cone, the cone itself being flat along its generators.
-Large curvature is produced where the spherical eight turns sharply, \emph{i.e.} where \(v\) is small compared with the bending of the eight: at the lobe tips \(\tau=\pi/2,3\pi/2\) for a wide eight (\(\Delta\theta\) small compared with \(\Delta\phi\sin\theta_0\)), and at the bottom and top \(\tau=\pi/4,3\pi/4\) of the lobes for a tall eight.
+Large curvature is produced where the spherical figure-eight turns sharply, \emph{i.e.} where \(v\) is small compared with the bending of the eight: at the lobe tips \(\tau=\pi/2,3\pi/2\) for a wide eight (\(\Delta\theta\) small compared with \(\Delta\phi\sin\theta_0\)), and at the bottom and top \(\tau=\pi/4,3\pi/4\) of the lobes for a tall eight.
 Indeed, exactly,
 \begin{equation}
     \kappa_g(\pi/2) = \frac{\Delta\phi\sin\theta_0}{4\Delta\theta^2}, \qquad
@@ -200,19 +216,17 @@ This value at the tip is exact: it follows from the formulas above, with no appr
 The sharpest turn may lie away from the tips: sampling \(\tau\) on a fine grid gives \(\max_\tau\ell\kappa\simeq\CurvMaxK\), reached at \(\tau\simeq\CurvMaxTau\) and, by symmetry, at \(\tau+\pi\); the smallest radius of curvature of the trajectory is thus about \(\ell/\CurvMaxK\), \emph{i.e.} about \SI{\CurvMaxRadius}{\meter} for the optimized length \(\ell=\SI{\EllOpt}{\meter}\).
 For \(a>0\), see the a posteriori check above.
 
-These radii, \SI{\CurvMaxRadius}{\meter} without the arm and \SI{\CurvArmRadius}{\meter} with it, are of the order of the size of a kite of area \(S\) (Table~\ref{tab:params}), and along the optimized cycle the acceleration of the kite reaches \SI{\AccMaxOpt}{\meter\per\square\second}, about \(\AccMaxOptG\,g\), against \SI{\AccMaxInit}{\meter\per\square\second} for the initial design (Table~\ref{tab:parameter_comparison}).
+These radii, \SI{\CurvMaxRadius}{\meter} without the arm and \SI{\CurvArmRadius}{\meter} with it, are of the order of the size of a kite of area \(S\) (Table~\ref{tab:params}), and along the optimized cycle the acceleration of the kite reaches \SI{\AccMaxOpt}{\meter\per\square\second}, about \(\AccMaxOptG\,g\), against \SI{\AccMaxInit}{\meter\per\square\second} for the initial design (Table~\ref{tab:opt_results}).
 Such turns are at or beyond what a kite can fly: the optimum is a result of the model, a point mass on a prescribed path, and a constraint on the curvature, or on \(\Delta\phi\) and \(\Delta\theta\), would be needed to make it a flyable design.
-
-
-\input{tables/table4}
 
 
 \begin{figure}[htb]
     \centering
         \includegraphics{figs/optimization_dtheta.pdf}
-    \caption{Average power (left, normalized by its value \(P^*\) at the nominal \(\Delta\theta=\DthetaFixed^\circ\)) and min--max line tension (right) as \(\Delta\theta\) varies, with \(\Theta\) held at the optimum (points) and re-optimized at each angle (line with triangles, shaded envelope).
+    \caption{Average power (left, normalized by its value \(P^*\) at the nominal \(\Delta\theta=\DthetaFixed^\circ\)), min--max line tension (middle) and maximum acceleration of the kite (right) as \(\Delta\theta\) varies, with \(\Theta\) held at the optimum (points) and re-optimized at each angle (lines, with triangles on the left and right panels and a shaded envelope in the middle).
     \(\Theta\) is re-optimized by continuation from the nominal angle, in warm-started steps of at most \SI{\DthetaStep}{\degree}; \DthetaBelow.
-    With \(\Theta\) held, the power peaks at the nominal angle and loses \SI{\DthetaFixedLoss}{\percent} at \(\DthetaMax^\circ\); re-optimized, it decreases steadily above the nominal angle and loses \SI{\DthetaOptLoss}{\percent} at \(\DthetaMax^\circ\).}
+    With \(\Theta\) held, the power peaks at the nominal angle and loses \SI{\DthetaFixedLoss}{\percent} at \(\DthetaMax^\circ\); re-optimized, it decreases steadily above the nominal angle and loses \SI{\DthetaOptLoss}{\percent} at \(\DthetaMax^\circ\).
+    At \(\DthetaLow^\circ\), the re-optimized design gains \(\DthetaLowGain\%\) of power, but the maximum acceleration is multiplied by \(\DthetaLowAcc\).}
     \label{fig:opt-dtheta}
 \end{figure}
 

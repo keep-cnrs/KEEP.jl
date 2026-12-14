@@ -16,7 +16,7 @@ using KEEP.TorqueFunction: torque_function
 
 Plots.gr()
 
-# The downwind/centre equilibrium (~(5.0°, 5.7°) of tab:equilibria), used as the
+# The downwind/center equilibrium (~(5.0°, 5.7°) of tab:equilibria), used as the
 # common shooting seed for the two pumping cycles.
 equilibrium_seed(v; τ_hint=deg2rad(5.7)) = SteadyState.steady_state(τ_hint, v; orientation=Val(:same))
 

@@ -65,7 +65,7 @@ function param_table(p)
         Parameter(:I, "I", "Arm inertia", raw"\kg\square\meter", nothing),
         Parameter(:ρ_a, raw"\rho_a", "Air density", raw"\kg\per\cubic\meter", nothing),
         Parameter(:d_l, raw"d_\ell", "Line diameter", raw"\meter", nothing),
-        Parameter(:S, "S", "Kite surface", raw"\square\meter", nothing),
+        Parameter(:S, "S", "Kite surface area", raw"\square\meter", nothing),
         Parameter(:C_L, "C_L", "Kite lift coefficient", "", nothing),
         Parameter(:C_D, "C_D", "Kite drag coefficient", "", "C_L / $(round(Int, p.C_L / p.C_D))"),
         # the key is unused when the value is given (last field)
@@ -79,11 +79,11 @@ function param_table(p)
         Parameter(:w0, "w_0", "Wind reference speed", raw"\meter\per\second", nothing),
         Parameter(:b, "b", "Arm braking coefficient",
             raw"\newton\meter\second\per\degree", f"{p.b / rad2deg(1):.4g}"),  # 4 digits: fixed point b = I ω
-        Parameter(:θ0, raw"\theta_0", "Lemniscate mean polar angle",
+        Parameter(:θ0, raw"\theta_0", "Mean polar angle of the eight",
             raw"\degree", f"{rad2deg(p.θ0):.0f}"),
-        Parameter(:Δθ, raw"\Delta\theta", "Lemniscate polar half-height",
+        Parameter(:Δθ, raw"\Delta\theta", "Polar half-height of the eight",
             raw"\degree", f"{rad2deg(p.Δθ):.0f}"),
-        Parameter(:Δφ, raw"\Delta\phi", "Lemniscate azimuthal half-width",
+        Parameter(:Δφ, raw"\Delta\phi", "Azimuthal half-width of the eight",
             raw"\degree", f"{rad2deg(p.Δφ):.0f}"),
     ]
 
@@ -238,7 +238,7 @@ function plot_convergence_panel(p, dτ, color; q0, indices, tf=50, ntrace=5, leg
 
     plt = plot(; yscale=:log10, xlim=(0, n_max), xticks=0:2:100,
         ylim=(1e-16, 1e2), yticks=10.0 .^ (0:-3:-16),
-        xlabel=f"""Lemniscate revolutions, D(τ) {dτ>0 ? ">" : "<"} 0""",
+        xlabel=f"""Laps of the eight, D(τ) {dτ>0 ? ">" : "<"} 0""",
     )
 
     perturbed_params = (; ls=:dot, lw=2, alpha=0.4, c=:gray, label="Perturbed trajectories")
@@ -440,7 +440,7 @@ function equilibria_table(pairs)
             push!(λs, fmt_complex(λ[k]))
             k += abs(imag(λ[k])) < 1e-8 ? 1 : 2
         end
-        arm, zone = p.down ? "downwind" : "upwind", p.center ? "centre" : "tip"
+        arm, zone = p.down ? "downwind" : "upwind", p.center ? "center" : "tip"
         α, τ = rad2deg(p.q[1]), rad2deg(rem2pi(p.q[2], RoundDown))
         ev = join(λs, raw",\ ")
         "    $arm & $zone & \$($(f"{α:.1f}"), $(f"{τ:.1f}"))\$ & \$$ev\$ & $(p.nunstable) \\\\"
@@ -448,7 +448,7 @@ function equilibria_table(pairs)
     return raw"""
 \begin{table}[htb]
 \centering
-\caption{Equilibria of the system for the parameters of Table~\ref{tab:params}, by pairs exchanged by the symmetry~\eqref{eq:symmetry}: one representative \((\alpha, \tau)\) of each pair (in degrees, \(0 \leq \tau < 180\)), eigenvalues of the Jacobian of \(f\) (in \si{\per\second}) and number of eigenvalues with positive real part. All the equilibria lie on the fold curves (arm and lines in the same vertical plane), with the arm pointing downwind or upwind and the kite near the centre or near a tip of the eight. All are unstable: the most unstable eigenvalue, real at the centre and complex at the tips, moves the kite along the eight, and the upwind equilibria have one more, slow, unstable eigenvalue, a mode of the arm.}
+\caption{Equilibria of the system for the parameters of Table~\ref{tab:params}, by pairs exchanged by the symmetry~\eqref{eq:symmetry}: one representative \((\alpha, \tau)\) of each pair (in degrees, \(0 \leq \tau < 180\)), eigenvalues of the Jacobian of \(f\) (in \si{\per\second}) and number of eigenvalues with positive real part. All the equilibria lie on the fold curves (arm and lines in the same vertical plane), with the arm pointing downwind or upwind and the kite near the center or near a tip of the eight. All are unstable: the most unstable eigenvalue, real at the center and complex at the tips, moves the kite along the eight, and the upwind equilibria have one more, slow, unstable eigenvalue, a mode of the arm.}
 \label{tab:equilibria}
 \begin{tabular}{l l c l c}
     \toprule
@@ -490,7 +490,7 @@ function run_analysis(; fast::Bool=false)
 
     #! format: off
     my_theme = (;
-        downwind        = (; c=plot_color(:grey, 0.08)),
+        downwind        = (; c=plot_color(:gray, 0.08)),
         upwind          = (; c=plot_color(:red, 0.08)),
         streamlines     = (; c=:black, alpha=0.7, lw=default(:lw) / 6),
         heads           = (; c=:black, alpha=0.5, lw=0),
@@ -647,7 +647,7 @@ function run_analysis(; fast::Bool=false)
     plot!([NaN], [NaN], c=2, label="D(τ) < 0")
     plot!([0], [26])
     c, δ = compute_lens(lc_p, lc_m, 2.6, 3)  # lens focus phase τ was set by hand
-    lens!([c[1] - δ, c[1] + δ], [c[2] - δ, c[2] + δ], inset=(1, bbox(0.3, 0.05, 0.3, 0.4)), lw=1.5, lc=:grey)
+    lens!([c[1] - δ, c[1] + δ], [c[2] - δ, c[2] + δ], inset=(1, bbox(0.3, 0.05, 0.3, 0.4)), lw=1.5, lc=:gray)
     l = plot!().inset_subplots[1]
     xticks_ = (c[1]-δ):δ:(c[1]+δ)
     yticks_ = (c[2]-δ):δ:(c[2]+δ)
@@ -665,10 +665,10 @@ function run_analysis(; fast::Bool=false)
     armmax = maximum(p -> p.arm, pairs)
     claim(armmax < 2e-3, "the dominant unstable mode of every equilibrium moves the kite, the arm hardly (< 0.2 %)"; armmax)
     claim(all(p -> p.kc > 0, pairs), "the velocity term ∂τ̈/∂τ̇ is positive at every equilibrium"; kc=getproperty.(pairs, :kc))
-    claim(all(p -> p.center ? p.ka > 0 : p.ka < 0, pairs), "the position term ∂τ̈/∂τ is positive at the centre, negative at the tips";
+    claim(all(p -> p.center ? p.ka > 0 : p.ka < 0, pairs), "the position term ∂τ̈/∂τ is positive at the center, negative at the tips";
         ka=getproperty.(pairs, :ka))
     claim(all(p -> p.kc > 2sqrt(abs(p.ka)), filter(p -> p.center, pairs)),
-        "at the centre the velocity term dominates the position term (rate ≫ √a)")
+        "at the center the velocity term dominates the position term (rate ≫ √a)")
     kiterr = maximum(p -> p.kiterr, pairs)
     claim(kiterr < 0.01, "the kite-only model gives the dominant eigenvalue to within 1 %"; kiterr)
     pend = [pendulum_rate(p.q, vbp, p0) for p in pairs]
@@ -727,6 +727,11 @@ function run_analysis(; fast::Bool=false)
     # "the two above": each cycle of the inventory is one of lc_p, lc_m (same period and power)
     claim(all(lc -> any(ref -> abs(lc.t[end] - ref.T) < 1e-4 * ref.T && abs(lc.u[end][end] / lc.t[end] - ref.P) < 1e-4 * ref.P, cyc), lcs),
         "the cycles of the inventory are the two cycles from x0±")
+    # "less than a millisecond" (introduction): one period, integrated at the tolerance of the section
+    one_period() = PM4.integrate(lc_p.u[1], lc_p.t[end], vbp)
+    one_period()
+    t_period = minimum(@elapsed(one_period()) for _ in 1:200)
+    claim(t_period < 1e-3, "one period is integrated in less than a millisecond"; t_period)
     sci(x) = (e = floor(Int, log10(x)); f"{x / exp10(e):.1f} \\times 10^{{{e}}}")
     expo(x) = "10^{$(ceil(Int, log10(x)))}"
     # numbers quoted in the text of the analysis section (`tables/numbers_optimization.tex` belongs

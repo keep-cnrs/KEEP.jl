@@ -1,5 +1,5 @@
 # Section 1 figures: the spindle torus of the possible kite positions, and the
-# parametrisation of the eight in tau.
+# parametrization of the eight in tau.
 #
 #   arm tip  A(α) = a * (cos α, sin α, 0)
 #   kite     K(α, β) = A(α) + l * (cos β * (cos α, sin α, 0) + sin β * ẑ)
@@ -13,7 +13,7 @@ using LinearAlgebra: norm
 
 include(joinpath(@__DIR__, "helpers.jl"))
 
-function run_modelling(; fast::Bool=false)
+function run_modeling(; fast::Bool=false)
     ## Spindle torus
     a, l = 2, 3
 
@@ -96,7 +96,7 @@ function run_modelling(; fast::Bool=false)
         yticks=([-1, 0, 1], (raw"$θ_0 + Δθ$", raw"$θ = θ_0$", raw"$θ_0 - Δθ$"))
     )
 
-    plot!(φ.(τ), θ.(τ), c=:grey)
+    plot!(φ.(τ), θ.(τ), c=:gray)
 
     plot!(φ.([0, τ_φ]), θ.([τ_φ, τ_φ]), color=:black)
     annotate!(sum(φ.([0, τ_φ])) / 2, sum(θ.([τ_φ, τ_φ])) / 2 - 0.1, (raw"$Δφ$", ANNOTATIONFONTSIZE, :black, :top))
@@ -107,11 +107,11 @@ function run_modelling(; fast::Bool=false)
     quiver!([0], [0], quiver=([-dx], [dy]), c=down_col)
     annotate!(dx - 0.05, -dy - 0.25, (raw"$\dot{\tau} > 0$", ANNOTATIONFONTSIZE, :center, PALETTE[up_col]))
     annotate!(-dx + 0.05, dy + 0.25, (raw"$\dot{\tau} < 0$", ANNOTATIONFONTSIZE, :center, PALETTE[down_col]))
-    plot!(size=SIZE_HALF .* (2, 1), topmargin=1Plots.mm, leftmargin=5Plots.mm)  # full text width
+    plot!(size=SIZE_HALF .* (2, 1), topmargin=1Plots.mm, leftmargin=14Plots.mm)  # full text width
     append!(files, save_figure(current(), "eight_plot"))
     return files
 end
 
 if abspath(PROGRAM_FILE) == @__FILE__
-    run_modelling()
+    run_modeling()
 end

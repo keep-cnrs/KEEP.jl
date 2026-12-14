@@ -1,7 +1,7 @@
 \section{Curvature of the kite trajectory: computations and proofs} \label{app:curv}
 
 This appendix gathers the computations and proofs behind Section~\ref{sec:opt-curvature}, whose notation is used throughout, together with the geometric interpretation of the curvature formula, the constants of the upper bound~\eqref{eq:curv-bound} and its first-order expansion in the arm length.
-As in Section~\ref{sec:model}, primes denote derivatives with respect to \(\tau\), and the subscript \(s\) a derivative with respect to the arclength \(s\) of the spherical eight.
+As in Section~\ref{sec:model}, primes denote derivatives with respect to \(\tau\), and the subscript \(s\) a derivative with respect to the arclength \(s\) of the spherical figure-eight.
 
 % \paragraph{Radial distance.}
 From \(\norm{\vb r - \vb a}^2 = \ell^2\) with \(\vb r = r\,\vu r\), one gets \(r^2 - 2pr + a^2 - \ell^2 = 0\), where \(p = \vu r \vdot \vb a\).
@@ -56,10 +56,10 @@ Formula \eqref{eq:curv-formula} is the decomposition \(\kappa^2 = \kappa_n^2 + (
     \kappa_n = \frac{\kappa_g}{r}\sin^2\beta = \frac{\kappa_g}{r\,(1+u_s^2)}, \qquad \kappa_g^{\mathscr C} = \frac{1+u_s^2-u_{ss}}{r\,(1+u_s^2)^{3/2}},
 \end{equation}
 where \(\beta\) is the angle between the trajectory and the generator.
-The normal part is controlled by the curvature of the surface, \(\abs{\kappa_n}\le\abs{\kappa_g}/r\), and is entirely due to the bending of the spherical eight; the geodesic part is the curvature of the planar polar curve \(s\mapsto r(s)\) obtained by unrolling the cone, and is due to the variation of \(r=\norm{\vb r}\) along the cycle.
+The normal part is controlled by the curvature of the surface, \(\abs{\kappa_n}\le\abs{\kappa_g}/r\), and is entirely due to the bending of the spherical figure-eight; the geodesic part is the curvature of the planar polar curve \(s\mapsto r(s)\) obtained by unrolling the cone, and is due to the variation of \(r=\norm{\vb r}\) along the cycle.
 The surface therefore bounds \(\kappa\) from below only, by \(\abs{\kappa_n}\); this lower bound vanishes at the inflection points of the eight, where \(\kappa_g=0\), and it gives no upper bound.
 
-Parametrise \(\mathscr C\) by \(X(r,s) = r\,\vu r(s)\).
+Parametrize \(\mathscr C\) by \(X(r,s) = r\,\vu r(s)\).
 Then \(X_r = \vu r\), \(X_s = r\,\vu t\), the unit normal is \(\vu n\), and \(X_{rr} = 0\), \(X_{r s} = \vu t\), \(X_{s s} = r\,(-\vu r + \kappa_g\vu n)\).
 The fundamental forms are
 \begin{equation}

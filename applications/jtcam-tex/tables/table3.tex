@@ -1,9 +1,9 @@
 \begin{table}[htb]
 \centering
-\caption{Optimization at the reference wind speed \(w_0 = \SI{9}{\meter\per\second}\): design parameters \(\Theta\) (top) and characteristics of the limit cycle with \(\dot\tau > 0\) (bottom), for the initial guess (the parameters of Table~\ref{tab:params}, with \(b = I\omega\)) and for the solution found by Ipopt. The optimum has shorter lines, a much lighter arm, a smaller braking coefficient and a narrower eight; its cycle is faster and produces more power, with a higher line tension. The last row is the norm of the residual of the periodicity conditions of the recomputed cycle.}
+\caption{Optimization at the reference wind speed \(w_0 = \SI{9}{\meter\per\second}\): design parameters \(\Theta\) (top) and characteristics of the limit cycle with \(\dot\tau > 0\) (bottom), for the initial guess (the parameters of Table~\ref{tab:params}, whose braking coefficient satisfies the condition \(b = I\omega\) of the \acs{pto} estimate of Section~\ref{sec:1D-PTO}) and for the dynamic optimum found by Ipopt. The optimum has shorter lines, a much lighter arm, a smaller braking coefficient and a narrower eight; its cycle is faster and produces more power, with a higher line tension and a larger acceleration of the kite. The last row is the norm of the residual of the periodicity conditions~\eqref{eq:cycle-bvp} on the recomputed cycle.}
 \begin{tabular}{l S S}
     \toprule
-    {Symbol (Unit)} & {Initial Guess} & {Solution} \\
+    {Symbol (unit)} & {Initial guess (PTO)} & {Dynamic optimum} \\
     \midrule
     $\ell$ (\si{\meter}) & 31.0 & 27.0 \\ 
     $I$ (\si{\kilogram\meter\squared}) & 1300.0 & 351.6 \\ 
@@ -14,7 +14,9 @@
     Period (\si{\second}) & 2.83 & 0.95 \\ 
     Min line tension (\si{\kilo\newton}) & 3.36 & 5.75 \\ 
     Max line tension (\si{\kilo\newton}) & 8.86 & 10.83 \\ 
-    Norm of residual & {$<10^{-6}$} & {$<10^{-6}$} \\ 
+    Max kite speed (\si{\meter\per\second}) & 49.3 & 54.6 \\ 
+    Max kite acceleration (\si{\meter\per\square\second}) & 517 & 939 \\ 
+    Residual of periodicity & {$<10^{-6}$} & {$<10^{-6}$} \\ 
     \bottomrule
 \end{tabular}
 \label{tab:opt_results}
