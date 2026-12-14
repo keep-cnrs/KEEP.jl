@@ -30,7 +30,8 @@ We also assume that the kite flies along the eight at a constant speed \(V_k = \
 where \(G=C_L/C_D\) is the glide ratio of the kite.
 The value \(G = \GlideRef\) of Table~\ref{tab:params} comes from in situ tests of the kite team of ENSTA, unpublished, on a kite held immobile at the zenith.
 It is higher than the published values for kites with an inflatable leading edge: about \num{6} for a kite of \SI{50}{\square\meter} in static flight with its lines of \SI{60}{\meter} \parencite{Behrel2016JH}, and about \num{5} at most for a kite of \SI{25}{\square\meter} that carries its control unit \parencite{Oehler2019WES}.
-The kite that we consider has shorter lines and no airborne control unit, hence less drag; the effect of a lower glide ratio is given in Section~\ref{sec:opt-power}.
+The control unit of the latter adds drag, and the kite that we consider carries none.
+As our value remains above the published ones, the effect of a lower glide ratio is given in Section~\ref{sec:opt-power}.
 According to~\eqref{eq:sphere_Model_Deriv} and~\eqref{eq:traject_Model_Deriv}, the length \(L_8\) of the eight on the unit sphere is
 \begin{equation} \label{eq:L81_PTO}
     L_8=\int_0^{2\pi} \sqrt{\left[2 \, \Delta\theta\, \cos(2\tau)\right]^2+\sin^2(\theta_0 + \Delta\theta \sin(2\tau))\,\left[\Delta\phi\, \cos\tau\right]^2} \dd{\tau}.
@@ -109,7 +110,7 @@ With a safety factor of \(\ArmSafety\), its wall must be \SI{\ArmWall}{\milli\me
 For the generator, we take the order of magnitude of a commercial permanent magnet machine, the torque motor 1FW3281 of Siemens \parencite{Siemens1FW3}, with a rated torque of \SI{\GenTorque}{\newton\meter} at \num{\GenSpeed} revolutions per minute and a rotor of inertia \SI{\GenInertia}{\kilogram\meter\squared}.
 % rotor inertia: data sheet of 1FW3281-3EM65-6DP0 (same size); see GENERATOR in src/optimization.jl
 % TODO (PR #78): inertia of the gears and of the platform
-Driven through a gear train of ratio \num{\GenRatio}, it covers the torque and the speed of the optimized arms for all the wind speeds of Section~\ref{sec:opt-wind}, and its rotor adds \(\num{\GenRatio}^2\times\SI{\GenInertia}{\kilogram\meter\squared} \simeq \SI{\GenInertiaArm}{\kilogram\meter\squared}\) to the inertia of the arm.
+Driven through a gear train of ratio \num{\GenRatio}, it covers the root mean square torque and speed of the optimized arms for all the wind speeds of Section~\ref{sec:opt-wind}, and its rotor adds \(\num{\GenRatio}^2\times\SI{\GenInertia}{\kilogram\meter\squared} \simeq \SI{\GenInertiaArm}{\kilogram\meter\squared}\) to the inertia of the arm.
 We obtain \(I_{\min} = \SI{\PtoIMin}{\kilogram\meter\squared}\), which does not account for the gears, nor for the platform that the arm turns.
 For the parameters of Table~\ref{tab:params}, \(\varepsilon = \PtoEps\) at \(I_{\min}\), so that the amplitude constraint is active and the optimal design is given by~\eqref{eq:opti_b_I_PTO}.
 Its \ac{pto} per unit of surface area of the kite is

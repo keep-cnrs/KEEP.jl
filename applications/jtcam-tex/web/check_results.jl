@@ -20,12 +20,13 @@ const HOST_DEPENDENT = Dict(
     # committed run. Only require that the optimum is still reached.
     "MultiStartRef" => (a, b) -> all(b .>= 1),
     "MultiStartFail" => (a, b) -> true,
+    "MultiStartOther" => (a, b) -> true,
 )
 
-# text fragments of the Δθ sweep: they state how far the continuation below the nominal angle
-# goes, which depends on the host. Another wording is accepted; numbers are still compared
+# text fragments that depend on the host: other first-order points of the multi-start, and how
+# far the continuation of the Δθ sweep goes below the nominal angle. Another wording is accepted; numbers are still compared
 # when the wording is the same.
-const HOST_DEPENDENT_TEXT = ("DthetaBelow", "DthetaLowText", "DthetaLowCaption")
+const HOST_DEPENDENT_TEXT = ("MultiStartOther", "DthetaBelow", "DthetaLowText", "DthetaLowCaption")
 
 const NUM = r"[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?"
 

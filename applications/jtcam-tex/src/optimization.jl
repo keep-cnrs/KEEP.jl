@@ -332,6 +332,30 @@ function multistart(p_ref, lower, upper; iters=MAX_ITER, starts=MULTISTARTS)
 end
 
 """
+Optimization at the glide ratio `G` (drag coefficient changed, lift coefficient kept),
+started from the optimum `p_ref` and from the initial guess `p_start` of the paper; the best
+converged solve is kept, with its power `P` recomputed on the limit cycle. `Pfixed` is the
+power of the design `p_ref` at the same glide ratio. `P = NaN` if no solve converges.
+"""
+function glide_study(p_start, p_ref, lower, upper; G=GLIDE_LOW, iters=MAX_ITER)
+    with_glide(p) = (q = copy(p); q.C_D = q.C_L / G; q)
+    power(p) = try cycle_report(p).P catch; NaN end
+    best = (; p=with_glide(p_ref), P=NaN)
+    for p0 in (p_ref, p_start)
+        r = try
+            opt_step(with_glide(p0), SYMS, lower, upper; iters)
+        catch e
+            @warn "glide ratio $G: solve failed" exception = e
+            continue
+        end
+        r.status == :first_order || continue
+        P = power(r.p)
+        isfinite(P) && abs(P - r.P) < 1e-3 * P && !(P <= best.P) && (best = (; p=r.p, P))
+    end
+    return (; best..., Pfixed=power(with_glide(p_ref)))
+end
+
+"""
 Δθ sweep at the optimum: take the limit cycle at each absolute angle (in
 degrees) in `angles_deg` with Θ fixed. Starting from the equilibrium of the
 modified system perturbed by `dτ = 1` picks the same (dτ > 0) pumping cycle at
@@ -936,15 +960,17 @@ function numbers_tex(; p_start, p_ref, opt_iter, winds, sweep, dtheta, dtheta_op
     claim(s0.P < 0.55Ebound0 && s1.P < 0.55Ebound1, "the full model gives at most about half of the energy bound"; P0=s0.P, Ebound0, P1=s1.P, Ebound1)
     claim(1.8 < pto.pto * p_start.S / Ebound0 < 2.2, "the PTO estimate is about twice the energy bound"; Ppto=pto.pto * p_start.S, Ebound0)
     # lower glide ratio: the optimization is solved again
-    sG = cycle_report(glide.p)
     pG = copy(p_start); pG.C_D = pG.C_L / GLIDE_LOW
-    claim(glide.status == :first_order && abs(sG.P - glide.P) < 1e-3 * sG.P, "the optimization at the lower glide ratio converges"; glide.status, PG=sG.P)
-    claim(sG.P < s1.P, "a lower glide ratio gives less power"; PG=sG.P, P1=s1.P)
+    claim(isfinite(glide.P), "the optimization at the lower glide ratio converges")
+    claim(glide.P < s1.P, "a lower glide ratio gives less power"; PG=glide.P, P1=s1.P)
+    claim(!(glide.P < glide.Pfixed * (1 - 1e-4)), "at the lower glide ratio, the re-optimized design is at least as good as the optimum held fixed"; glide.P, glide.Pfixed)
     claim(s1.Tmax > Fs, "the optimum exceeds the tension T_s S of the PTO estimate (no tension constraint)"; s1.Tmax, Fs)
     claim(s1.Tmax < 1.15 * Fs, "the optimum is only slightly past T_s S at the reference wind (within 15%)"; s1.Tmax, Fs)
     bnds = (l=L_BOUNDS, I=I_BOUNDS, b=B_BOUNDS, Δφ=DPHI_BOUNDS)
     claim(all(k -> bnds[k][1] * (1 + 1e-3) < getproperty(p_ref, k) < bnds[k][2] * (1 - 1e-3), SYMS),
         "the optimum lies strictly inside the box of Table opt_descr (no parameter on a bound)")
+    claim(all(k -> bnds[k][1] * (1 + 1e-3) < getproperty(glide.p, k) < bnds[k][2] * (1 - 1e-3), SYMS),
+        "the optimum at the lower glide ratio lies strictly inside the box"; Θ=collect(glide.p[SYMS]))
     # landscape (caption of fig:opt-landscape): maximum at the optimum, most sensitive to ℓ,
     # almost insensitive to b
     lmin = [minimum(y) for y in land.ys]
@@ -957,12 +983,12 @@ function numbers_tex(; p_start, p_ref, opt_iter, winds, sweep, dtheta, dtheta_op
         P=getproperty.(ms, :P))
     claim(nref >= 1, "the paper's start reaches the optimum of Table 5")
     other = nother == 0 ? nothing : ms[findfirst(r -> r.kind == :other, ms)]
-    onbound(r) = join([TEX[k][1] for (i, k) in enumerate(SYMS)
-                       if isapprox(r.p[k], (i == 1 ? first(L_BOUNDS) : i == 2 ? first(I_BOUNDS) : i == 3 ? first(B_BOUNDS) : first(DPHI_BOUNDS)); rtol=1e-3)], " and ")
+    onbound(r) = join([TEX[k][1] * (side == 1 ? " on its lower bound" : " on its upper bound")
+                       for k in SYMS for side in 1:2 if isapprox(r.p[k], bnds[k][side]; rtol=1e-3)], " and ")
     msother = other === nothing ? "none of them reaches another first-order point" :
               "$(nother == 1 ? "one" : string(nother)) of them reach$(nother == 1 ? "es" : "") another first-order point, " *
               "with \\(\\ell = \\SI{" * r1(other.p.l) * "}{\\meter}\\), \\(I = \\SI{" * string(round(Int, other.p.I)) *
-              "}{\\kilogram\\meter\\squared}\\)" * (isempty(onbound(other)) ? "" : " (" * onbound(other) * (occursin(" and ", onbound(other)) ? " on their lower bounds)" : " on its lower bound)")) *
+              "}{\\kilogram\\meter\\squared}\\)" * (isempty(onbound(other)) ? "" : " (" * onbound(other) * ")") *
               " and a power of \\SI{" * r2(other.P / 1000) * "}{\\kilo\\watt}"
     sciq(x) = (e = floor(Int, log10(x)); f"{x / exp10(e):.1f} \\times 10^{{{e}}}")  # math mode
     macros = [
@@ -1011,7 +1037,7 @@ function numbers_tex(; p_start, p_ref, opt_iter, winds, sweep, dtheta, dtheta_op
         "ArmInertia" => string(round(Int, ARM_SIZING.I)), "ExtraMass" => string(round(Int, EXTRA_MASS)),
         "GenInertia" => r2(GENERATOR.J), "GenRatio" => string(GENERATOR.ratio), "GenInertiaArm" => string(round(Int, GENERATOR_INERTIA)),
         "GenTorque" => string(round(Int, GENERATOR.M)), "GenSpeed" => string(round(Int, GENERATOR.n)),
-        "GlideLow" => string(GLIDE_LOW), "PowerOptGlideLow" => r2(sG.P / 1000), "PowerGlideLoss" => string(round(Int, 100 * (1 - sG.P / s1.P))),
+        "GlideLow" => string(GLIDE_LOW), "PowerOptGlideLow" => r2(glide.P / 1000), "PowerGlideLoss" => f"{100 * (1 - glide.P / s1.P):.0f}",
         "PtoKitePowerGlideLow" => r1(pto_estimate(pG).pto * pG.S / 1000), "EnergyBoundGlideLow" => string(round(Int, energy_bound(pG) / 1000)),
         "ArmYield" => string(round(Int, ARM_SIZING.σy / 1e6)), "ArmDiameter" => string(round(Int, 1000ARM_SIZING.D)),
         "ArmWall" => r1(1000ARM_SIZING.wall), "ArmMass" => string(round(Int, ARM_SIZING.m)),
@@ -1278,7 +1304,7 @@ function run_optimization(; fast::Bool=false)
     LANDSCAPE = landscape(p_ref, SYMS; lower, upper, npoints=fast ? 5 : 21)
     #endregion
     @info "opt: reference with the glide ratio $(GLIDE_LOW)"
-    glide = opt_step(let p = copy(p_ref); p.C_D = p.C_L / GLIDE_LOW; p end, SYMS, lower, upper; iters=it_ref)
+    glide = glide_study(p_start, p_ref, lower, upper; iters=it_ref)
     @info "opt: multi-start of the reference optimization"
     ms = multistart(p_ref, lower, upper; iters=it_ref, starts=fast ? MULTISTARTS[1:2] : MULTISTARTS)
 
