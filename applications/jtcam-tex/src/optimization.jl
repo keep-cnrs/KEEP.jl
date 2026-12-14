@@ -63,14 +63,17 @@ function arm_inertia_min(Tmax; a, SF=2.0, σy=276e6, ρ=2700.0, D=0.25)
     m = ρ * π / 4 * (D^2 - d^2) * a
     return (; I=m * a^2 / 3, m, wall=(D - d) / 2, W, Tmax, SF, σy, D)
 end
-# Lower bound of I: the arm withstands the largest line tension of the wind sweep, about
-# 34 kN at 15 m/s (checked by a claim in `numbers_tex`).
-const ARM_SIZING = arm_inertia_min(34e3; a=PMP.build_para().a)
+const PTO_TS = 1000.0                         # max wing loading T_s (N/m²) of the PTO estimate
+# Lower bound of I: the arm withstands the maximum line tension T_max = T_s S of the PTO
+# estimate. The tension exceeds T_max in strong winds (the optimization does not constrain
+# it): `numbers_tex` checks that the arms of the wind sweep withstand it all the same.
+const ARM_SIZING = let p = PMP.build_para()
+    arm_inertia_min(PTO_TS * p.S; a=p.a)
+end
 # No upper bound: extra mass is allowed if it buys power.
 const I_BOUNDS = (round(ARM_SIZING.I), 1.0e6)  # arm inertia I (kg m²)
 const DPHI_BOUNDS = deg2rad.((10.0, 90.0))   # fixed shape box, in radians
 const DTHETA_RANGE = (2.0, 20.0)              # Δθ sweep, in degrees
-const PTO_TS = 1000.0                         # max wing loading T_s (N/m²) of the PTO estimate
 # Starting designs (ℓ, I, b, Δφ) of the multi-start of the reference optimization (ℓ in m,
 # I in kg m², b in N m s/deg or :fixedpoint for b = Iω, Δφ in deg): the paper's start,
 # then designs spread over the box (shorter or longer lines, lighter or heavier arm).
@@ -172,6 +175,8 @@ there: it is a different branch. Each wind speed therefore tries its starts in
 order (the reference, then the neighboring wind's optimum with its cycle states
 as Ipopt's initial guess), keeps the best of them, and stops as soon as one
 beats the fixed curve; if none does, the point is kept and a warning is emitted.
+If no start converges, the optimum is followed from the neighbor through the half
+step in wind speed; a point that still fails is an error if `strict`.
 The wide boxes make the objective multimodal, so no single start succeeds at
 every wind speed.
 
@@ -196,10 +201,11 @@ function wind_sweep(syms, p_ref, winds, lower, upper, i_ref; rtol=1e-3, iters=SW
         return ((p_ref, (;)), (from_theta(theta[j]), guess_of(j)), (p_ref, guess_of(j)))
     end
 
-    function solve!(i)
+    "Best converged optimum at wind speed `w` among the starts `cands`, or nothing."
+    function attempt(w, cands)
         best = nothing
-        for (p0, guess) in starts(i)
-            r = compute_results(:w0, winds[i];
+        for (p0, guess) in cands
+            r = compute_results(:w0, w;
                 syms, p0, p_fixed=p_ref, lower, upper, sense=SENSE, tol=TOL,
                 iters=iters, guess=guess)
             r === nothing && continue  # no cycle at the optimized parameters
@@ -208,6 +214,19 @@ function wind_sweep(syms, p_ref, winds, lower, upper, i_ref; rtol=1e-3, iters=SW
             # Keeping `p_ref` is always feasible, so the optimum cannot be below the
             # fixed curve: a converged point below it is another branch, try the next start.
             r[2].P >= r[1].P * (1 - rtol) && break
+        end
+        return best
+    end
+
+    function solve!(i)
+        best = attempt(winds[i], starts(i))
+        j = i < i_ref ? i + 1 : i - 1
+        if best === nothing && i != i_ref && isassigned(theta, j)
+            # No start converges: continuation from the neighbor through the half step.
+            wmid = (winds[i] + winds[j]) / 2
+            @info "    no start converges: continuation through $(wmid) m/s"
+            mid = attempt(wmid, starts(i))
+            mid === nothing || (best = attempt(winds[i], ((from_theta(mid[3]), warm_guess(mid[5])), (p_ref, warm_guess(mid[5])))))
         end
         best === nothing && return (ok[i] = false)
         no_opt[i], opt[i], theta[i], sols[i] = best[1], best[2], best[3], best[5]
@@ -225,7 +244,11 @@ function wind_sweep(syms, p_ref, winds, lower, upper, i_ref; rtol=1e-3, iters=SW
     end
     for i in eachindex(winds)
         ok[i] && continue
-        isassigned(opt, i) || (@warn "wind sweep at $(winds[i]) m/s: no converged re-optimization"; continue)
+        if !isassigned(opt, i)
+            strict && error("wind sweep at $(winds[i]) m/s: no converged re-optimization")
+            @warn "wind sweep at $(winds[i]) m/s: no converged re-optimization"
+            continue
+        end
         @warn "wind sweep at $(winds[i]) m/s: best re-optimization ($(round(opt[i].P / 1000; digits=3)) kW) does not beat the fixed parameters ($(round(no_opt[i].P / 1000; digits=3)) kW)"
     end
     return (; syms, no_opt, opt, theta)
@@ -540,12 +563,12 @@ function latex_tables(p_init, p_opt, lower, upper)
         raw"\begin{table}[htb]",
         raw"\centering",
         raw"\caption{Optimization at the reference wind speed \(w_0 = \SI{" * string(round(Int, WIND_REF)) * raw"}{\meter\per\second}\): design parameters \(\Theta\) (top) and characteristics of the limit cycle with \(\dot\tau > 0\) (bottom), " *
-            raw"for the initial guess (the parameters of Table~\ref{tab:params}, whose braking coefficient satisfies the condition \(b = I\omega\) of the \acs{pto} estimate of Section~\ref{sec:1D-PTO}) and for the dynamic optimum found by Ipopt. " *
+            raw"for the initial guess (the parameters of Table~\ref{tab:params}) and for the dynamic optimum found by Ipopt. " *
             raw"The optimum has shorter lines, a much lighter arm, a smaller braking coefficient and a narrower eight; its cycle is faster and produces more power, with a higher line tension and a larger acceleration of the kite. " *
             raw"The last row is the norm of the residual of the periodicity conditions~\eqref{eq:cycle-bvp} on the recomputed cycle.}",
         raw"\begin{tabular}{l S S}",
         raw"    \toprule",
-        "    {Symbol (unit)} & {Initial guess (PTO)} & {Dynamic optimum} \\\\",
+        "    {Symbol (unit)} & {Initial guess} & {Dynamic optimum} \\\\",
         raw"    \midrule",
         results_rows...,
         raw"    \bottomrule",
@@ -753,12 +776,12 @@ function pto_table(p)
         "\\begin{table}[htb]", "\\centering",
         "\\caption{Power take-off estimate of Section~\\ref{sec:1D-PTO} for the parameters of Table~\\ref{tab:params}, " *
         "with the maximum wing loading \\(T_s = \\SI{$(round(Int, PTO_TS))}{\\newton\\per\\square\\meter}\\) and the smallest inertia \\(I_{\\min}\\) of Table~\\ref{tab:opt_descr}. " *
-        "The length \\(L\\) of the eight is computed from the integral~\\eqref{eq:L81_PTO} (left) or from its estimate~\\eqref{eq:L81_PTO_approx} (right): the results differ by less than 1\\%, so that the estimate is enough. " *
+        "The length \\(L_8\\) of the eight is computed from the integral~\\eqref{eq:L81_PTO} (left) or from its estimate~\\eqref{eq:L81_PTO_approx} (right): the results differ by less than 1\\%, so that the estimate is enough. " *
         "Top: angular frequency \\(\\omega\\) of the kite, amplitude \\(C\\) of the torque of the lines, and optimal design, which has the smallest admissible inertia and a braking coefficient \\(b\\) set by the amplitude constraint \\(\\abs{\\alpha} \\le \\pi/2\\). " *
         "Bottom: the inertia above which this constraint is no longer active, where the power is \\(\\sqrt2\\) times smaller than its supremum \\(\\bar P_{\\max}\\).}",
         "\\label{tab:pto}",
         "\\begin{tabular}{l S S}", "    \\toprule",
-        "    & {\\(L\\) from~\\eqref{eq:L81_PTO}} & {\\(L\\) from~\\eqref{eq:L81_PTO_approx}} \\\\",
+        "    & {\\(L_8\\) from~\\eqref{eq:L81_PTO}} & {\\(L_8\\) from~\\eqref{eq:L81_PTO_approx}} \\\\",
         "    \\midrule",
         row("\\(\\omega\\) (\\si{\\radian\\per\\second})", c -> f"{c.ω:.3f}"),
         row("\\(C\\) (\\si{\\kilo\\newton\\meter})", c -> f"{c.C / 1000:.2f}"),
@@ -860,8 +883,10 @@ function numbers_tex(; p_start, p_ref, opt_iter, winds, sweep, dtheta, dtheta_op
     s_pto = cycle_report(p_pto)
     claim(s_pto.P < s0.P, "in the full model, the lightest arm of the PTO estimate gives less power than the initial guess"; s_pto, s0)
     fq0, fq1 = floquet(p_start), floquet(p_ref)
-    # the arm of the lower bound of I withstands every tension of the sweep
-    claim(maximum(x -> x.Tmax, [o; fx]) <= ARM_SIZING.Tmax, "the arm is sized for the largest tension of the sweep")
+    # the arms of the sweep (the lightest one) withstand its largest tension
+    Isweep, Tsweep = minimum(par(:I)), maximum(x -> x.Tmax, [o; fx])
+    Ineed = arm_inertia_min(Tsweep; a=p_start.a).I
+    claim(Isweep > Ineed, "the arms of the sweep withstand the largest tension of the sweep"; Isweep, Ineed, Tsweep)
     claim(fq1.μ < 1 && fq1.err < 1e-6, "the optimized cycle is attracting"; fq1)
     claim(fq1.μ > fq0.μ, "the optimized cycle is less strongly attracting than the initial one"; fq0, fq1)
     # §2 against §4: the 1D estimate is an upper bound of the power of the full model
@@ -888,7 +913,7 @@ function numbers_tex(; p_start, p_ref, opt_iter, winds, sweep, dtheta, dtheta_op
     msother = other === nothing ? "none of them reaches another first-order point" :
               "$(nother == 1 ? "one" : string(nother)) of them reach$(nother == 1 ? "es" : "") another first-order point, " *
               "with \\(\\ell = \\SI{" * r1(other.p.l) * "}{\\meter}\\), \\(I = \\SI{" * string(round(Int, other.p.I)) *
-              "}{\\kilogram\\meter\\squared}\\)" * (isempty(onbound(other)) ? "" : " (" * onbound(other) * " on their lower bounds)") *
+              "}{\\kilogram\\meter\\squared}\\)" * (isempty(onbound(other)) ? "" : " (" * onbound(other) * (occursin(" and ", onbound(other)) ? " on their lower bounds)" : " on its lower bound)")) *
               " and a power of \\SI{" * r2(other.P / 1000) * "}{\\kilo\\watt}"
     sciq(x) = (e = floor(Int, log10(x)); f"{x / exp10(e):.1f} \\times 10^{{{e}}}")  # math mode
     macros = [
@@ -929,7 +954,7 @@ function numbers_tex(; p_start, p_ref, opt_iter, winds, sweep, dtheta, dtheta_op
         "PtoIMin" => string(round(Int, pto.I)), "PtoIHalfTurn" => string(round(Int, pto.Iref)),
         "PtoIThreshold" => string(round(Int, pto.Iseq)), "PtoEps" => f"{pto.ε:.3f}",
         "PtoPowerInit" => r1(pto_optimum(p_start.I; C=pto.C, ω=pto.ω).P / 1000),
-        "ArmTension" => string(round(Int, ARM_SIZING.Tmax / 1000)), "ArmSafety" => string(round(Int, ARM_SIZING.SF)),
+        "ArmSweepInertia" => string(round(Int, Ineed)), "SweepInertiaMin" => string(floor(Int, Isweep)), "ArmSafety" => string(round(Int, ARM_SIZING.SF)),
         "ArmYield" => string(round(Int, ARM_SIZING.σy / 1e6)), "ArmDiameter" => string(round(Int, 1000ARM_SIZING.D)),
         "ArmWall" => r1(1000ARM_SIZING.wall), "ArmMass" => string(round(Int, ARM_SIZING.m)),
         "FloquetInit" => sciq(fq0.μ), "FloquetOpt" => sciq(fq1.μ),

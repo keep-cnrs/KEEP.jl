@@ -7,15 +7,12 @@ We use the notation of Section~\ref{sec:model-geometry}: \(p = \vu r\vdot\vb a\)
 \end{equation}
 with \(\nabla^2 r\) the Hessian of \(r(\alpha,\tau)\).
 The force \(\vb F = \vb F_a + \vb F_g\) depends on \((\vq, \dq)\) only.
-
-% \paragraph{Three identities.}
+We use three identities.
 \begin{enumerate}
     \item \(\hat{\boldsymbol{\ell}}\vdot\vu r = R/\ell\), since \(\ell\hat{\boldsymbol{\ell}}\vdot\vu r = r - p = R\).
     \item \(r_\alpha = (a\ell/R)\,\lambda\): indeed \(\pdv*{p}{\alpha} = a\,\vu r\vdot(\vu z\times\vu a)\), \(\vu r\vdot(\vu z\times\vu a) = \ell\lambda/r\) by~\eqref{eq:lever-arm}, and \(\dv*{r}{p} = r/R\). So \(r_\alpha\) vanishes on the fold curves at the same rate as \(\lambda\).
     \item \(r_\tau = (r/R)\,a\,\vu a\vdot\vu r'\) and, as \(\vu r\vdot\vu r' = 0\), \(\hat{\boldsymbol{\ell}}\vdot\vu r' = -(a/\ell)\,\vu a\vdot\vu r' = -R\,r_\tau/(r\ell)\).
 \end{enumerate}
-
-% \paragraph{The three scalar equations.}
 With \(\vb r = r\vu r(\tau)\), \(\vu r\vdot\vu r' = 0\) and \(\vu r\vdot\vu r'' = -v^2\),
 \begin{align}
     \ddot{\vb r}\vdot\vu r &= r_\alpha\ddot\alpha + r_\tau\ddot\tau + \dq\vdot\nabla^2 r\,\dq - r v^2\dot\tau^2, \\
@@ -30,7 +27,6 @@ The projections of~\eqref{eq:newton_kite} onto \(\vu r\) and \(\vu r'\), with \(
     I\ddot\alpha - a\lambda F_\ell &= T(\dot\alpha). \label{eq:A}
 \end{align}
 
-% \paragraph{Regular form.}
 Substituting~\eqref{eq:ddalpha}, that is~\eqref{eq:A} solved for \(\ddot\alpha\), into~\eqref{eq:K1}, and using the second identity, \(m r_\alpha a\lambda/I = m a^2\ell\lambda^2/(IR)\), gives~\eqref{eq:eom_regular} with
 \begin{equation}
     N(\vq) = \mqty(m r_\tau & \dfrac{R}{\ell} + \dfrac{m a^2\ell\lambda^2}{IR} \\ m r v^2 & \hat{\boldsymbol{\ell}}\vdot\vu r'),

@@ -2,12 +2,12 @@
 #
 #   julia --project=applications/jtcam-tex applications/jtcam-tex/main.jl [sections...] [--fast]
 #
-# sections: modeling, 10d, analysis, optimization (default: all of them).
+# sections: modeling, analysis, optimization (default: all of them).
 # --fast: reduced iteration limits and grids, to test the workflow quickly
 #         (the figures and tables are then NOT the ones of the paper).
 ENV["GKSwstype"] = get(ENV, "GKSwstype", "100")  # headless GR
 
-const SECTIONS = ["modeling", "10d", "analysis", "optimization"]
+const SECTIONS = ["modeling", "analysis", "optimization"]
 
 function main(args=ARGS)
     fast = "--fast" in args
@@ -17,7 +17,6 @@ function main(args=ARGS)
     isempty(unknown) || error("unknown section(s): $(join(unknown, ", ")); expected $(join(SECTIONS, ", "))")
     # section name => (source file, entry function)
     entry = Dict("modeling" => ("modeling.jl", :run_modeling),
-        "10d" => ("numerics_10d.jl", :run_10d),
         "analysis" => ("analysis.jl", :run_analysis),
         "optimization" => ("optimization.jl", :run_optimization))
     for name in SECTIONS

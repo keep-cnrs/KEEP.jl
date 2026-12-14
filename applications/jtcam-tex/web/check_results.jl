@@ -20,8 +20,6 @@ const HOST_DEPENDENT = Dict(
     # committed run. Only require that the optimum is still reached.
     "MultiStartRef" => (a, b) -> all(b .>= 1),
     "MultiStartFail" => (a, b) -> true,
-    # ratio of two run times (projection callback of the 10D model)
-    "CallbackSlowdown" => (a, b) -> all(b .> 1),
 )
 
 # text fragments of the Δθ sweep: they state how far the continuation below the nominal angle

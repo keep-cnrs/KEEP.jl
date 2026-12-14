@@ -1,184 +1,44 @@
-\section{Curvature of the kite trajectory: computations and proofs} \label{app:curv}
+\section{Curvature of the kite trajectory: proofs} \label{app:curv}
 
-This appendix gathers the computations and proofs behind Section~\ref{sec:opt-curvature}, whose notation is used throughout, together with the geometric interpretation of the curvature formula, the constants of the upper bound~\eqref{eq:curv-bound} and its first-order expansion in the arm length.
-As in Section~\ref{sec:model}, primes denote derivatives with respect to \(\tau\), and the subscript \(s\) a derivative with respect to the arclength \(s\) of the spherical figure-eight.
+We use the notation of Section~\ref{sec:opt-curvature}: a prime denotes a derivative with respect to \(\tau\), and the subscript \(s\) a derivative with respect to the arclength of the eight, with unit tangent \(\vu t = \vu r_s\) and normal \(\vu n = \vu r\times\vu t\), so that \(\vu t_s = -\vu r + \kappa_g\vu n\).
+The geodesic curvature \(\kappa_g = \det(\vu r,\vu r',\vu r'')/v^3\) of the eight satisfies
+\begin{equation}
+    v^3\kappa_g = \sin\theta\,(\theta'\phi'' - \theta''\phi') + \cos\theta\,\phi'\,(2\theta'^2 + \sin^2\theta\,\phi'^2),
+\end{equation}
+which, with~\eqref{eq:traject_Model_Deriv} and \(4\cos^2\tau - \cos2\tau = 2+\cos2\tau\), gives~\eqref{eq:curv-kg}, and the value at \(\tau=\pi/2\), where \(v = 2\Delta\theta\).
+If \(\theta_0\ne\pi/2\), it takes opposite signs at \(\tau=0\) and \(\tau=\pi\), hence vanishes on each lobe, and the minimum of \(\kappa = \sqrt{1+\kappa_g^2}/\ell\) for \(a=0\) is \(1/\ell\).
+Parametrize the cone by \(X(r,s) = r\,\vu r(s)\).
+Then \(X_r = \vu r\), \(X_s = r\,\vu t\), \(X_{rr} = 0\), \(X_{rs} = \vu t\) and \(X_{ss} = r\,(-\vu r+\kappa_g\vu n)\), so that the fundamental forms are
+\begin{equation}
+    \mathrm{I} = \dd r^2 + r^2\dd s^2, \qquad \mathrm{II} = r\,\kappa_g\,\dd s^2.
+\end{equation}
+The principal curvatures are thus \(0\) along the generators and \(\kappa_g/r\) across them, and, as \(\mathrm I\) is the Euclidean metric in the polar coordinates \((r,s)\), the cone unrolls onto the plane.
+For the trajectory \(s\mapsto(r(s),s)\), the normal curvature is \(\mathrm{II}/\mathrm{I}\) evaluated on \(\vb r_s\), by Meusnier's theorem, and the geodesic curvature, which is intrinsic, is that of the plane curve of polar equation \(r(s)\):
+\begin{equation}
+    \kappa_n = \frac{r\,\kappa_g}{r^2+r_s^2}, \qquad
+    \kappa_g^{\mathscr C} = \frac{r^2+2r_s^2-r\,r_{ss}}{(r^2+r_s^2)^{3/2}}.
+\end{equation}
+With \(r_s = r\,u_s\) and \(r_{ss} = r\,(u_{ss}+u_s^2)\), this is~\eqref{eq:curv-formula}.
 
-% \paragraph{Radial distance.}
-From \(\norm{\vb r - \vb a}^2 = \ell^2\) with \(\vb r = r\,\vu r\), one gets \(r^2 - 2pr + a^2 - \ell^2 = 0\), where \(p = \vu r \vdot \vb a\).
-Since \(a<\ell\), the roots have opposite signs, and the positive one is \(r = p + R\), \(R = \sqrt{p^2+\ell^2-a^2}\).
-As \(r\) increases with \(p\in[-a,a]\), \(\ell-a\le r\le\ell+a\).
-Moreover \(\dv*{r}{p} = 1 + p/R = r/R\), so that, with \(u = \ln r\),
-\begin{equation}
-    u_p = \frac1R, \qquad u_{pp} = -\frac{p}{R^3}, \qquad R \ge \sqrt{\ell^2-a^2}.
-\end{equation}
-
-% \paragraph{Spherical eight.}
-With \(\vu e_\theta, \vu e_\phi\) the coordinate unit vectors,
-\begin{equation}
-\begin{split}
-    \vu r' &= \theta'\,\vu e_\theta + \sin\theta\,\phi'\,\vu e_\phi, \\
-    \vu r'' &= -(\theta'^2 + \sin^2\theta\,\phi'^2)\,\vu r + (\theta'' - \sin\theta\cos\theta\,\phi'^2)\,\vu e_\theta + (\sin\theta\,\phi'' + 2\cos\theta\,\theta'\phi')\,\vu e_\phi.
-\end{split}
-\end{equation}
-Hence \(v^2 = \theta'^2 + \sin^2\theta\,\phi'^2\), and \(\kappa_g = \det(\vu r, \vu r', \vu r'')/v^3\) gives
-\begin{equation}
-    v^3\kappa_g = \sin\theta\,(\theta'\phi'' - \theta''\phi') + \cos\theta\,\phi'\,(2\theta'^2 + \sin^2\theta\,\phi'^2).
-\end{equation}
-With \(\theta' = 2\Delta\theta\cos2\tau\), \(\theta'' = -4\Delta\theta\sin2\tau\), \(\phi' = \Delta\phi\cos\tau\) and \(\phi'' = -\Delta\phi\sin\tau\), one has
-\begin{equation}
-    \theta'\phi'' - \theta''\phi' = -2\Delta\theta\Delta\phi\cos2\tau\sin\tau + 4\Delta\theta\Delta\phi\sin2\tau\cos\tau = 2\Delta\theta\Delta\phi\sin\tau\,(2+\cos2\tau),
-\end{equation}
-since \(4\cos^2\tau - \cos2\tau = 2 + \cos2\tau\), and \(2\theta'^2 = 8\Delta\theta^2\cos^22\tau\), which gives the stated \(v^2\) and \(\kappa_g\).
-Since \(\cos\tau\) and \(\cos2\tau\) do not vanish simultaneously, \(v>0\).
-At \(\tau=\pi/2\): \(\theta=\theta_0\), \(v = 2\Delta\theta\), and \(\kappa_g = \Delta\phi\sin\theta_0/(4\Delta\theta^2)\).
-At \(\tau = 3\pi/4\): \(\theta = \theta_0-\Delta\theta\), \(\cos2\tau=0\), \(v = \Delta\phi\sin(\theta_0-\Delta\theta)/\sqrt2\), which gives the stated value.
-
-% \paragraph{Curvature formula.}
-To obtain \eqref{eq:curv-formula}, work in the frame \((\vu r, \vu t, \vu n)\); using \(\vu r_s = \vu t\) and \(\vu t_s = -\vu r + \kappa_g\vu n\),
-\begin{equation}
-    \vb r_s = r_s\,\vu r + r\,\vu t, \qquad
-    \vb r_{s s} = (r_{s s} - r)\,\vu r + 2r_s\,\vu t + r\kappa_g\,\vu n .
-\end{equation}
-Then \(\norm{\vb r_s}^2 = r^2 + r_s^2\) and
-\begin{equation}
-    \norm{\vb r_s \times \vb r_{s s}}^2 = r^2\kappa_g^2\,(r^2 + r_s^2) + (r^2 + 2r_s^2 - r\,r_{s s})^2 .
-\end{equation}
-With \(r_s = r\,u_s\) and \(r_{s s} = r\,(u_{s s} + u_s^2)\), this gives \(\norm{\vb r_s}^2 = r^2(1+u_s^2)\) and
-\begin{equation}
-    \norm{\vb r_s \times \vb r_{s s}}^2 = r^4\bigl[\kappa_g^2(1+u_s^2) + (1+u_s^2 - u_{s s})^2\bigr],
-\end{equation}
-and \(\kappa = \norm{\vb r_s\times\vb r_{s s}}/\norm{\vb r_s}^3\) is \eqref{eq:curv-formula}.
-
-% \paragraph{Decomposition on the cone.}
-The cone \(\mathscr C\) is a developable surface, with principal curvatures \(0\) along the generators and \(\kappa_g/r\) across them.
-Formula \eqref{eq:curv-formula} is the decomposition \(\kappa^2 = \kappa_n^2 + (\kappa_g^{\mathscr C})^2\) of the curvature of a curve drawn on \(\mathscr C\) into its normal and geodesic parts:
-\begin{equation}
-    \kappa_n = \frac{\kappa_g}{r}\sin^2\beta = \frac{\kappa_g}{r\,(1+u_s^2)}, \qquad \kappa_g^{\mathscr C} = \frac{1+u_s^2-u_{ss}}{r\,(1+u_s^2)^{3/2}},
-\end{equation}
-where \(\beta\) is the angle between the trajectory and the generator.
-The normal part is controlled by the curvature of the surface, \(\abs{\kappa_n}\le\abs{\kappa_g}/r\), and is entirely due to the bending of the spherical figure-eight; the geodesic part is the curvature of the planar polar curve \(s\mapsto r(s)\) obtained by unrolling the cone, and is due to the variation of \(r=\norm{\vb r}\) along the cycle.
-The surface therefore bounds \(\kappa\) from below only, by \(\abs{\kappa_n}\); this lower bound vanishes at the inflection points of the eight, where \(\kappa_g=0\), and it gives no upper bound.
-
-Parametrize \(\mathscr C\) by \(X(r,s) = r\,\vu r(s)\).
-Then \(X_r = \vu r\), \(X_s = r\,\vu t\), the unit normal is \(\vu n\), and \(X_{rr} = 0\), \(X_{r s} = \vu t\), \(X_{s s} = r\,(-\vu r + \kappa_g\vu n)\).
-The fundamental forms are
-\begin{equation}
-    \mathrm{I} = \dd r^2 + r^2\dd s^2, \qquad \mathrm{II} = r\,\kappa_g\,\dd s^2,
-\end{equation}
-so the principal curvatures are \(0\) (direction \(\vu r\)) and \(\kappa_g/r\) (direction \(\vu t\)), and the Gauss curvature vanishes.
-Since \(\mathrm I\) is the Euclidean metric in polar coordinates \((r,s)\), the map \((r,s)\mapsto(r\cos s, r\sin s)\) is a local isometry onto the plane (the development of the cone).
-For the trajectory \(s\mapsto(r(s),s)\), by Meusnier's theorem,
-\begin{equation}
-    \kappa_n = \frac{\mathrm{II}(\vb r_s,\vb r_s)}{\mathrm{I}(\vb r_s,\vb r_s)} = \frac{r\kappa_g}{r^2 + r_s^2} = \frac{\kappa_g}{r\,(1+u_s^2)},
-\end{equation}
-with \(\sin^2\beta = r^2/(r^2+r_s^2)\) for the angle \(\beta\) between \(\vb r_s\) and \(\vu r\).
-The geodesic curvature is intrinsic, hence equal to the curvature of the developed planar curve given in polar form by \(r(s)\), namely
-\begin{equation}
-    \frac{r^2 + 2r_s^2 - r\,r_{s s}}{(r^2+r_s^2)^{3/2}} = \frac{1 + u_s^2 - u_{s s}}{r\,(1+u_s^2)^{3/2}}.
-\end{equation}
-Their squares add up to \eqref{eq:curv-formula}.
-For \(a=0\), \(r\equiv\ell\), \(u_s = u_{s s} = 0\), and the developed curve is the circle of radius \(\ell\).
-
-% \paragraph{Arm-free lower bound.}
-For \(a=0\), \(\kappa = \sqrt{1+\kappa_g^2}/\ell \ge 1/\ell\).
-At \(\tau=0\) (\(\theta = \theta_0\), \(\sin\tau=0\), \(\cos\tau=1\)) the numerator of \(\kappa_g\) equals \(\Delta\phi\cos\theta_0\,(8\Delta\theta^2 + \Delta\phi^2\sin^2\theta_0)\), and at \(\tau=\pi\) its opposite.
-If \(\theta_0\ne\pi/2\), these have opposite signs, so by continuity \(\kappa_g\) vanishes on \((0,\pi)\), and likewise on \((\pi,2\pi)\); if \(\theta_0 = \pi/2\), it vanishes at \(\tau = 0,\pi\).
-Hence \(\min\kappa = 1/\ell\).
-
-% \paragraph{Constants of the upper bound.}
-The constants of the upper bound~\eqref{eq:curv-bound} are defined as follows.
-Consider a box of parameters: let \(\ell\ge\ell_->a\), \(\Delta\theta\in[\Delta\theta_-,\Delta\theta_+]\), \(\Delta\phi\in[\Delta\phi_-,\Delta\phi_+]\) with \(\Delta\theta_->0\), \(\Delta\phi_->0\), and \(\theta_0\in[\theta_{0-},\theta_{0+}]\) with \(\mathscr J = [\theta_{0-}-\Delta\theta_+,\ \theta_{0+}+\Delta\theta_+]\subset(0,\pi)\).
-Set
-\begin{equation}
-    s_- = \min_{\mathscr J}\sin, \qquad s_+ = \max_{\mathscr J}\sin, \qquad c_+ = \max_{\mathscr J}\abs{\cos},
-\end{equation}
-\begin{equation}
-    v_* = \begin{cases}
-        2\Delta\theta_- & \text{if } s_-\Delta\phi_-\ge4\Delta\theta_-, \\[2pt]
-        s_-\Delta\phi_-\sqrt{\dfrac12 - \dfrac{s_-^2\Delta\phi_-^2}{64\,\Delta\theta_-^2}} & \text{otherwise,}
-    \end{cases}
-    \qquad
-    \bar\kappa_g = \frac{2\sqrt2\,s_+\,\Delta\theta_+\Delta\phi_+}{v_*^3} + \frac{2c_+}{s_-}.
-\end{equation}
-Let the arm law satisfy \(\abs{\alpha'}\le A_1\) and \(\abs{\alpha''}\le A_2\), and set
+For the upper bound~\eqref{eq:curv-bound}, let \(\mathscr J = [\theta_{0-}-\Delta\theta_+,\,\theta_{0+}+\Delta\theta_+]\subset(0,\pi)\), let \(s_-\) and \(s_+\) be the minimum and the maximum of \(\sin\) on \(\mathscr J\), \(c_+\) the maximum of \(\abs{\cos}\), \(\varpi = s_-\Delta\phi_-\) and \(\hat\eta = a/\sqrt{\ell_-^2-a^2}\).
+The constants are
 \begin{equation} \label{eq:curv-constants}
 \begin{split}
+    &v_* = 2\Delta\theta_- \ \text{ if } \varpi\ge4\Delta\theta_-, \qquad
+    v_* = \varpi\sqrt{\frac12 - \frac{\varpi^2}{64\,\Delta\theta_-^2}} \ \text{ otherwise}, \\
+    &\bar\kappa_g = \frac{2\sqrt2\,s_+\,\Delta\theta_+\Delta\phi_+}{v_*^3} + \frac{2c_+}{s_-}, \qquad
+    U = \hat\eta\,\frac{\Upsilon_2 + \hat\eta^2\,\Upsilon_1^2}{v_*^2} + \hat\eta\,\frac{\Upsilon_1V_1}{v_*^3}, \\
     &\Upsilon_1 = 2\Delta\theta_+ + \Delta\phi_+ + A_1, \qquad \Upsilon_2 = \Upsilon_1^2 + 4\Delta\theta_+ + \Delta\phi_+ + A_2, \\
-    &V_1 = 4\Delta\theta_+ + \Delta\phi_+ + \tfrac12\Delta\phi_+^2 + 4\Delta\theta_+\Delta\phi_+, \qquad
-    U = \eta'\,\frac{\Upsilon_2 + \eta'^2\,\Upsilon_1^2}{v_*^2} + \eta'\,\frac{\Upsilon_1V_1}{v_*^3}.
+    &V_1 = 4\Delta\theta_+ + \Delta\phi_+ + \tfrac12\Delta\phi_+^2 + 4\Delta\theta_+\Delta\phi_+.
 \end{split}
 \end{equation}
-The bound degenerates only when \(\Delta\theta_-\to0\), \(\Delta\phi_-\to0\), or \(\mathscr J\) reaches a pole, which is unavoidable by the exact values at the tip and at the top of the lobes given in Section~\ref{sec:opt-curvature}; and, when \(a>0\), the bound on \(\alpha''\) cannot be dispensed with, since \(u_{ss}\), which contains \(\alpha''\) linearly, enters \eqref{eq:curv-formula} through \(\abs{1+u_s^2-u_{ss}}\).
-
-% \paragraph{Upper bound, step 1: lower bound on the speed.}
-We prove \(v\ge v_*\) on the box.
-Put \(x = \cos^2\tau\in[0,1]\), \(\delta = \Delta\theta_-\), \(\varpi = s_-\Delta\phi_-\).
-Since \(\cos^22\tau = (2x-1)^2\) and both terms of \(v^2\) are nondecreasing in \(\Delta\theta\), \(\Delta\phi\) and \(\sin\theta\ge s_-\),
-\begin{equation}
-    v^2 \ge q(x) = 4\delta^2(2x-1)^2 + \varpi^2 x .
-\end{equation}
-The convex quadratic \(q\) is minimal at \(x^* = \tfrac12 - \varpi^2/(32\delta^2) < 1\).
-If \(\varpi\ge4\delta\), then \(x^*\le0\) and \(\min_{[0,1]}q = q(0) = 4\delta^2\).
-Otherwise \(x^*\in(0,1)\), \(2x^*-1 = -\varpi^2/(16\delta^2)\), and
-\begin{equation}
-    q(x^*) = \frac{\varpi^4}{64\delta^2} + \frac{\varpi^2}2 - \frac{\varpi^4}{32\delta^2} = \frac{\varpi^2}2 - \frac{\varpi^4}{64\delta^2},
-\end{equation}
-which is \(v_*^2\).
-
-% \paragraph{Upper bound, step 2: bound on the geodesic curvature of the eight.}
-We prove \(\abs{\kappa_g}\le\bar\kappa_g\) on the box.
-With \(y = \sin\tau\), \(\abs{\sin\tau}\,(2+\cos2\tau) = \abs{y}\,(3-2y^2)\le\sqrt2\) on \([-1,1]\) (maximum at \(y^2 = 1/2\)).
-Also \(8\Delta\theta^2\cos^22\tau + \Delta\phi^2\sin^2\theta\cos^2\tau\le2v^2\).
-Hence
-\begin{equation}
-    \abs{\kappa_g} \le \frac{2\sqrt2\,s_+\,\Delta\theta\Delta\phi}{v^3} + \frac{2c_+\,\Delta\phi\,\abs{\cos\tau}}{v},
-\end{equation}
-and \(v\ge\Delta\phi\sin\theta\,\abs{\cos\tau}\ge s_-\Delta\phi\,\abs{\cos\tau}\) bounds the last term by \(2c_+/s_-\); the first is at most \(2\sqrt2\,s_+\Delta\theta_+\Delta\phi_+/v_*^3\) by the lower bound \(v\ge v_*\).
-
-% \paragraph{Upper bound, step 3: reduction to the second derivative of \(u\).}
-With \(y = u_s^2\ge0\) and \(\xi  = u_{s s}\), \(\kappa_g^2(1+y)/(1+y)^3\le\kappa_g^2\) and
-\begin{equation}
-    \frac{(1+y-\xi)^2}{(1+y)^3} \le \frac{(1+y+\abs{\xi})^2}{(1+y)^3} = \frac{\bigl(1+\abs{\xi}/(1+y)\bigr)^2}{1+y} \le (1+\abs{\xi})^2,
-\end{equation}
-so that \(r\kappa\le\sqrt{\kappa_g^2 + (1+\abs{u_{s s}})^2}\), and \(r\ge\ell-a\ge\ell_--a\).
-
-% \paragraph{Upper bound, step 4: bound on \(u_{s s}\).}
-We show \(\abs{u_{s s}}\le U\).
-Write \(p = a\,\chi \) with \(\chi  = \sin\theta\cos\psi\), \(\psi = \phi-\alpha\).
-Then
-\begin{equation}
-\begin{split}
-    \chi ' &= \cos\theta\,\theta'\cos\psi - \sin\theta\sin\psi\,\psi', \\
-    \chi '' &= -\sin\theta\,\theta'^2\cos\psi + \cos\theta\,\theta''\cos\psi - 2\cos\theta\,\theta'\psi'\sin\psi - \sin\theta\cos\psi\,\psi'^2 - \sin\theta\sin\psi\,\psi'' ,
-\end{split}
-\end{equation}
-and with \(\abs{\theta'}\le2\Delta\theta_+\), \(\abs{\theta''}\le4\Delta\theta_+\), \(\abs{\psi'}\le\Delta\phi_++A_1\), \(\abs{\psi''}\le\Delta\phi_++A_2\), we get \(\abs{\chi '}\le\abs{\theta'}+\abs{\psi'}\le\Upsilon_1\) and \(\abs{\chi ''}\le(\abs{\theta'}+\abs{\psi'})^2 + \abs{\theta''} + \abs{\psi''}\le\Upsilon_2\).
-Using \(u_p = 1/R\) and \(u_{pp} = -p/R^3\), \(u' = u_p\,a \chi '\) and \(u'' = u_p\,a \chi '' + u_{pp}\,a^2\chi '^2\), so that
-\begin{equation}
-    \abs{u'}\le\eta'\,\Upsilon_1, \qquad \abs{u''}\le\eta'\,\Upsilon_2 + \eta'^3\,\Upsilon_1^2 .
-\end{equation}
-Next, \(v' = (\vu r'\vdot\vu r'')/v = \vu t\vdot\vu r''\) is bounded by the tangential part of \(\vu r''\) computed above:
-\begin{equation}
-    \abs{v'}\le\abs{\theta''} + \tfrac12\phi'^2 + \abs{\phi''} + 2\abs{\theta'}\abs{\phi'}\le V_1 .
-\end{equation}
-Finally \(\abs{u_{s s}}\le\abs{u''}/v^2 + \abs{u'}\abs{v'}/v^3\), and \(v\ge v_*\) gives \(U\).
-
-% \paragraph{Conclusion of the upper bound.}
-Combining the bounds on \(\kappa_g\), on \(r\kappa\) and on \(u_{s s}\), \(\kappa\le\sqrt{\bar\kappa_g^2 + (1+U)^2}/r\le\sqrt{\bar\kappa_g^2 + (1+U)^2}/(\ell_--a)\).
-For \(a=0\), \(U=0\) and \(r=\ell\ge\ell_-\), and the lower bound was proved above.
-As \(\eta' = \eta/\sqrt{1-\eta^2}\), \(U = O(\eta)\).
-
-% \paragraph{Expansion for small arm length.}
-With \(Q = \sqrt{1+\kappa_g^2}\), for a fixed eight and a fixed arm law with bounded \(\alpha',\alpha''\),
-\begin{equation} \label{eq:curv-first-order}
-    \ell\,\kappa = Q\,(1-\eta \chi ) - \eta\,\frac{\chi _{ss}}{Q} + O(\eta^2)
-\end{equation}
-uniformly in \(\tau\): the arm rescales the arm-free curvature by \(\ell/r\) and adds the contribution of the second derivative of \(\chi \) (hence of \(\alpha''\)) along the eight.
-We prove it.
-From the expression of \(r\), \(r = \ell\bigl(\eta \chi  + \sqrt{1-\eta^2+\eta^2\chi ^2}\bigr)\), so that \(u = \ln\ell + \eta \chi  + O(\eta^2)\) and \(1/r = (1-\eta \chi )/\ell + O(\eta^2)\), with \(O(\eta^2)\) remainders whose first two \(\tau\)-derivatives are \(O(\eta^2)\) when \(\alpha'\), \(\alpha''\) are bounded.
-Since \(v\ge v_*>0\), \(u_s = O(\eta)\) and \(u_{s s} = \eta\,\chi _{s s} + O(\eta^2)\) uniformly.
-Then \eqref{eq:curv-formula} gives
-\begin{equation}
-    r\kappa = \sqrt{\kappa_g^2 + (1-u_{s s})^2} + O(\eta^2) = Q - \eta\,\frac{\chi _{s s}}{Q} + O(\eta^2),
-\end{equation}
-and multiplying by \(\ell/r\) yields \eqref{eq:curv-first-order}.
+The proof has four steps.
+First, \(v\ge v_*\): with \(x = \cos^2\tau\), \(v^2 \ge 4\Delta\theta_-^2(2x-1)^2 + \varpi^2x\), and \(v_*^2\) is the minimum of this convex quadratic polynomial on \([0,1]\), reached at \(x=0\) in the first case and at \(x = 1/2-\varpi^2/(32\Delta\theta_-^2)\) in the second.
+Second, \(\abs{\kappa_g}\le\bar\kappa_g\): in~\eqref{eq:curv-kg}, \(\abs{\sin\tau}(2+\cos2\tau)\le\sqrt2\), the last bracket is at most \(2v^2\), and \(v\ge s_-\Delta\phi\,\abs{\cos\tau}\).
+Third, by~\eqref{eq:curv-formula}, and since \(u_s^2\ge0\), \(r\kappa\le\sqrt{\kappa_g^2+(1+\abs{u_{ss}})^2}\), where \(r\ge\ell_--a\).
+Fourth, \(\abs{u_{ss}}\le U\).
+Indeed, write \(p = a\chi\) in~\eqref{eq:radial-quadratic}, with \(\chi = \sin\theta\cos(\phi-\alpha)\).
+The bounds on \(\theta'\), \(\theta''\), \(\phi'\), \(\phi''\), \(\alpha'\) and \(\alpha''\) give \(\abs{\chi'}\le\Upsilon_1\) and \(\abs{\chi''}\le\Upsilon_2\).
+By~\eqref{eq:radial}, \(\dv*{u}{p} = 1/R\) and \(\dv*[2]{u}{p} = -p/R^3\) with \(R\ge\sqrt{\ell_-^2-a^2}\), hence \(\abs{u'}\le\hat\eta\Upsilon_1\) and \(\abs{u''}\le\hat\eta\Upsilon_2+\hat\eta^3\Upsilon_1^2\).
+As \(\abs{v'} = \abs{\vu t\vdot\vu r''}\le V_1\) and \(u_{ss} = u''/v^2 - u'v'/v^3\), the bound follows.
+The second derivative of the angle of the arm cannot be dispensed with, since \(u_{ss}\) contains \(\alpha''\) linearly.

@@ -2,8 +2,8 @@
 
 This section describes the dynamics of the four-dimensional system \(\dot{\vb x} = f(\vb x)\) of Section~\ref{sec:model-eom} for one set of parameters, the one of Table~\ref{tab:params}.
 The inertia of the arm is \(I = \SI{1300}{\kilogram\meter\squared}\), the initial guess of the optimization of Section~\ref{sec:optimization}: the results of this section describe the device before optimization, which the optimized design of Section~\ref{sec:optimization} is compared with.
-At this inertia, the braking coefficient \(b\) satisfies the condition~\eqref{pto_optimality_constraint}, \(b = I\omega\), that maximizes the average power~\eqref{eq:power_PTO} of the decoupled model for a given inertia \(I\), where \(\omega = 2\pi/T\) is now the angular frequency of the limit cycle of the full system with \(\dot\tau > 0\) (see Section~\ref{sec:analysis-cycles}) rather than the estimate~\eqref{eq:Omega_PTO}.
-As the period \(T\) depends on \(b\), this condition is a fixed-point equation, solved by iterating \(b \leftarrow 2\pi I/T(b)\).
+At this inertia, the braking coefficient \(b\) satisfies the condition~\eqref{pto_optimality_constraint}, \(b = I\omega\), that maximizes the average power of the decoupled model of Section~\ref{sec:1D-PTO} for a given inertia \(I\), where \(\omega = 2\pi/t_f\) is now the angular frequency of the limit cycle of the full system with \(\dot\tau > 0\) (see Section~\ref{sec:analysis-cycles}) rather than the estimate~\eqref{eq:Omega_PTO}.
+As the period \(t_f\) depends on \(b\), this condition is a fixed-point equation, solved by iterating \(b \leftarrow 2\pi I/t_f(b)\).
 % Units: the state and the parameters are in physical units (s, rad, rad/s); the code
 % (PointMassPara.build_vbpara) only rescales the parameters internally, with a, m and w0 kept physical.
 All the trajectories are integrated with the order-9 Verner method \parencite{Verner2010}, as implemented in DifferentialEquations.jl \parencite{rackauckas2017differentialequations}, with absolute and relative tolerances \(\IntTol\) unless specified otherwise.
@@ -23,7 +23,6 @@ The equilibria therefore lie on the fold curves, which are nullclines of \(\ddot
 Along each fold curve, the equilibria are the zeros of the single function \(g_\pm(\tau) = \ddot\tau(\vq(\tau), 0)\), with \(\vq(\tau) = (\phi(\tau), \tau)\) or \((\phi(\tau)+\pi, \tau)\); by~\eqref{eq:K1}--\eqref{eq:K2} with \(\lambda = 0\), they are the configurations where the weight and the aerodynamic force are balanced by the tension of the lines and the reaction of the cone.
 They are bracketed by the sign changes of \(g_\pm\) on a grid of \(\FoldGrid\) values of \(\tau\), and refined by a scalar root finder; the same \(\EqCount\) equilibria are found by a nonlinear solver on the full system~\eqref{eq:equilibria} started from \(\EqSeeds\) values of \(\tau\) on each fold curve and completed by symmetry.
 Their tensions, given by~\eqref{eq:eom_regular}, lie between \SI{\EqTensionMin}{\newton} and \SI{\EqTensionMax}{\newton}.
-
 The solutions of~\eqref{eq:equilibria} lie at the intersections of the nullclines of \(\ddot\alpha\) and of \(\ddot\tau\), shown in Fig.~\ref{fig:equilibria-phase-space}: the nullclines of \(\ddot\tau\) cross the torus \(\mathbf{T}^2\) of configurations horizontally, those of \(\ddot\alpha\) vertically, and they meet at \(\EqCount\) points.
 The symmetry~\eqref{eq:symmetry} maps an equilibrium \((\alpha, \tau)\) onto the equilibrium \((-\alpha, \tau + \pi)\), with the kite on the other side of the plane of the wind, so that the equilibria come in pairs.
 They realize the eight combinations of three binary features: the arm points downwind or upwind; the kite is near the center of the eight or near one of its tips; it is on the left or on the right of the plane of the wind.
@@ -98,16 +97,15 @@ Let \(\varphi^t\) be the flow of \(f\), and \(\Delta t(\vb x) = \min\{t > 0 \mid
     \mathscr{P} : \vb x \in \Sigma \mapsto \varphi^{\Delta t(\vb x)}(\vb x) \in \Sigma,
 \end{equation}
 where, since \(\tau = 0\) on \(\Sigma\), a point of \(\Sigma\) is given by its other three coordinates \((\alpha, \dot\alpha, \dot\tau)\), so that \(\mathscr{P}\) is a map of three variables.
-A periodic orbit with one lap per period is a fixed point of \(\mathscr{P}\); equivalently, its initial state \(\vb x(0) = (\alpha_0, 0, \dot\alpha_0, \dot\tau_0)\) and its period \(T\) solve the boundary value problem
+A periodic orbit with one lap per period is a fixed point of \(\mathscr{P}\); equivalently, its initial state \(\vb x(0) = (\alpha_0, 0, \dot\alpha_0, \dot\tau_0)\) and its period \(t_f\) solve the boundary value problem
 \begin{equation} \label{eq:cycle-bvp}
-    \vb x(T) = \vb x(0) + (0, \pm 2\pi, 0, 0), \qquad \dot{\vb x} = f(\vb x),
+    \vb x(t_f) = \vb x(0) + (0, \pm 2\pi, 0, 0), \qquad \dot{\vb x} = f(\vb x),
 \end{equation}
-four equations for the four unknowns \((\alpha_0, \dot\alpha_0, \dot\tau_0, T)\), the sign being that of \(\dot\tau_0\).
+four equations for the four unknowns \((\alpha_0, \dot\alpha_0, \dot\tau_0, t_f)\), the sign being that of \(\dot\tau_0\).
 The crossings of \(\Sigma\) are located during the integration by an event function (the continuous callbacks of DifferentialEquations.jl) and evaluated on the dense output of the integrator.
 A limit cycle is computed in two steps: the trajectory from the equilibrium-seeded state \(\vb x_0^\pm\) is integrated until two successive crossings agree within \(10\times\IntTol\), and this approximation of the fixed point is refined by Newton's method on~\eqref{eq:cycle-bvp}, the Jacobian being obtained by forward-mode \ac{ad} through the integrator.
-
 The iterates \(\vb x_{i+1} = \mathscr{P}(\vb x_i)\) converge to the fixed point \(\vb x_\infty\), computed by Newton's method as above, exponentially (Fig.~\ref{fig:limit_cycle_convergence}, integrated with tolerance \(\ConvTol\)): averaged between returns \(\ConvLapFirst\) and \(\ConvLapLast\) to \(\Sigma\), the distance to the fixed point is divided by about \(10^{\ConvRatePlus}\) (\(\dot\tau > 0\)) or \(10^{\ConvRateMinus}\) (\(\dot\tau < 0\)) at each lap, until it stalls near \(\ConvFloor\), the rounding level.
-This rate is explained by the Floquet multipliers of the cycles, the eigenvalues of the monodromy matrix \(\partial\varphi^T/\partial\vb x\) at \(\vb x_\infty\), computed by \ac{ad} through the integrator.
+This rate is explained by the Floquet multipliers of the cycles, the eigenvalues of the monodromy matrix \(\partial\varphi^{t_f}/\partial\vb x\) at \(\vb x_\infty\), computed by \ac{ad} through the integrator.
 One multiplier is trivially \(1\), the derivative along the flow, which the computation recovers to within \(\FloquetTrivialErr\); the other three are the eigenvalues of the derivative of \(\mathscr{P}\).
 The largest of them is real, of modulus \(\FloquetPlus\) (\(\dot\tau > 0\)) and \(\FloquetMinus\) (\(\dot\tau < 0\)), that is \(10^{-\FloquetRatePlus}\) and \(10^{-\FloquetRateMinus}\): it sets the asymptotic rate of convergence.
 The other two form a complex pair of smaller modulus, \(10^{-\FloquetPairRatePlus}\) and \(10^{-\FloquetPairRateMinus}\); this faster, oscillating component makes the ratio of two successive distances vary from one lap to the next around the asymptotic value, and the mean rates above agree with the Floquet rates within \(\ConvRateGap\) decade per lap.
@@ -133,7 +131,7 @@ Preserving \(\vu z\) and the altitude \(z\), on which the shear depends, it is a
 Both keep the direction of travel along \(\mathscr{E}\), since \(\sigma\) shifts \(\tau\) by \(\pi\).
 A map of \(\mathscr{E}\) onto itself that reverses its direction, \(\tau\mapsto\pi-\tau\) or \(\tau\mapsto-\tau\), exchanges \(\theta_0+\delta\) with \(\theta_0-\delta\), that is a kite climbing through the center of the eight with a kite diving through it; it is not induced by an isometry, since the center of the eight is not in a plane of symmetry of the wind (\(\theta_0 \ne \pi/2\)), and gravity and the shear add to this asymmetry.
 Time reversal, \(t\mapsto-t\), which also reverses the direction of travel, is not a symmetry either, because of the dissipation by the generator and by the aerodynamic drag.
-Each cycle is in fact invariant under~\(\sigma\): \(\sigma(\vb x(t)) = \vb x(t + T/2)\) (checked numerically along the cycle), so that the second half of a lap is the mirror image of the first through the plane of the wind.
+Each cycle is in fact invariant under~\(\sigma\): \(\sigma(\vb x(t)) = \vb x(t + t_f/2)\) (checked numerically along the cycle), so that the second half of a lap is the mirror image of the first through the plane of the wind.
 The lines remain taut along both cycles, as required in Section~\ref{sec:model-forces}, with a tension between \SI{\LcTensionMinPlus}{\kilo\newton} and \SI{\LcTensionMaxPlus}{\kilo\newton} (\(\dot\tau > 0\)), and between \SI{\LcTensionMinMinus}{\kilo\newton} and \SI{\LcTensionMaxMinus}{\kilo\newton} (\(\dot\tau < 0\)).
 The cycle with \(\dot\tau > 0\), along which the kite dives through the center of the eight and climbs on its sides, has the longer period and produces the larger power.
 Over a lap, gravity does no net work, so that the power of the generator equals that of the aerodynamic force, \(\vb F_a\vdot\dot{\vb r} = \vb F_a\vdot\vb w - \vb F_a\vdot\vb w_a\): the power taken from the wind minus the power dissipated by the drag (the lift is normal to the apparent wind).

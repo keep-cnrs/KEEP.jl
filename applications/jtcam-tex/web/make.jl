@@ -259,7 +259,7 @@ function write_index(pages, fm)
     write(joinpath(SRC, "index.md"), String(take!(io)))
 end
 
-const CODE_FILES = ["main.jl", "src/helpers.jl", "src/modeling.jl", "src/numerics_10d.jl",
+const CODE_FILES = ["main.jl", "src/helpers.jl", "src/modeling.jl",
     "src/analysis.jl", "src/optimization.jl", "figs/configuration.tex", "figs/cone_eight.tex"]
 
 function write_code_pages()
@@ -291,7 +291,7 @@ function write_reproduce()
     git checkout $(commit())
     julia --project=$RELROOT -e 'import Pkg; Pkg.instantiate()'
     julia --project=$RELROOT $RELROOT/main.jl            # all sections, about 15 min
-    julia --project=$RELROOT $RELROOT/main.jl analysis   # one section: modeling, 10d, analysis, optimization
+    julia --project=$RELROOT $RELROOT/main.jl analysis   # one section: modeling, analysis, optimization
     ```
 
     Julia $(VERSION) built this site. The package versions are pinned by
