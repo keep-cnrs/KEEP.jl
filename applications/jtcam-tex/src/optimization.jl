@@ -332,27 +332,65 @@ function multistart(p_ref, lower, upper; iters=MAX_ITER, starts=MULTISTARTS)
 end
 
 """
-Optimization at the glide ratio `G` (drag coefficient changed, lift coefficient kept),
-started from the optimum `p_ref` and from the initial guess `p_start` of the paper; the best
-converged solve is kept, with its power `P` recomputed on the limit cycle. `Pfixed` is the
-power of the design `p_ref` at the same glide ratio. `P = NaN` if no solve converges.
+One Ipopt solve for the parameters `q` from the warm start `g`, inside the trust box
+[θ/(1+ρ), θ(1+ρ)] ∩ [lower, upper] around θ = q[syms]: from a good warm start, Ipopt
+sometimes wanders to the corners of the loose global box and fails. A solution on a face of
+the trust box that is not a face of the global box is not a local optimum of the problem:
+the box is recentered there and the solve repeated, at most `recenter` times. Never throws:
+`ok` tells whether the solve converged.
 """
-function glide_study(p_start, p_ref, lower, upper; G=GLIDE_LOW, iters=MAX_ITER)
-    with_glide(p) = (q = copy(p); q.C_D = q.C_L / G; q)
-    power(p) = try cycle_report(p).P catch; NaN end
-    best = (; p=with_glide(p_ref), P=NaN)
-    for p0 in (p_ref, p_start)
+function trust_solve(q, syms, g, lower, upper; iters=DTHETA_MAX_ITER, ρ=TRUST, recenter=5)
+    r = (; p=copy(q), ok=false, sol=nothing, P=NaN, iter=0)
+    for _ in 0:recenter
+        θ = collect(q[syms])
+        lo, up = max.(lower, θ ./ (1 + ρ)), min.(upper, θ .* (1 + ρ))
         r = try
-            opt_step(with_glide(p0), SYMS, lower, upper; iters)
-        catch e
-            @warn "glide ratio $G: solve failed" exception = e
-            continue
+            solution, st, _ = with_logger(NullLogger()) do
+                OPT.optimize(q, syms, lo, up; sense=SENSE, tol=TOL,
+                    max_iter=iters, max_wall_time=WALL_SAFETY, initial_guess=g)
+            end
+            p = copy(q)
+            p[syms] .= solution.params[syms]
+            (; p, ok=st.status == :first_order, sol=solution, P=solution.P, iter=st.iter)
+        catch
+            (; p=copy(q), ok=false, sol=nothing, P=NaN, iter=0)
         end
-        r.status == :first_order || continue
-        P = power(r.p)
-        isfinite(P) && abs(P - r.P) < 1e-3 * P && !(P <= best.P) && (best = (; p=r.p, P))
+        r.ok || return r
+        x = collect(r.p[syms])
+        on_trust = any(i -> (isapprox(x[i], lo[i]; rtol=1e-6) && lo[i] > lower[i]) ||
+                            (isapprox(x[i], up[i]; rtol=1e-6) && up[i] < upper[i]), eachindex(x))
+        on_trust || return r
+        q, g = r.p, warm_guess(r.sol)
     end
-    return (; best..., Pfixed=power(with_glide(p_ref)))
+    return (; r..., ok=false)  # still on the trust box: give up this step
+end
+
+"""
+Optimization at the glide ratio `G` (drag coefficient changed, lift coefficient kept), by
+continuation in the glide ratio from the optimum `p_ref`, in warm-started steps of at most
+`step`, halved when a solve fails: a cold start at `G` converges on some hosts only (CI run
+49409767076). Returns the design `p`, its power `P` recomputed on the limit cycle (`NaN` if
+the continuation is lost), and `Pfixed`, the power of `p_ref` at the same glide ratio.
+"""
+function glide_study(p_ref, lower, upper; G=GLIDE_LOW, step=0.5, min_step=0.05, iters=DTHETA_MAX_ITER)
+    with_glide(p, g) = (q = copy(p); q.C_D = q.C_L / g; q)
+    power(p) = try cycle_report(p).P catch; NaN end
+    Pfixed = power(with_glide(p_ref, G))
+    cur, g, h = trust_solve(p_ref, SYMS, (;), lower, upper; iters), p_ref.C_L / p_ref.C_D, step
+    while cur.ok && g - G > 1e-9
+        next = g - h <= G + 1e-9 ? float(G) : g - h
+        r = trust_solve(with_glide(cur.p, next), SYMS, warm_guess(cur.sol), lower, upper; iters)
+        if r.ok
+            cur, g, h = r, next, min(step, 2h)
+        else
+            h /= 2
+            h < min_step && break
+        end
+    end
+    P = cur.ok && g - G <= 1e-9 ? power(cur.p) : NaN
+    isfinite(P) && abs(P - cur.P) < 1e-3 * P ||
+        (@warn "glide ratio continuation lost at G = $g" P cur.P; P = NaN)
+    return (; p=cur.p, P, Pfixed)
 end
 
 """
@@ -395,42 +433,8 @@ point, i.e. from the same dτ > 0 cycle as the fixed curve.
 """
 function dtheta_opt_sweep(p_ref, syms, angles_deg, lower, upper; nominal,
     step=DTHETA_STEP, min_step=DTHETA_MIN_STEP, iters=DTHETA_MAX_ITER, rtol=1e-3)
-    # One Ipopt solve at angle `a` from `p0` (warm start `g`), inside the trust box
-    # [θ/(1+ρ), θ(1+ρ)] ∩ [lower, upper] around the previous optimum θ = p0[syms]: from
-    # a good warm start, Ipopt sometimes wanders to the corners of the loose global box
-    # (b, I up to 1e6) and fails (local diagnosis, scratchpad dth/diag.log). A solution
-    # on a face of the trust box that is not a face of the global box is not a local
-    # optimum of the problem: the box is recentered there and the solve repeated.
-    function solve_once(a, p0, g, lo, up)
-        q = copy(p0)
-        q.Δθ = deg2rad(a)
-        try
-            solution, st, _ = with_logger(NullLogger()) do
-                OPT.optimize(q, syms, lo, up; sense=SENSE, tol=TOL,
-                    max_iter=iters, max_wall_time=WALL_SAFETY, initial_guess=g)
-            end
-            p = copy(q)
-            p[syms] .= solution.params[syms]
-            return (p=p, ok=st.status == :first_order, sol=solution, P=solution.P, iter=st.iter)
-        catch
-            return (p=copy(p0), ok=false, sol=nothing, P=NaN, iter=0)
-        end
-    end
-    function attempt(a, p0, g; ρ=TRUST, recenter=5)
-        r = nothing
-        for _ in 0:recenter
-            θ = collect(p0[syms])
-            lo, up = max.(lower, θ ./ (1 + ρ)), min.(upper, θ .* (1 + ρ))
-            r = solve_once(a, p0, g, lo, up)
-            r.ok || return r
-            x = collect(r.p[syms])
-            on_trust = any(i -> (isapprox(x[i], lo[i]; rtol=1e-6) && lo[i] > lower[i]) ||
-                                (isapprox(x[i], up[i]; rtol=1e-6) && up[i] < upper[i]), eachindex(x))
-            on_trust || return r
-            p0, g = r.p, warm_guess(r.sol)
-        end
-        return (; r..., ok=false)  # still on the trust box: give up this step
-    end
+    at_angle(p, a) = (q = copy(p); q.Δθ = deg2rad(a); q)
+    attempt(a, p0, g) = trust_solve(at_angle(p0, a), syms, g, lower, upper; iters)
     # the cycle of the solved point, settled from the solver's own initial state (a
     # fixed u0 can settle on another cycle of the re-optimized system)
     u0_of(r) = PM4.build_u(; α=r.sol.α0, dα=r.sol.dα0, dτ=r.sol.dτ0)
@@ -1304,7 +1308,7 @@ function run_optimization(; fast::Bool=false)
     LANDSCAPE = landscape(p_ref, SYMS; lower, upper, npoints=fast ? 5 : 21)
     #endregion
     @info "opt: reference with the glide ratio $(GLIDE_LOW)"
-    glide = glide_study(p_start, p_ref, lower, upper; iters=it_ref)
+    glide = glide_study(p_ref, lower, upper; iters=it_dtheta)
     @info "opt: multi-start of the reference optimization"
     ms = multistart(p_ref, lower, upper; iters=it_ref, starts=fast ? MULTISTARTS[1:2] : MULTISTARTS)
 
