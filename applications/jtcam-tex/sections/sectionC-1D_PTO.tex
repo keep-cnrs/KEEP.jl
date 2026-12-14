@@ -109,7 +109,8 @@ Its \ac{pto} per unit of surface area of the kite is
 \begin{equation} \label{eq:pto_PTO}
     \frac{\bar P}{S}=\left(\frac{\pi^2\,\sin\theta_0\,\sqrt{\left(1+G^2\right)\sin^2\theta_0-1}}{2\,L_8}\right)\,\left(\frac{T_s\,a\,w_0}{r}\right)\,\left(\frac{r\,\cos\theta_0}{z_0}\right)^{1/7}\sqrt{1-\varepsilon^2},
 \end{equation}
-and its numerical value is given in Table~\ref{tab:pto}.
+which is \SI{\PtoPowerArea}{\kilo\watt\per\square\meter} for the parameters of Table~\ref{tab:params}, that is a total power \(\bar P = \SI{\PtoKitePower}{\kilo\watt}\) for the kite of surface area \(S = \SI{\KiteArea}{\square\meter}\) (Table~\ref{tab:pto}).
+The powers given in the rest of the paper are total powers, unless they are explicitly given per unit of surface area.
 The estimate~\eqref{eq:L81_PTO_approx} gives \(L_8 \simeq \PtoLEightApprox\), which is \PtoLEightErr\,\% below the integral~\eqref{eq:L81_PTO}, and the design and its power change by less than \(1\%\) depending on which expression is used.
 When \(\varepsilon\) is small, the \ac{pto}~\eqref{eq:pto_PTO} varies almost linearly with the glide ratio \(G\) of the kite, with the length \(a\) of the arm and with the wind speed \(w_0\); without the limit \(T_s\) on the tension, the dependence on the wind speed would be cubic, since the aerodynamic pressures, and therefore the wing loading, are quadratic.
 It also increases as the lines get shorter, even though the wind speed at the height of the kite decreases.

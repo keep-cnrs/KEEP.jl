@@ -777,7 +777,7 @@ function pto_table(p)
         "\\caption{Power take-off estimate of Section~\\ref{sec:1D-PTO} for the parameters of Table~\\ref{tab:params}, " *
         "with the maximum wing loading \\(T_s = \\SI{$(round(Int, PTO_TS))}{\\newton\\per\\square\\meter}\\) and the smallest inertia \\(I_{\\min}\\) of Table~\\ref{tab:opt_descr}. " *
         "The length \\(L_8\\) of the eight is computed from the integral~\\eqref{eq:L81_PTO} (left) or from its estimate~\\eqref{eq:L81_PTO_approx} (right): the results differ by less than 1\\%, so that the estimate is enough. " *
-        "Top: angular frequency \\(\\omega\\) of the kite, amplitude \\(C\\) of the torque of the lines, and optimal design, which has the smallest admissible inertia and a braking coefficient \\(b\\) set by the amplitude constraint \\(\\abs{\\alpha} \\le \\pi/2\\). " *
+        "Top: angular frequency \\(\\omega\\) of the kite, amplitude \\(C\\) of the torque of the lines, and optimal design, which has the smallest admissible inertia and a braking coefficient \\(b\\) set by the amplitude constraint \\(\\abs{\\alpha} \\le \\pi/2\\); its power is given per unit of surface area of the kite, \\(\\bar P/S\\), and in total, \\(\\bar P\\). " *
         "Bottom: the inertia above which this constraint is no longer active, where the power is \\(\\sqrt2\\) times smaller than its supremum \\(\\bar P_{\\max}\\).}",
         "\\label{tab:pto}",
         "\\begin{tabular}{l S S}", "    \\toprule",
@@ -789,6 +789,7 @@ function pto_table(p)
         row("\\(I = I_{\\min}\\) (\\si{\\kilogram\\meter\\squared})", c -> f"{c.I:.0f}"),
         row("\\(b\\) (\\si{\\newton\\meter\\second\\per\\degree})", c -> f"{deg2rad(c.b):.1f}"),
         row("\\(\\bar P/S\\) (\\si{\\kilo\\watt\\per\\square\\meter})", c -> f"{c.pto / 1000:.2f}"),
+        row("\\(\\bar P\\) for \\(S = \\SI{$(round(Int, p.S))}{\\square\\meter}\\) (\\si{\\kilo\\watt})", c -> f"{c.pto * p.S / 1000:.1f}"),
         row("\\(\\bar P_{\\max}/S\\) (\\si{\\kilo\\watt\\per\\square\\meter})", c -> f"{c.pto0 / 1000:.2f}"),
         "    \\midrule",
         row("Threshold: \\(I\\) (\\si{\\kilogram\\meter\\squared})", c -> f"{c.Iseq:.0f}"),
@@ -935,7 +936,10 @@ function numbers_tex(; p_start, p_ref, opt_iter, winds, sweep, dtheta, dtheta_op
         "SweepTsWind" => iTs === nothing ? "--" : string(round(Int, w[iTs])),
         "SweepTmaxHigh" => r1(o[end].Tmax / 1000), "SweepTmaxHighFixed" => r1(fx[end].Tmax / 1000),
         "TensionMaxOpt" => r2(s1.Tmax / 1000),
-        "PtoKitePower" => r1(pto.pto * p_start.S / 1000),
+        "PtoKitePower" => r1(pto.pto * p_start.S / 1000), "KiteArea" => string(round(Int, p_start.S)),
+        # the same powers per unit of surface area of the kite (kW/m²)
+        "PtoPowerArea" => r2(pto.pto / 1000),
+        "PowerInitArea" => r2(s0.P / p_start.S / 1000), "PowerOptArea" => r2(s1.P / p_ref.S / 1000),
         "PtoRatio" => r1(pto.pto * p_start.S / s0.P), "PtoRatioOpt" => r1(pto.pto * p_start.S / s1.P),
         "PtoVk" => r1(pto.Vk), "PtoOmega" => r2(pto.ω), "OmegaInit" => r2(2π / s0.period),
         "AccMaxInit" => string(round(Int, s0.amax)), "AccMaxOpt" => string(round(Int, s1.amax)),
