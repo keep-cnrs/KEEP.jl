@@ -384,26 +384,30 @@ end
 Reaction of the figure-eight cone on the kite along the cycle of `p` (dτ > 0), from Newton's
 law for the kite, `F_c = m r̈ - F_a - F_g + F_ℓ ℓ̂`: mean and maximum of its norm, mean of the
 norm of the aerodynamic force, and the largest component of `F_c` in the tangent plane of
-the cone (zero up to rounding, checked).
+the cone (zero up to rounding, checked). Also the flight regime: mean wing loading (tension
+of the lines over the kite area, N/m²) and mean apparent wind speed (m/s).
 """
 function cone_reaction(p; n=4000)
     vbp = PMP.build_vbpara(p)
     lc = LC.compute_limit_cycle(vbp; sense=SENSE, tol=TOL, save_everystep=true)
-    M = PMP.lmt(vbp)[2]
+    L, M, T = PMP.lmt(vbp)
     rows = map(range(0, lc.t[end], n + 1)[1:end-1]) do t
         u = lc(t)
         k = PM4._kinematics(u[1], u[2], vbp)
-        F_a, F_g, _, _ = PM4._forces(k, SA[u[3], u[4]], vbp)
+        F_a, F_g, _, Rdot = PM4._forces(k, SA[u[3], u[4]], vbp)
         Fl = PM4.compute_line_tension(u, vbp)
         lhat = (k.R * k.rhat - k.A * k.ahat) / k.ELL
+        wind = SA[abs(k.R * k.rhat[3] / (vbp.z0 * L))^(1 / vbp.n_wind), 0, 0] * L / T
+        wa = norm(wind - Rdot * k.rhat - k.R * u[4] * k.rhatp)
         Fc = M * PM4.kite_acceleration(u, vbp) - F_a - F_g + Fl * lhat
         tang = sqrt(dot(Fc, k.rhat)^2 + dot(Fc, k.rhatp)^2 / k.nrhatp2)
-        (; Fc=norm(Fc), Fa=norm(F_a), tang)
+        (; Fc=norm(Fc), Fa=norm(F_a), Fl, wa, tang)
     end
     mean(f) = sum(f, rows) / length(rows)
     tang = maximum(r -> r.tang, rows)
     claim(tang < 1e-6 * maximum(r -> r.Fc, rows), "the reaction of the cone is normal to the cone"; tang)
-    return (; mean=mean(r -> r.Fc), max=maximum(r -> r.Fc, rows), Fa=mean(r -> r.Fa))
+    return (; mean=mean(r -> r.Fc), max=maximum(r -> r.Fc, rows), Fa=mean(r -> r.Fa),
+        loading=mean(r -> r.Fl) / p.S, wa=mean(r -> r.wa))
 end
 
 """
@@ -1160,6 +1164,9 @@ function numbers_tex(; p_start, p_ref, opt_iter, winds, sweep, dtheta, dtheta_op
     cone0, cone1 = cone_reaction(p_start), cone_reaction(p_ref)
     coner = rec.p === nothing ? (; mean=NaN, max=NaN, Fa=1.0) : cone_reaction(rec.p)
     claim(cone1.mean / cone1.Fa > 2 * cone0.mean / cone0.Fa, "the optimum relies much more on the reaction of the cone than the initial design"; cone0, cone1)
+    # flight regime, against the published envelope of soft kites (conclusion): 300 N/m², 24 m/s
+    claim(all(c -> c.loading > 300 && c.wa > 24, (cone0, cone1)), "the mean wing loading and apparent wind exceed the published envelope for both designs"; cone0, cone1)
+    r2s(x) = string(Int(round(x; sigdigits=2)))
     # drag of the lines (sensitivity)
     claim(ldrag.best !== nothing, "the optimization with the drag of the lines converges")
     lb = something(ldrag.best, (; p=(; l=NaN, Δφ=NaN), rep=nanrep))
@@ -1205,6 +1212,8 @@ function numbers_tex(; p_start, p_ref, opt_iter, winds, sweep, dtheta, dtheta_op
         "ConeRatioOpt" => string(round(Int, 100 * cone1.mean / cone1.Fa)),
         "ConeRatioInit" => string(round(Int, 100 * cone0.mean / cone0.Fa)),
         "ConeRatioRec" => ri(100 * coner.mean / coner.Fa),
+        "WingLoadingOpt" => r2s(cone1.loading), "WingLoadingInit" => r2s(cone0.loading),
+        "AppWindOpt" => r2s(cone1.wa), "AppWindInit" => r2s(cone0.wa),
         "LineDragCd" => string(ldrag.cdl), "LineDragGlideKite" => r2(ldrag.Gkite),
         "LineDragPowerRef" => r2(ldrag.Pref / 1000), "LineDragPower" => r2(lb.rep.P / 1000),
         "LineDragEll" => r1(lb.p.l), "LineDragDphi" => ri(rad2deg(lb.p.Δφ)),
