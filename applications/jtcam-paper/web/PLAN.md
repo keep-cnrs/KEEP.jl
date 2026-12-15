@@ -1,6 +1,6 @@
 # **Web version of the jtcam-tex paper: plan**
 
-Developed on the branch `jtcam-web`, merged into `jtcam-tex`. Everything new lives in `applications/jtcam-tex/web/`.
+Developed on the branch `jtcam-web`, merged into `jtcam-tex`. Everything new lives in `applications/jtcam-paper/web/`.
 
 ## Principle
 
@@ -57,7 +57,7 @@ The web site is a build product of both. It is never edited by hand.
 
 ## Implementation (P2-P5, 2026-11-28)
 
-- `web/make.jl` builds the site: `julia --project=applications/jtcam-tex/web applications/jtcam-tex/web/make.jl [--aux=main.aux] [--deploy]`. Generated pages go to `web/src/`, the site to `web/build/` (both ignored).
+- `web/make.jl` builds the site: `julia --project=applications/jtcam-paper/web applications/jtcam-paper/web/make.jl [--aux=main.aux] [--deploy]`. Generated pages go to `web/src/`, the site to `web/build/` (both ignored).
 - Numbering: read from `main.aux` (make.jl runs latexmk unless `--aux` is given), so sections, equations, figures and tables carry the PDF's numbers; `\eqref`/`\ref` become links across pages. Equations get explicit `\tag{n}` (MathJax `tags = "none"`), with an HTML anchor per label.
 - Text: pandoc reads a copy of the sources with web-only rewrites (`TEX_FIXES` in make.jl: siunitx `S` columns -> `r`); `web/macros.tex` is read first (`\alter` and `\addcite` empty), and pandoc reads `mymacros.sty` itself. `web/filters/paper.lua` splits the pages, numbers, rewrites `\SI`/`\si`/`\ang` in maths, and renders the text with pandoc's HTML writer inside ```` ```@raw html ```` blocks; subsection headers are Documenter headers.
 - Deviations from the plan above:

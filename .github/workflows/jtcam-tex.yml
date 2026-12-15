@@ -1,18 +1,18 @@
 name: jtcam-tex
 
-# Paper build for applications/jtcam-tex.
+# Paper build for applications/jtcam-paper.
 #   compile  : on every push / PR that touches the paper, compile main.tex from the committed
 #              figs/ and tables/ and upload main.pdf.
 #   figures  : on manual dispatch or a tag, regenerate figs/ and tables/ with main.jl (fast=true
 #              for a quick smoke test of the workflow) and compile the paper from them; also,
 #              with the paper's settings (not fast), on every push / PR that changes the code
 #              the outputs depend on: the KEEP code (src/**, Project.toml) or the pipeline itself
-#              (applications/jtcam-tex/{src/**,main.jl,Project.toml,Manifest.toml}). A full run
+#              (applications/jtcam-paper/{src/**,main.jl,Project.toml,Manifest.toml}). A full run
 #              then compares the regenerated tables with the committed ones (web/check_results.jl)
 #              and fails on a difference, after uploading them.
 #   compile  : fails on an undefined reference or citation; lists the TODO / WARNING / \alter
 #              markers of the TeX and Julia sources in the job summary (markers.sh, report only).
-#   web      : web version of the paper (applications/jtcam-tex/web, see web/PLAN.md). Never run by
+#   web      : web version of the paper (applications/jtcam-paper/web, see web/PLAN.md). Never run by
 #              default (push, PR, tag): only on a manual dispatch with web=build (site uploaded as
 #              the artifact jtcam-tex-web) or web=deploy (also published in the jtcam/ folder of
 #              gh-pages; needs fast=false, so that only the paper's results are published):
@@ -26,14 +26,14 @@ on:
       - main
     tags: '*'
     paths:
-      - 'applications/jtcam-tex/**'
+      - 'applications/jtcam-paper/**'
       - 'src/**'
       - 'Project.toml'
       - 'Manifest.toml'
       - '.github/workflows/jtcam-tex.yml'
   pull_request:
     paths:
-      - 'applications/jtcam-tex/**'
+      - 'applications/jtcam-paper/**'
       - 'src/**'
       - 'Project.toml'
       - 'Manifest.toml'
@@ -56,7 +56,7 @@ on:
 
 defaults:
   run:
-    working-directory: applications/jtcam-tex
+    working-directory: applications/jtcam-paper
 
 jobs:
   changes:
@@ -77,7 +77,7 @@ jobs:
             *) echo "keep=false" >> "$GITHUB_OUTPUT"; exit 0 ;;
           esac
           if git cat-file -e "$base" 2>/dev/null && \
-             git diff --name-only "$base" HEAD | grep -qE '^(src/|Project\.toml$|applications/jtcam-tex/(src/|main\.jl$|Project\.toml$|Manifest\.toml$))'; then
+             git diff --name-only "$base" HEAD | grep -qE '^(src/|Project\.toml$|applications/jtcam-paper/(src/|main\.jl$|Project\.toml$|Manifest\.toml$))'; then
             echo "keep=true" >> "$GITHUB_OUTPUT"
           else
             echo "keep=false" >> "$GITHUB_OUTPUT"
@@ -93,7 +93,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: julia-actions/setup-julia@v2
         with:
-          version: '1.13.4'  # same as applications/jtcam-tex/Manifest.toml
+          version: '1.13.4'  # same as applications/jtcam-paper/Manifest.toml
       - uses: julia-actions/cache@v2
       - name: System packages (latex + dvipng for the math labels of the Plots figures, Libertine font)
         run: |
@@ -109,8 +109,8 @@ jobs:
         with:
           name: jtcam-tex-figs-tables
           path: |
-            applications/jtcam-tex/figs
-            applications/jtcam-tex/tables
+            applications/jtcam-paper/figs
+            applications/jtcam-paper/tables
       - name: Compare with the committed tables (full runs only)
         # a code change that moves a number fails here until its outputs are committed
         if: ${{ !(github.event_name == 'workflow_dispatch' && (inputs.fast || !inputs.check)) }}
@@ -130,7 +130,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: jtcam-tex-figs-tables
-          path: applications/jtcam-tex
+          path: applications/jtcam-paper
       - name: TeX Live
         # the package list is a first guess: adjust it from the first run's missing-file errors
         run: |
@@ -180,7 +180,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: jtcam-tex-figs-tables
-          path: applications/jtcam-tex
+          path: applications/jtcam-paper
       - uses: julia-actions/setup-julia@v2
         with:
           version: '1.13.4'
@@ -205,4 +205,4 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: jtcam-tex-web
-          path: applications/jtcam-tex/web/build
+          path: applications/jtcam-paper/web/build

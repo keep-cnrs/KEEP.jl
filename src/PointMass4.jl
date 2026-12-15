@@ -262,7 +262,7 @@ end
 Compute du, the evolution of the state — closed-form implementation (default).
 
 Same model as [`_dynamics_verified`](@ref), with the explicit formulas of
-`applications/jtcam/scratch/pm2-model-derivation-reworked.tex` instead of six
+`applications/jtcam-paper/jtcam-archive/scratch/pm2-model-derivation-reworked.tex` instead of six
 `ForwardDiff` calls per evaluation: **2.33× cheaper per evaluation**, 2.1× on a
 limit-cycle solve, identical to the verified version to 1e-15 (`test/04a`, run by
 `verify_fast_rhs.jl` in the benchmark).

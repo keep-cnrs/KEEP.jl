@@ -19,8 +19,8 @@ ROOT     := $(abspath ../..)
 all: figures check pdf markers
 
 figures:
-	cd $(ROOT) && $(JULIA) --project=applications/jtcam-tex -e 'import Pkg; Pkg.instantiate()'
-	cd $(ROOT) && $(JULIA) --project=applications/jtcam-tex applications/jtcam-tex/main.jl $(SECTIONS) $(if $(FAST),--fast)
+	cd $(ROOT) && $(JULIA) --project=applications/jtcam-paper -e 'import Pkg; Pkg.instantiate()'
+	cd $(ROOT) && $(JULIA) --project=applications/jtcam-paper applications/jtcam-paper/main.jl $(SECTIONS) $(if $(FAST),--fast)
 
 check:
 	$(JULIA) --project=. web/check_results.jl

@@ -4,7 +4,7 @@
 #
 # Plots.jl reproduction of the Makie equilibria figure
 # (applications/ecc2026/3_equilibria.jl), kept in
-# applications/jtcam/Section_Numerical_analysis.jl.
+# applications/jtcam-paper/jtcam-archive/Section_Numerical_analysis.jl.
 
 using Plots
 using LinearAlgebra: norm

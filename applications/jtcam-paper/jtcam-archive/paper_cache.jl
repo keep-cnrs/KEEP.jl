@@ -30,7 +30,7 @@ end
 # Hash every Julia source file under KEEP/src, sorted by path. Paths are part
 # of the hash so a rename is detected as a change.
 function _digest_keep_src()
-    root = normpath(joinpath(@__DIR__, "..", "..", "src"))
+    root = normpath(joinpath(@__DIR__, "..", "..", "..", "src"))
     files = sort(String[joinpath(dp, f) for (dp, _, fs) in walkdir(root) for f in fs
                         if endswith(f, ".jl")])
     buf = IOBuffer()

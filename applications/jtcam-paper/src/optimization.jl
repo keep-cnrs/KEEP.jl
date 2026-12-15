@@ -14,7 +14,7 @@
 # optimization_landscape,optimization_timeseries_all,
 # pto_inertia}.{pdf,png} and tables/table{2,3,6,7}.tex, tables/numbers_optimization.tex.
 #
-# Not part of the paper build (kept in applications/jtcam/Section_Optimization.jl):
+# Not part of the paper build (kept in applications/jtcam-paper/jtcam-archive/Section_Optimization.jl):
 # the 10×10 shape map and the console report.
 using KEEP: PointMass4 as PM4
 using KEEP: PointMassPara as PMP

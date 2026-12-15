@@ -1,6 +1,6 @@
 # Web version of the paper: main.tex + the outputs of main.jl -> Documenter site.
 #
-#   julia --project=applications/jtcam-tex/web applications/jtcam-tex/web/make.jl [--aux=main.aux] [--deploy]
+#   julia --project=applications/jtcam-paper/web applications/jtcam-paper/web/make.jl [--aux=main.aux] [--deploy]
 #
 # Steps (nothing here is edited by hand, see web/PLAN.md):
 #   1. numbers of sections, equations, figures and tables: from main.aux (the LaTeX build is
@@ -22,11 +22,11 @@ using pandoc_jll
 using KEEP
 
 const WEB = @__DIR__
-const ROOT = dirname(WEB)                    # applications/jtcam-tex
+const ROOT = dirname(WEB)                    # applications/jtcam-paper
 const REPO = dirname(dirname(ROOT))          # the KEEP.jl repository
 const SRC = joinpath(WEB, "src")             # generated pages (not committed)
 const GITHUB = "github.com/keep-cnrs/KEEP.jl"
-const RELROOT = "applications/jtcam-tex"
+const RELROOT = "applications/jtcam-paper"
 
 const ARGS_DEPLOY = "--deploy" in ARGS
 const ARG_AUX = let a = findfirst(startswith("--aux="), ARGS)

@@ -1,5 +1,5 @@
 # JTCAM paper tests. Run with:
-#   julia --project=applications/jtcam applications/jtcam/test/runtests.jl
+#   julia --project=applications/jtcam-paper/jtcam-archive applications/jtcam-paper/jtcam-archive/test/runtests.jl
 #
 # The golden PNGs in reference_figs/ were rasterised from the legacy PDFs
 # (gs, png16m, 150 dpi) before the compute/plot split. Raw PDF bytes are not

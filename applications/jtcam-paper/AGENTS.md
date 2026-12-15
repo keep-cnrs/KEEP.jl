@@ -15,7 +15,7 @@ Class option `OptSoft` requires **biber** + `software-biblatex`.
 Figures and tables, from Julia (run from the repo root):
 
 ```sh
-julia --project=applications/jtcam-tex applications/jtcam-tex/main.jl [sections...] [--fast]
+julia --project=applications/jtcam-paper applications/jtcam-paper/main.jl [sections...] [--fast]
 ```
 
 - `sections`: `modeling`, `analysis`, `optimization` (default: all).

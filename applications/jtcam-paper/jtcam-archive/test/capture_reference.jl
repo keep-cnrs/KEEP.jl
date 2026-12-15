@@ -1,5 +1,5 @@
 # Capture the numeric reference snapshot from the current cache.
-#   julia --project=applications/jtcam applications/jtcam/test/capture_reference.jl
+#   julia --project=applications/jtcam-paper/jtcam-archive applications/jtcam-paper/jtcam-archive/test/capture_reference.jl
 # Run once after a successful FORCE_RECOMPUTE=1 paper run.
 
 using Serialization

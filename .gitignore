@@ -31,7 +31,7 @@ Manifest*.toml
 # ...except the one inside docs/src/assets
 !docs/src/assets/Manifest*.toml
 # ...and the paper's: it pins the package versions of the generated figures and tables
-!applications/jtcam-tex/Manifest.toml
+!applications/jtcam-paper/Manifest.toml
 
 *.log
 *.csv

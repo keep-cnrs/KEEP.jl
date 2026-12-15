@@ -1,6 +1,6 @@
 # Regenerates the figures (figs/*.pdf and *.png) and tables (tables/*.tex) of the paper.
 #
-#   julia --project=applications/jtcam-tex applications/jtcam-tex/main.jl [sections...] [--fast]
+#   julia --project=applications/jtcam-paper applications/jtcam-paper/main.jl [sections...] [--fast]
 #
 # sections: modeling, analysis, optimization (default: all of them).
 # --fast: reduced iteration limits and grids, to test the workflow quickly

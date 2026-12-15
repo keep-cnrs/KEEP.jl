@@ -4,7 +4,7 @@
 # Outputs: figs/{equilibria_phase_space,equilibria_eight_circle,time_series_4D,
 # limit_cycle_convergence,yz_limit_cycles}.{pdf,png} and tables/table1.tex.
 #
-# Not part of the paper build (kept in applications/jtcam/Section_Numerical_analysis.jl):
+# Not part of the paper build (kept in applications/jtcam-paper/jtcam-archive/Section_Numerical_analysis.jl):
 # the eigenvalue and equilibrium-trajectory figures, the Floquet check of the
 # convergence slopes and the limit-cycle inventory (deflated shooting vs
 # quasi-Monte-Carlo), which print diagnostics only.

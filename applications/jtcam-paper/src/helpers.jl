@@ -1,4 +1,4 @@
-# helpers.jl (copied from applications/jtcam/plot_helpers.jl)
+# helpers.jl (copied from applications/jtcam-paper/jtcam-archive/plot_helpers.jl)
 # Shared plotting helpers for the JTCAM figures: the paper theme (fonts,
 # dimensions, palette, margins), the axis-tick helper `edge_ticks`, and the
 # time-series panels with their hand-drawn legends. Merged from jtcam_theme.jl
