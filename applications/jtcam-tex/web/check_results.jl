@@ -12,21 +12,17 @@ const RTOL = 1e-5  # tables print about 6 significant digits; b is printed with 
 
 # macro => check(committed, regenerated) on the numbers of its line
 const HOST_DEPENDENT = Dict(
-    # \SigmaGap = 10^{e}: σ-invariance gap of the cycles, at the integration noise (1e-9 locally, 1e-8 on the runners)
-    "SigmaGap" => (a, b) -> all(abs.(a .- b) .<= 1),
     # multi-start of the reference optimization: which of the starts that do not head for the
     # optimum still reach it within the iteration limit changes from one host (or runner) to the
     # next (3 or 1 of 8 in CI run 46177163501 and locally); the text quotes the counts of the
     # committed run. Only require that the optimum is still reached.
-    "MultiStartRef" => (a, b) -> all(b .>= 1),
-    "MultiStartFail" => (a, b) -> true,
-    "MultiStartOther" => (a, b) -> true,
+    "MultiStartText" => (a, b) -> true,
 )
 
-# text fragments that depend on the host: other first-order points of the multi-start, and how
+# text fragments that depend on the host: the outcome of each start of the multi-start, and how
 # far the continuation of the Δθ sweep goes below the nominal angle. Another wording is accepted; numbers are still compared
 # when the wording is the same.
-const HOST_DEPENDENT_TEXT = ("MultiStartOther", "DthetaBelow", "DthetaLowText", "DthetaLowCaption")
+const HOST_DEPENDENT_TEXT = ("MultiStartText", "DthetaBelow", "DthetaLowText", "DthetaLowCaption")
 
 const NUM = r"[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?"
 
@@ -35,7 +31,11 @@ skeleton(s) = replace(s, NUM => "#")
 macro_of(s) = (m = match(r"\\newcommand\{\\([A-Za-z]+)\}", s); m === nothing ? nothing : m.captures[1])
 
 function compare(file, ref)
-    old = readlines(IOBuffer(read(`git -C $ROOT show $ref:./$file`, String)))
+    old = try
+        readlines(IOBuffer(read(`git -C $ROOT show $ref:./$file`, String)))
+    catch
+        return ["$file: not in $ref (new table: commit it, then check again)"]
+    end
     new = readlines(joinpath(ROOT, file))
     errs = String[]
     length(old) == length(new) || return ["$file: $(length(old)) lines committed, $(length(new)) regenerated"]

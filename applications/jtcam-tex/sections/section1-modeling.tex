@@ -4,7 +4,7 @@
 
 \subsection{Geometry of the configuration} \label{sec:model-geometry}
 
-The system, depicted in Fig.~\ref{fig:config}, consists of a rigid arm \(OA\) of length \(a\), rotating in the horizontal plane about the vertical axis \(\Delta = (O,\vu z)\), and of a kite \(K\) attached to the tip \(A\) of the arm by lines of fixed length \(\ell\).
+The system, depicted in Figure~\ref{fig:config}, consists of a rigid arm \(OA\) of length \(a\), rotating in the horizontal plane about the vertical axis \(\Delta = (O,\vu z)\), and of a kite \(K\) attached to the tip \(A\) of the arm by lines of fixed length \(\ell\).
 We use a direct orthonormal frame \((O,\vu x,\vu y,\vu z)\), where \(\vu x\) and \(\vu z\) point respectively downwind and upward.
 For a better handling of the kite, the lines are longer than \SI{10}{\meter}, while the arm is \SI{\ArmLength}{\meter} long, so that
 \begin{equation} \label{eq:ineq-l-a}
@@ -61,13 +61,13 @@ It is a ruled, developable surface (see Section~\ref{sec:opt-curvature}), smooth
 The pair \((r,\tau)\) provides coordinates on \(\mathscr{C}\): \(r = \norm{\vb r}\) is the distance to \(O\), and \(\tau\) labels the generator.
 At \(K = r\,\vu r(\tau)\), the tangent plane to \(\mathscr{C}\) is spanned by \(\vu r\) and \(\vu r'\), which are orthogonal, and the unit normal is
 \begin{equation} \label{eq:cone-normal}
-    \vu n = \frac{\vu r\times\vu r'}{v}.
+    \vu n = \frac{\vu r\times\vu r'}{v}\cdot
 \end{equation}
 Thus, the trajectory \(t\mapsto\vb r(t) = r(t)\,\vu r(\tau(t))\) of the kite is a curve drawn on \(\mathscr{C}\).
 Its radial projection \(\vu r(\tau(t))\) onto the unit sphere runs along the eight, with the time law \(t\mapsto\tau(t)\), whereas its distance \(r(t)\) to \(O\) is fixed by the arm and the lines, as we now explain.
 The lines impose \(\norm{\vb r - \vb a} = \ell\): the kite lies on the sphere of radius \(\ell\) centered at \(A\).
-As \(A\) runs along \(\mathscr{A}\), this sphere sweeps a torus of revolution \(\mathscr{T}\) about \(\Delta\), of major radius \(a\) and minor radius \(\ell\).
-By \eqref{eq:ineq-l-a}, its generating circle crosses the axis: \(\mathscr{T}\) is a \emph{spindle torus} (Fig.~\ref{fig:spindle_torus}).
+As \(A\) runs along \(\mathscr{A}\), the circle of radius \(\ell\) centered at \(A\) in the vertical plane of the arm sweeps a torus of revolution \(\mathscr{T}\) about \(\Delta\), of major radius \(a\) and minor radius \(\ell\); it is the envelope of the spheres, which themselves sweep the solid \(\mathscr{S}\) below, of which \(\mathscr{T}\) is the boundary.
+By \eqref{eq:ineq-l-a}, its generating circle crosses the axis: \(\mathscr{T}\) is a \emph{spindle torus} (Figure~\ref{fig:spindle_torus}).
 In a meridian half-plane, with \(\rho\geq0\) the distance to the axis and \(z\) the altitude, it consists of two sheets that meet at the poles \((\rho,z) = (0,\pm\sqrt{\ell^2-a^2})\):
 the outer one, \(\mathscr{T}_+\), shaped like an apple,
 \begin{equation}
@@ -96,7 +96,7 @@ For \(a=0\), both sheets reduce to the sphere of radius \(\ell\), and so does \(
 \begin{figure}[htb]
   \centering
   \includegraphics{figs/spindle_torus}
-  \caption{The spindle torus \(\mathscr{T}\) swept by the sphere of radius \(\ell\) centered at the arm tip, with its outer sheet (apple) and its inner sheet (lemon). The kite lies in the solid \(\mathscr{S}\) between the two sheets. Black mesh: the spindle torus, of the points at distance \(\ell\) from a point of the circle \(\mathscr{A}\) of the arm tip (blue); thick black lines: the arm and the lines for \(\alpha = 0\); red dot: the kite; orange and green: the meridian and the parallel of the torus through the kite. Not to scale: the lines are drawn much shorter, relative to the arm, than in Table~\ref{tab:params}.}
+  \caption{The spindle torus \(\mathscr{T}\), envelope of the spheres of radius \(\ell\) centered on the circle \(\mathscr{A}\) of the arm tip, with its outer sheet (apple) and its inner sheet (lemon). The kite lies in the solid \(\mathscr{S}\) between the two sheets, swept by these spheres. Black mesh: the spindle torus; blue: the circle \(\mathscr{A}\); thick black lines: the arm and the lines for \(\alpha = 0\); red dot: the kite; orange and green: the meridian and the parallel of the torus through the kite. Not to scale: the lines are drawn much shorter, relative to the arm, than in Table~\ref{tab:params}.}
   \label{fig:spindle_torus}
   % web-code: src/modeling.jl#spindle_torus
 \end{figure}
@@ -195,12 +195,13 @@ We assume that the chord of the kite is aligned with the apparent wind and that 
     \vu k_t = \vu k_b\times\vu k_r .
 \end{equation}
 The lines are subject to a drag directed along the component \(\vb w_a^\perp = \vb w_a - (\hat{\boldsymbol{\ell}}\vdot\vb w_a)\,\hat{\boldsymbol{\ell}}\) of the apparent wind orthogonal to them (cross-flow principle).
-Neglecting the speed of \(A\) and assuming that the apparent wind varies linearly along the lines, the drag of the \(n\) lines, of diameter \(d_\ell\) and drag coefficient \(C_{D,\ell}\), is obtained by integration along their length, and the aerodynamic resultant is
+Assuming an apparent wind proportional to the distance to \(A\), that is, neglecting the true wind and the speed of \(A\) in front of the speed of the kite, the drag of the \(n\) lines, of diameter \(d_\ell\) and drag coefficient \(C_{D,\ell}\), is a load distributed along their length.
+As the lines are a massless link between \(A\) and \(K\), the force that this load transmits to the kite is the one with the same moment about \(A\), one quarter of the drag of a cylinder of length \(\ell\) at the apparent wind of the kite \parencite{vanderVlugt2019RE}, and the aerodynamic resultant on the kite is
 \begin{equation} \label{eq:f_aero}
-    \vb F_a = L\,\vu k_t + D\,\vu k_b + \frac16\,n\,\ell\,d_\ell\,\rho_a C_{D,\ell}\norm{\vb w_a^\perp}\,\vb w_a^\perp.
+    \vb F_a = L\,\vu k_t + D\,\vu k_b + \frac18\,n\,\ell\,d_\ell\,\rho_a C_{D,\ell}\norm{\vb w_a^\perp}\,\vb w_a^\perp.
 \end{equation}
 In all the computations of this paper, \(C_{D,\ell} = 0\): the drag of the lines is lumped into the drag coefficient \(C_D\) of the kite, independently of the length \(\ell\), since the measured drag of a kite includes that of its lines and the two contributions are difficult to separate.
-As the drag of the lines grows linearly with \(\ell\), accounting for it separately would penalize long lines, and would tend to lower the optimal length found in Section~\ref{sec:optimization}.
+As the drag of the lines grows linearly with \(\ell\), accounting for it separately penalizes long lines; its effect on the optimum is given in Section~\ref{sec:opt-turns}.
 
 The lines pull the kite toward \(A\): with \(F_\ell\) the tension, the force they exert on the kite is \(\vb F_\ell = -F_\ell\,\hat{\boldsymbol{\ell}}\), and the force they exert on the arm at \(A\) is \(-\vb F_\ell\).
 The arm has moment of inertia \(I\) about \(\Delta\), and the generator exerts on it the resistive torque
@@ -215,7 +216,7 @@ so that Newton's second law for the arm yields
 \begin{equation} \label{eq:newton_arm}
     I \ddot\alpha = a F_\ell\,\hat{\boldsymbol{\ell}} \vdot (\vu z \times \vu a) + T(\dot \alpha),
 \end{equation}
-where the tension \(F_\ell\) is an unknown of the problem, determined together with the accelerations: it is the reaction of the lines, which enforce the spindle torus constraint.
+where the tension \(F_\ell\) is an unknown of the problem, determined together with the accelerations: it is the reaction of the lines, which enforce the constraint of constant length \(\norm{\vb r - \vb a} = \ell\).
 The lever arm of the tension is \(a\lambda\), where, as \(\vb a\vdot(\vu z\times\vu a) = 0\),
 \begin{equation} \label{eq:lever-arm}
     \lambda := \hat{\boldsymbol{\ell}} \vdot (\vu z \times \vu a) = \frac{r}{\ell}\,\vu r\vdot(\vu z\times\vu a) = \frac{r}{\ell}\sin\theta\sin(\phi-\alpha).
@@ -231,7 +232,9 @@ Equivalently, \(\vb F_c\) is normal to the cone, \(\vb F_c = F_c\,\vu n\) with \
     \vb F_c \vdot \vu r = 0, \qquad
     \vb F_c \vdot \vu r' = 0.
 \end{equation}
-The spindle torus constraint, on the other hand, is enforced by the lines, through the tension \(F_\ell\).
+The constraint of constant length \(\norm{\vb r - \vb a} = \ell\), on the other hand, is enforced by the lines, through the tension \(F_\ell\).
+The reaction of the cone stands for the steering forces of the kite, which make it follow the eight: in flight, these forces come from the aerodynamic force and cost traction, whereas the model does not charge for them.
+Its size is reported in Section~\ref{sec:opt-turns}: on average, it is \ConeRatioInit\,\% of the aerodynamic force for the initial design, and \ConeRatioOpt\,\% for the optimum.
 Newton's second law for the kite reads
 \begin{equation} \label{eq:newton_kite}
     m \ddot{\vb r} = \vb F_a + \vb F_g + \vb F_\ell + \vb F_c.

@@ -1,0 +1,15 @@
+\section{Conclusion} \label{sec:conclusion}
+
+We have derived a low-fidelity model of the KEEP device, in which a kite, a point mass constrained to a prescribed figure-eight cone, pulls by rigid lines on the tip of an arm that rocks about a vertical axis and drives a generator.
+The model has four states and no algebraic constraint, its dynamics is smooth, and one period of the motion is integrated in a time of the order of a millisecond.
+A decoupled model gives the order of magnitude of the power in closed form, and the balance of energy of the full model bounds it from above, independently of the design of the arm and of the generator.
+For the parameters of Table~\ref{tab:params}, the equilibria are all unstable, and the motion settles on one of two attracting limit cycles, one for each direction of travel of the kite.
+
+The optimization of the line length, of the inertia of the arm, of the braking coefficient of the generator and of the half-width of the eight increases the average power by \(\PowerGain\%\) at the reference wind speed of \SI{\WindRef}{\meter\per\second}, and the optimal design follows power laws of the wind speed.
+This optimum comes with three caveats.
+First, it relies on sharp turns, made possible by the reaction of the prescribed cone, which the model does not charge for; these turns buy little power, and the design with a half-width of the eight held at \SI{\DphiRec}{\degree}, which produces \(\DphiRecGain\%\) more power than the initial design with gentler turns than the latter, is the one that we recommend.
+Second, the power depends strongly on the glide ratio of the kite, measured at \GlideRef{} by the kite team of ENSTA but closer to \GlideLow{} in published crosswind tests: with \(G = \GlideLow\), the optimum produces \(\PowerGlideLoss\%\) less power.
+Third, the tension of the lines is not constrained, and in strong winds it exceeds by far the limit that a soft kite withstands; the drag of the lines, lumped here into that of the kite, would also favor shorter lines and smaller eights.
+
+The model ignores the attitude of the kite, the dependence of its aerodynamic coefficients on the angle of incidence, the dynamics of the lines and the turbulence of the wind, which matters at the altitude where the demonstrator flies.
+Future work will replace the prescribed path by the control of the kite, which is the final objective of the project, constrain the turns and the tension in the optimization, and use the designs found here as starting points for models of higher fidelity.

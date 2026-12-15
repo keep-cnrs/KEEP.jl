@@ -28,17 +28,18 @@ We also assume that the kite flies along the eight at a constant speed \(V_k = \
     V_k = w_0\,\left(\frac{r\cos\theta_0}{z_0}\right)^{1/7}\sqrt{\left(1+G^2\right)\sin^2\theta_0-1},
 \end{equation}
 where \(G=C_L/C_D\) is the glide ratio of the kite.
-The value \(G = \GlideRef\) of Table~\ref{tab:params} comes from in situ tests of the kite team of ENSTA, unpublished, on a kite held immobile at the zenith.
-It is higher than the published values for kites with an inflatable leading edge: about \num{6} for a kite of \SI{50}{\square\meter} in static flight with its lines of \SI{60}{\meter} \parencite{Behrel2016JH}, and about \num{5} at most for a kite of \SI{25}{\square\meter} that carries its control unit \parencite{Oehler2019WES}.
-The control unit of the latter adds drag, and the kite that we consider carries none.
-As our value remains above the published ones, the effect of a lower glide ratio is given in Section~\ref{sec:opt-power}.
+The value \(G = \GlideRef\) of Table~\ref{tab:params} comes from in situ tests of the kite team of ENSTA, unpublished, on a kite held immobile at the zenith, lines included.
+It is at the upper end of the published values for kites with an inflatable leading edge.
+\Textcite{Behrel2016JH} estimate a glide ratio of about \num{6}, lines included, for a kite of \SI{50}{\square\meter} in static flight with lines of \SI{60}{\meter}.
+In crosswind flight, \textcite{Oehler2019WES} measure about \num{5} at most and \num{4} on average during the traction phases, for a kite of \SI{25}{\square\meter} whose airborne control unit accounts for only about \SI{10}{\percent} of the drag of the wing, and they observe that turns lower the ratio further.
+We therefore give the results for both \(G = \GlideRef\) and \(G = \GlideLow\) (Section~\ref{sec:opt-power}).
 According to~\eqref{eq:sphere_Model_Deriv} and~\eqref{eq:traject_Model_Deriv}, the length \(L_8\) of the eight on the unit sphere is
 \begin{equation} \label{eq:L81_PTO}
     L_8=\int_0^{2\pi} \sqrt{\left[2 \, \Delta\theta\, \cos(2\tau)\right]^2+\sin^2(\theta_0 + \Delta\theta \sin(2\tau))\,\left[\Delta\phi\, \cos\tau\right]^2} \dd{\tau}.
 \end{equation}
 The kite runs the length \(rL_8\) in one period, hence
 \begin{equation} \label{eq:Omega_PTO}
-    \omega=\frac{2\pi V_k}{rL_8}.
+    \omega=\frac{2\pi V_k}{rL_8}\cdot
 \end{equation}
 As detailed in Appendix~\ref{app8}, the length \(L_8\) has the following expansion for a small half-height \(\Delta\theta\):
 \begin{equation} \label{eq:L81_PTO_approx}
@@ -52,7 +53,7 @@ The steady-state solution of~\eqref{eq:newton_arm_PTO}, centered at the downwind
 so that the phase difference between the arm and the kite is set by the braking coefficient \(b\).
 The power produced by the device is \(\dot W = b\dot\alpha^2\), and its average \(\bar P\) over a period is
 \begin{equation} \label{eq:power_PTO}
-    \bar P = \frac{\omega}{2\pi}\int_0^{2\pi/\omega} b\,\dot\alpha^2 \dd{t} = \frac{b\,C^2}{2\left(I^2\omega^2+b^2\right)}.
+    \bar P = \frac{\omega}{2\pi}\int_0^{2\pi/\omega} b\,\dot\alpha^2 \dd{t} = \frac{b\,C^2}{2\left(I^2\omega^2+b^2\right)}\cdot
 \end{equation}
 
 \subsection{Optimal braking for a given inertia} \label{sec:PTO-braking}
@@ -67,12 +68,12 @@ The problem reads
 \end{equation}
 We first maximize over \(b\) for a given inertia \(I\), which we measure by the ratio
 \begin{equation} \label{eq:pto-eps}
-    \varepsilon = \frac{I}{2C/(\pi\omega^2)}.
+    \varepsilon = \frac{I}{2C/(\pi\omega^2)}\cdot
 \end{equation}
 The denominator is the inertia for which the arm swings by exactly \(\pi/2\) when the generator does not brake it at all (\(b=0\)); an arm with \(\varepsilon<1\) is therefore too light to stay within the operating range without braking.
 Without the amplitude constraint, the average power~\eqref{eq:power_PTO} reaches its maximum for
 \begin{equation} \label{pto_optimality_constraint}
-    b=I\omega, \qquad \bar P = \frac{C^2}{4I\omega} = \frac{\pi\omega C}{8\,\varepsilon}.
+    b=I\omega, \qquad \bar P = \frac{C^2}{4I\omega} = \frac{\pi\omega C}{8\,\varepsilon}\cdot
 \end{equation}
 The amplitude is then \(C/(\sqrt2\,I\omega^2) = \pi/(2\sqrt2\,\varepsilon)\), and this solution is admissible if and only if \(\varepsilon \ge 1/\sqrt2\).
 For a lighter arm, \(\varepsilon \le 1/\sqrt2\), the amplitude constraint requires a coefficient \(b\) larger than \(I\omega\), and the power decreases with \(b\) beyond this value.
@@ -107,9 +108,7 @@ The inertia \(I_{\min}\) is that of the lightest arm that withstands the maximum
 % src/optimization.jl, arm_inertia_min (the same bound as the optimization of Section 4)
 We model the arm as a uniform tube of aluminum 6061-T6 (yield strength \SI{\ArmYield}{\mega\pascal}) with an outer diameter of \SI{\ArmDiameter}{\milli\meter}, loaded at its tip by a force \(T_{\max}\) orthogonal to it.
 With a safety factor of \(\ArmSafety\), its wall must be \SI{\ArmWall}{\milli\meter} thick, hence a mass of \SI{\ArmMass}{\kilogram} and an inertia of \SI{\ArmInertia}{\kilogram\meter\squared}.
-For the generator, we take the order of magnitude of a commercial permanent magnet machine, the torque motor 1FW3281 of Siemens \parencite{Siemens1FW3}, with a rated torque of \SI{\GenTorque}{\newton\meter} at \num{\GenSpeed} revolutions per minute and a rotor of inertia \SI{\GenInertia}{\kilogram\meter\squared}.
-% rotor inertia: data sheet of 1FW3281-3EM65-6DP0 (same size); see GENERATOR in src/optimization.jl
-% TODO (PR #78): inertia of the gears and of the platform
+For the generator, we take the order of magnitude of a commercial permanent magnet machine, the torque motor 1FW3281 of Siemens \parencite{Siemens1FW3}, with a rated torque of \SI{\GenTorque}{\newton\meter} at \num{\GenSpeed} revolutions per minute and a rotor of inertia about \SI{\GenInertia}{\kilogram\meter\squared} (plug-on shaft).
 Driven through a gear train of ratio \num{\GenRatio}, it covers the root mean square torque and speed of the optimized arms for all the wind speeds of Section~\ref{sec:opt-wind}, and its rotor adds \(\num{\GenRatio}^2\times\SI{\GenInertia}{\kilogram\meter\squared} \simeq \SI{\GenInertiaArm}{\kilogram\meter\squared}\) to the inertia of the arm.
 We obtain \(I_{\min} = \SI{\PtoIMin}{\kilogram\meter\squared}\), which does not account for the gears, nor for the platform that the arm turns.
 For the parameters of Table~\ref{tab:params}, \(\varepsilon = \PtoEps\) at \(I_{\min}\), so that the amplitude constraint is active and the optimal design is given by~\eqref{eq:opti_b_I_PTO}.
@@ -151,3 +150,10 @@ It holds for every periodic motion of the full model, whatever the inertia of th
 For the parameters of Table~\ref{tab:params}, it is about \SI{\EnergyBound}{\kilo\watt}.
 The estimate of Table~\ref{tab:pto} is about twice as large: it has the right order of magnitude, but the bound is the realistic limit of the power that the device can produce.
 % src/optimization.jl, energy_bound
+
+\paragraph{Summary of the section.}
+For a given inertia of the arm, the decoupled model gives the optimal braking coefficient in closed form (Section~\ref{sec:PTO-braking}): \(b = I\omega\) if the arm is heavy enough to stay within \(\pm\pi/2\) of the downwind direction, that is if \(\varepsilon \ge 1/\sqrt2\), and otherwise the smallest \(b\) for which the arm swings by exactly \(\pi/2\).
+In both cases the optimal power decreases with the inertia, so that the best arm is the lightest one, \(I = I_{\min} = \SI{\PtoIMin}{\kilogram\meter\squared}\), set by the strength of the arm and by the generator (Section~\ref{sec:PTO-optimum}).
+There, \(\varepsilon = \PtoEps\), the amplitude constraint is active, and the estimate of the \ac{pto} is \SI{\PtoPowerArea}{\kilo\watt\per\square\meter}, that is \SI{\PtoKitePower}{\kilo\watt} for the kite of \SI{\KiteArea}{\square\meter}; it varies almost linearly with the glide ratio, the length of the arm and the wind speed, and it ignores the inertia of the kite and the reaction of the arm on the kite.
+The balance of energy of the full model bounds the power by about \SI{\EnergyBound}{\kilo\watt} for the same parameters (Section~\ref{sec:PTO-bound}).
+The estimate, about twice this bound, gives the order of magnitude of the \ac{pto}, and the bound is its realistic limit; both serve as checks of the full model in Section~\ref{sec:optimization}.

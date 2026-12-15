@@ -29,7 +29,7 @@ include(joinpath(@__DIR__, "helpers.jl"))
 ## Parameter table for the paper
 # LaTeX table of the parameter set used here, sorted alphabetically by symbol.
 # b is the optimized PTO slope (kinetic criterion); angles are in degrees
-# and b per degree, so b·dα is a torque when dα is read in deg/s.
+# and b in N m s/rad, the unit of the formulas.
 
 struct Parameter
     key::Symbol
@@ -79,7 +79,7 @@ function param_table(p)
         Parameter(:z0, "z_0", "Wind reference altitude", raw"\meter", nothing),
         Parameter(:w0, "w_0", "Wind reference speed", raw"\meter\per\second", nothing),
         Parameter(:b, "b", "Arm braking coefficient",
-            raw"\newton\meter\second\per\degree", f"{p.b / rad2deg(1):.4g}"),  # 4 digits: fixed point b = I ω
+            raw"\newton\meter\second\per\radian", f"{p.b:.0f}"),  # fixed point b = I ω
         Parameter(:θ0, raw"\theta_0", "Mean polar angle of the eight",
             raw"\degree", f"{rad2deg(p.θ0):.0f}"),
         Parameter(:Δθ, raw"\Delta\theta", "Polar half-height of the eight",
@@ -789,7 +789,6 @@ function run_analysis(; fast::Bool=false)
         "\\newcommand{\\FoldGrid}{$(fast ? 720 : 3600)}",
         "\\newcommand{\\SlackGrid}{$(fast ? 181 : 721)}",
         "\\newcommand{\\EqTensionMax}{$(f"{maximum(t -> t.Fl, ten):.0f}")}",
-        "\\newcommand{\\SigmaGap}{$(expo(maximum(g -> g.gap, sig)))}",
         "\\newcommand{\\LcTensionMinPlus}{$(f"{minimum(Fl_cyc[1]) / 1000:.2f}")}",
         "\\newcommand{\\LcTensionMaxPlus}{$(f"{maximum(Fl_cyc[1]) / 1000:.2f}")}",
         "\\newcommand{\\LcTensionMinMinus}{$(f"{minimum(Fl_cyc[2]) / 1000:.2f}")}",
@@ -823,7 +822,6 @@ function run_analysis(; fast::Bool=false)
         "\\newcommand{\\PendRelErr}{$(round(Int, ceil(100 * maximum(x -> max(x.rel, x.rel2), pend))))}",
         "\\newcommand{\\InvSeeds}{$n_inv}",
         "\\newcommand{\\InvVmax}{$vmax_inv}",
-        "\\newcommand{\\InvCount}{$(length(lcs))}",
     ], "\n")))
     check_claims("analysis"; fast)
     return files

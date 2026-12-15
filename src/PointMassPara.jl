@@ -72,7 +72,7 @@ function build_vbpara(p::Para=DEFAULT_PARA)::VBPara
         l=p.l / L,
         c_L=p.S * p.ρ_a * p.C_L / 2 * L / M,
         f=p.C_L / p.C_D,
-        c_D_l=p.d_l * NB_LINES * p.ρ_a * p.C_D_l / 6 * L^2 / M,
+        c_D_l=p.d_l * NB_LINES * p.ρ_a * p.C_D_l / 8 * L^2 / M,  # 1/8: drag of the lines transmitted to the kite (equal moment about A)
         m_l=π * p.d_l^2 * NB_LINES * p.ρ_l * p.g / 8 * T^2 / M,
         I=p.I / (L^2 * M),
         Cmax=p.Cmax * T^2 / (M * L^2),
@@ -97,7 +97,7 @@ function build_para(p::VBPara; S=DEFAULT_PARA.S, ρ_a=DEFAULT_PARA.ρ_a, d_l=DEF
 
     C_L = 2 * p.c_L / (S_normalized * ρ_a_normalized)
     C_D = C_L / p.f
-    C_D_l = 6 * p.c_D_l / (d_l_normalized * NB_LINES * ρ_a_normalized)
+    C_D_l = 8 * p.c_D_l / (d_l_normalized * NB_LINES * ρ_a_normalized)
     ρ_l = 8 * p.m_l / (π * d_l_normalized^2 * NB_LINES * p.g) * M / L^3
     return build_para(;
         a=p.a,

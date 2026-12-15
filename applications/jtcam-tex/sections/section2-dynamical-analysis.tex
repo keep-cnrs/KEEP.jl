@@ -23,10 +23,10 @@ The equilibria therefore lie on the fold curves, which are nullclines of \(\ddot
 Along each fold curve, the equilibria are the zeros of the single function \(g_\pm(\tau) = \ddot\tau(\vq(\tau), 0)\), with \(\vq(\tau) = (\phi(\tau), \tau)\) or \((\phi(\tau)+\pi, \tau)\); by~\eqref{eq:K1}--\eqref{eq:K2} with \(\lambda = 0\), they are the configurations where the weight and the aerodynamic force are balanced by the tension of the lines and the reaction of the cone.
 They are bracketed by the sign changes of \(g_\pm\) on a grid of \(\FoldGrid\) values of \(\tau\), and refined by a scalar root finder; the same \(\EqCount\) equilibria are found by a nonlinear solver on the full system~\eqref{eq:equilibria} started from \(\EqSeeds\) values of \(\tau\) on each fold curve and completed by symmetry.
 Their tensions, given by~\eqref{eq:eom_regular}, lie between \SI{\EqTensionMin}{\newton} and \SI{\EqTensionMax}{\newton}.
-The solutions of~\eqref{eq:equilibria} lie at the intersections of the nullclines of \(\ddot\alpha\) and of \(\ddot\tau\), shown in Fig.~\ref{fig:equilibria-phase-space}: the nullclines of \(\ddot\tau\) cross the torus \(\mathbf{T}^2\) of configurations horizontally, those of \(\ddot\alpha\) vertically, and they meet at \(\EqCount\) points.
+The solutions of~\eqref{eq:equilibria} lie at the intersections of the nullclines of \(\ddot\alpha\) and of \(\ddot\tau\), shown in Figure~\ref{fig:equilibria-phase-space}: the nullclines of \(\ddot\tau\) cross the torus \(\mathbf{T}^2\) of configurations horizontally, those of \(\ddot\alpha\) vertically, and they meet at \(\EqCount\) points.
 The symmetry~\eqref{eq:symmetry} maps an equilibrium \((\alpha, \tau)\) onto the equilibrium \((-\alpha, \tau + \pi)\), with the kite on the other side of the plane of the wind, so that the equilibria come in pairs.
 They realize the eight combinations of three binary features: the arm points downwind or upwind; the kite is near the center of the eight or near one of its tips; it is on the left or on the right of the plane of the wind.
-Their configurations are drawn in Fig.~\ref{fig:equilibria-eight-circle}, and Table~\ref{tab:equilibria} gives their positions and the eigenvalues of the Jacobian of \(f\).
+Their configurations are drawn in Figure~\ref{fig:equilibria-eight-circle}, and Table~\ref{tab:equilibria} gives their positions and the eigenvalues of the Jacobian of \(f\).
 The two members of a pair have the same spectrum, since \(\sigma\) is affine, with a constant linear part, and conjugates the vector field to itself; as the vector field is analytic, the Jacobians are computed by \ac{ad} at the equilibria themselves, and the spectra of the two members agree to rounding error.
 
 All the equilibria are unstable.
@@ -62,7 +62,7 @@ At the equilibrium, the component of the aerodynamic force and of the weight alo
 \begin{figure}[htb]
     \centering
     \includegraphics{figs/equilibria_eight_circle}
-    \caption{Configurations of the equilibria, top view, for a downwind (left) and an upwind (right) arm, with the markers of Fig.~\ref{fig:equilibria-phase-space}.
+    \caption{Configurations of the equilibria, top view, for a downwind (left) and an upwind (right) arm, with the markers of Figure~\ref{fig:equilibria-phase-space}.
     The eight is projected on the horizontal plane without the correction of the radial distance \(r\) by the angle of the arm.
     At every equilibrium, the projections of the arm and of the lines on the horizontal plane are aligned.}
     \label{fig:equilibria-eight-circle}
@@ -73,8 +73,8 @@ At the equilibrium, the component of the aerodynamic force and of the weight alo
 
 We start from the equilibrium \((\alpha_0, \tau_0) = (\SI{5.0}{\degree}, \SI{5.7}{\degree})\) of Table~\ref{tab:equilibria}, where the arm points downwind and the kite is near the center of the eight, and we give the kite an initial velocity along the eight.
 The initial state is thus \(\vb x_0^\pm = (\alpha_0, \tau_0, 0, \pm\SI{\DtauInit}{\radian\per\second})\).
-The trajectory settles after a few seconds into a periodic motion (Fig.~\ref{fig:timeseries}), along which the kite runs indefinitely along the eight in the direction given by the sign of \(\dot\tau(0)\), while the arm swings back and forth.
-The sign of \(\dot\tau_0\) selects the direction of travel, and its magnitude is chosen large enough to guarantee that the requested direction is kept: with \(\abs{\dot\tau_0} = \SI{\DtauInit}{\radian\per\second}\), the intended cycle is reached from all eight equilibria and for both signs, whereas a much smaller \(\abs{\dot\tau_0}\) can lead to the cycle with the opposite direction of travel; the inventory at the end of this section shows that initial states with a wide range of velocities and configurations nevertheless lead to the same two cycles.
+The trajectory settles after a few seconds into a periodic motion (Figure~\ref{fig:timeseries}), along which the kite runs indefinitely along the eight in the direction given by the sign of \(\dot\tau(0)\), while the arm swings back and forth.
+The sign of \(\dot\tau_0\) selects the direction of travel: with \(\abs{\dot\tau_0} = \SI{\DtauInit}{\radian\per\second}\), the intended cycle is reached from all eight equilibria and for both signs, but this is not so for every magnitude, and some smaller ones lead from some equilibria to the cycle with the opposite direction of travel; the inventory at the end of this section shows that initial states with a wide range of velocities and configurations nevertheless lead to the same two cycles.
 The angle \(\tau\) is then monotone, and a period is a lap of the eight, along which \(\tau\) increases or decreases by \(2\pi\) while \(\alpha\), \(\dot\alpha\) and \(\dot\tau\) return to their initial values.
 
 \begin{figure}[htb]
@@ -104,7 +104,7 @@ A periodic orbit with one lap per period is a fixed point of \(\mathscr{P}\); eq
 four equations for the four unknowns \((\alpha_0, \dot\alpha_0, \dot\tau_0, t_f)\), the sign being that of \(\dot\tau_0\).
 The crossings of \(\Sigma\) are located during the integration by an event function (the continuous callbacks of DifferentialEquations.jl) and evaluated on the dense output of the integrator.
 A limit cycle is computed in two steps: the trajectory from the equilibrium-seeded state \(\vb x_0^\pm\) is integrated until two successive crossings agree within \(10\times\IntTol\), and this approximation of the fixed point is refined by Newton's method on~\eqref{eq:cycle-bvp}, the Jacobian being obtained by forward-mode \ac{ad} through the integrator.
-The iterates \(\vb x_{i+1} = \mathscr{P}(\vb x_i)\) converge to the fixed point \(\vb x_\infty\), computed by Newton's method as above, exponentially (Fig.~\ref{fig:limit_cycle_convergence}, integrated with tolerance \(\ConvTol\)): averaged between returns \(\ConvLapFirst\) and \(\ConvLapLast\) to \(\Sigma\), the distance to the fixed point is divided by about \(10^{\ConvRatePlus}\) (\(\dot\tau > 0\)) or \(10^{\ConvRateMinus}\) (\(\dot\tau < 0\)) at each lap, until it stalls near \(\ConvFloor\), the rounding level.
+The iterates \(\vb x_{i+1} = \mathscr{P}(\vb x_i)\) converge to the fixed point \(\vb x_\infty\), computed by Newton's method as above, exponentially (Figure~\ref{fig:limit_cycle_convergence}, integrated with tolerance \(\ConvTol\)): averaged between returns \(\ConvLapFirst\) and \(\ConvLapLast\) to \(\Sigma\), the distance to the fixed point is divided by about \(10^{\ConvRatePlus}\) (\(\dot\tau > 0\)) or \(10^{\ConvRateMinus}\) (\(\dot\tau < 0\)) at each lap, until it stalls near \(\ConvFloor\), the rounding level.
 This rate is explained by the Floquet multipliers of the cycles, the eigenvalues of the monodromy matrix \(\partial\varphi^{t_f}/\partial\vb x\) at \(\vb x_\infty\), computed by \ac{ad} through the integrator.
 One multiplier is trivially \(1\), the derivative along the flow, which the computation recovers to within \(\FloquetTrivialErr\); the other three are the eigenvalues of the derivative of \(\mathscr{P}\).
 The largest of them is real, of modulus \(\FloquetPlus\) (\(\dot\tau > 0\)) and \(\FloquetMinus\) (\(\dot\tau < 0\)), that is \(10^{-\FloquetRatePlus}\) and \(10^{-\FloquetRateMinus}\): it sets the asymptotic rate of convergence.
@@ -120,7 +120,7 @@ Both cycles are therefore strongly attracting: a perturbation is damped by more 
     % web-code: src/analysis.jl#limit_cycle_convergence
 \end{figure}
 
-The two limit cycles, one for each direction of travel of the kite along the eight, are close but distinct (Fig.~\ref{fig:yz_limit_cycle}).
+The two limit cycles, one for each direction of travel of the kite along the eight, are close but distinct (Figure~\ref{fig:yz_limit_cycle}).
 Their periods are \SI{\LcPeriodPlus}{\second} (\(\dot\tau > 0\)) and \SI{\LcPeriodMinus}{\second} (\(\dot\tau < 0\)), and their average powers \SI{\LcPowerPlus}{\kilo\watt} and \SI{\LcPowerMinus}{\kilo\watt}.
 Along them, the arm swings by at most \SI{\LcAlphaMaxPlus}{\degree} and \SI{\LcAlphaMaxMinus}{\degree} from the downwind direction, within the operating limit \(\abs{\alpha} \leq \pi/2\) of Section~\ref{sec:1D-PTO}.
 The cycle with \(\dot\tau > 0\) is the starting point of the optimization of Section~\ref{sec:optimization}.
@@ -142,7 +142,7 @@ The faster kite meets a stronger apparent wind, and takes more power from the wi
 \begin{figure}[htb]
     \centering
     \includegraphics{figs/yz_limit_cycles}
-    \caption{Trajectories of the kite on the two limit cycles of Table~\ref{tab:params}'s parameters, with opposite directions of travel (\(\dot\tau > 0\) and \(\dot\tau < 0\); the arrows give the direction of motion), projected on the vertical plane \(YZ\) orthogonal to the wind.
+    \caption{Trajectories of the kite on the two limit cycles for the parameters of Table~\ref{tab:params}, with opposite directions of travel (\(\dot\tau > 0\) and \(\dot\tau < 0\); the arrows give the direction of motion), projected on the vertical plane \(YZ\) orthogonal to the wind.
     The two paths both follow the eight on the cone, but differ by the radial distance \(r\), which depends on the motion of the arm; the zoom in the inset shows that they are distinct.}
     \label{fig:yz_limit_cycle}
     % web-code: src/analysis.jl#yz_limit_cycles
