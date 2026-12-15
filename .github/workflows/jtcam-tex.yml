@@ -94,7 +94,7 @@ jobs:
       - uses: julia-actions/setup-julia@v2
         with:
           version: '1.13.4'  # same as applications/jtcam-paper/Manifest.toml
-      - uses: julia-actions/cache@v2
+      - uses: julia-actions/cache@v3
       - name: System packages (latex + dvipng for the math labels of the Plots figures, Libertine font)
         run: |
           sudo apt-get update
@@ -184,7 +184,7 @@ jobs:
       - uses: julia-actions/setup-julia@v2
         with:
           version: '1.13.4'
-      - uses: julia-actions/cache@v2
+      - uses: julia-actions/cache@v3
       - name: Check the regenerated tables against the committed ones
         if: env.DEPLOY == 'true' && inputs.check
         run: julia web/check_results.jl
