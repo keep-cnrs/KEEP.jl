@@ -65,7 +65,7 @@ jobs:
     outputs:
       keep: ${{ steps.diff.outputs.keep }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - id: diff
@@ -90,7 +90,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 240
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: julia-actions/setup-julia@v2
         with:
           version: '1.13.4'  # same as applications/jtcam-paper/Manifest.toml
@@ -123,7 +123,7 @@ jobs:
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Use the regenerated figures and tables
         if: needs.figures.result != 'skipped'
         continue-on-error: true  # figures failed before the upload: compile the committed ones
@@ -175,7 +175,7 @@ jobs:
         if: inputs.web == 'deploy' && inputs.fast
         working-directory: .
         run: echo "::error::web=deploy needs fast=false"; exit 1
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Use the regenerated figures and tables
         uses: actions/download-artifact@v4
         with:
