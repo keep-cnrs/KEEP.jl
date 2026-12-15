@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="referrer" content="no-referrer"/><title>src/optimization.jl · Rocking arm model for kite power generation</title><meta name="title" content="src/optimization.jl · Rocking arm model for kite power generation"/><meta property="og:title" content="src/optimization.jl · Rocking arm model for kite power generation"/><meta property="twitter:title" content="src/optimization.jl · Rocking arm model for kite power generation"/><meta name="description" content="Documentation for Rocking arm model for kite power generation."/><meta property="og:description" content="Documentation for Rocking arm model for kite power generation."/><meta property="twitter:description" content="Documentation for Rocking arm model for kite power generation."/><script data-outdated-warner src="../assets/warner.js"></script><link href="https://cdnjs.cloudflare.com/ajax/libs/lato-font/3.0.0/css/lato-font.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/juliamono/0.63.2/juliamono.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/fontawesome.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/solid.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/brands.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css" rel="stylesheet" type="text/css"/><script>documenterBaseURL=".."</script><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" data-main="../assets/documenter.js"></script><script src="../search_index.js"></script><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../assets/themes/documenter-light.css" data-theme-name="documenter-light" data-theme-primary/><script src="../assets/themeswap.js"></script><link href="../assets/paper.css" rel="stylesheet" type="text/css"/></head><body><div id="documenter"><nav class="docs-sidebar"><div class="docs-package-name"><span class="docs-autofit"><a href="../index.html">Rocking arm model for kite power generation</a></span></div><button class="docs-search-query input is-rounded is-small is-clickable my-2 mx-auto py-1 px-2" id="documenter-search-query">Search docs (Ctrl + /)</button><ul class="docs-menu"><li><a class="tocitem" href="../index.html">Home</a></li><li><a class="tocitem" href="../intro.html">Introduction</a></li><li><a class="tocitem" href="../section-1.html">1 Mathematical model of KEEP</a></li><li><a class="tocitem" href="../section-2.html">2 Estimation of power take-off</a></li><li><a class="tocitem" href="../section-3.html">3 Analysis of the dynamics: equilibria and periodic orbits</a></li><li><a class="tocitem" href="../section-4.html">4 Optimization</a></li><li><a class="tocitem" href="../acknowledgements.html">Acknowledgements</a></li><li><span class="tocitem">Appendices</span><ul><li><a class="tocitem" href="../appendix-A.html">A 10D model</a></li><li><a class="tocitem" href="../appendix-B.html">B Explicit dynamics</a></li><li><a class="tocitem" href="../appendix-C.html">C Estimate of the eight length</a></li><li><a class="tocitem" href="../appendix-D.html">D Curvature of the kite trajectory: computations and proofs</a></li></ul></li><li><a class="tocitem" href="../references.html">References</a></li><li><span class="tocitem">Code</span><ul><li><a class="tocitem" href="../reproduce.html">Reproducing the results</a></li><li><a class="tocitem" href="main-jl.html">main.jl</a></li><li><a class="tocitem" href="src-helpers-jl.html">src/helpers.jl</a></li><li><a class="tocitem" href="src-modelling-jl.html">src/modelling.jl</a></li><li><a class="tocitem" href="src-numerics_10d-jl.html">src/numerics_10d.jl</a></li><li><a class="tocitem" href="src-analysis-jl.html">src/analysis.jl</a></li><li class="is-active"><a class="tocitem" href="src-optimization-jl.html">src/optimization.jl</a></li><li><a class="tocitem" href="figs-configuration-tex.html">figs/configuration.tex</a></li><li><a class="tocitem" href="figs-cone_eight-tex.html">figs/cone_eight.tex</a></li><li><a class="tocitem" href="../api.html">KEEP functions</a></li></ul></li></ul><div class="docs-version-selector field has-addons"><div class="control"><span class="docs-label button is-static is-size-7">Version</span></div><div class="docs-selector control is-expanded"><div class="select is-fullwidth is-size-7"><select id="documenter-version-selector"></select></div></div></div></nav><div class="docs-main"><header class="docs-navbar"><a class="docs-sidebar-button docs-navbar-link fa-solid fa-bars is-hidden-desktop" id="documenter-sidebar-button" href="#"></a><nav class="breadcrumb"><ul class="is-hidden-mobile"><li><a class="is-disabled">Code</a></li><li class="is-active"><a href="src-optimization-jl.html">src/optimization.jl</a></li></ul><ul class="is-hidden-tablet"><li class="is-active"><a href="src-optimization-jl.html">src/optimization.jl</a></li></ul></nav><div class="docs-right"><a class="docs-navbar-link" href="https://github.com/keep-cnrs/KEEP.jl" title="View the repository on GitHub"><span class="docs-icon fa-brands"></span><span class="docs-label is-hidden-touch">GitHub</span></a><a class="docs-settings-button docs-navbar-link fa-solid fa-gear" id="documenter-settings-button" href="#" title="Settings"></a><a class="docs-article-toggle-button fa-solid fa-chevron-up" id="documenter-article-toggle-button" href="javascript:;" title="Collapse all docstrings"></a></div></header><article class="content" id="documenter-page"><h1 id="src/optimization.jl"><a class="docs-heading-anchor" href="#src/optimization.jl"><code>src/optimization.jl</code></a><a id="src/optimization.jl-1"></a><a class="docs-heading-anchor-permalink" href="#src/optimization.jl" title="Permalink"></a></h1><p><a href="https://github.com/keep-cnrs/KEEP.jl/blob/cccd8248d7aebf992f89ffcd7f5def37a58aac07/applications/jtcam-tex/src/optimization.jl">View on GitHub</a> (commit <code>cccd824</code>).</p><pre><code class="language-julia hljs"># Section 4 (optimization) figures and tables (PDF Tables 2, 4, 5 and 6: files
-# table6, table2, table3 and table4): optimization of the design parameters
-# Θ = (ℓ, I, b, Δφ) (tether length, arm inertia, braking coefficient, lemniscate
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="referrer" content="no-referrer"/><title>src/optimization.jl · Rocking arm model for kite power generation</title><meta name="title" content="src/optimization.jl · Rocking arm model for kite power generation"/><meta property="og:title" content="src/optimization.jl · Rocking arm model for kite power generation"/><meta property="twitter:title" content="src/optimization.jl · Rocking arm model for kite power generation"/><meta name="description" content="Documentation for Rocking arm model for kite power generation."/><meta property="og:description" content="Documentation for Rocking arm model for kite power generation."/><meta property="twitter:description" content="Documentation for Rocking arm model for kite power generation."/><script data-outdated-warner src="../assets/warner.js"></script><link href="https://cdnjs.cloudflare.com/ajax/libs/lato-font/3.0.0/css/lato-font.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/juliamono/0.63.2/juliamono.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/fontawesome.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/solid.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/brands.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css" rel="stylesheet" type="text/css"/><script>documenterBaseURL=".."</script><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" data-main="../assets/documenter.js"></script><script src="../search_index.js"></script><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../assets/themes/documenter-light.css" data-theme-name="documenter-light" data-theme-primary/><script src="../assets/themeswap.js"></script><link href="../assets/paper.css" rel="stylesheet" type="text/css"/></head><body><div id="documenter"><nav class="docs-sidebar"><div class="docs-package-name"><span class="docs-autofit"><a href="../index.html">Rocking arm model for kite power generation</a></span></div><button class="docs-search-query input is-rounded is-small is-clickable my-2 mx-auto py-1 px-2" id="documenter-search-query">Search docs (Ctrl + /)</button><ul class="docs-menu"><li><a class="tocitem" href="../index.html">Home</a></li><li><a class="tocitem" href="../intro.html">Introduction</a></li><li><a class="tocitem" href="../section-1.html">1 Mathematical model of KEEP</a></li><li><a class="tocitem" href="../section-2.html">2 Estimation of power take-off</a></li><li><a class="tocitem" href="../section-3.html">3 Analysis of the dynamics: equilibria and periodic orbits</a></li><li><a class="tocitem" href="../section-4.html">4 Optimization</a></li><li><a class="tocitem" href="../section-5.html">5 Conclusion</a></li><li><a class="tocitem" href="../acknowledgments.html">Acknowledgments</a></li><li><span class="tocitem">Appendices</span><ul><li><a class="tocitem" href="../appendix-A.html">A Explicit dynamics</a></li><li><a class="tocitem" href="../appendix-B.html">B Estimate of the eight length</a></li><li><a class="tocitem" href="../appendix-C.html">C Curvature of the kite trajectory: proofs</a></li></ul></li><li><a class="tocitem" href="../references.html">References</a></li><li><span class="tocitem">Code</span><ul><li><a class="tocitem" href="../reproduce.html">Reproducing the results</a></li><li><a class="tocitem" href="main-jl.html">main.jl</a></li><li><a class="tocitem" href="src-helpers-jl.html">src/helpers.jl</a></li><li><a class="tocitem" href="src-modeling-jl.html">src/modeling.jl</a></li><li><a class="tocitem" href="src-analysis-jl.html">src/analysis.jl</a></li><li class="is-active"><a class="tocitem" href="src-optimization-jl.html">src/optimization.jl</a></li><li><a class="tocitem" href="figs-configuration-tex.html">figs/configuration.tex</a></li><li><a class="tocitem" href="figs-cone_eight-tex.html">figs/cone_eight.tex</a></li><li><a class="tocitem" href="../api.html">KEEP functions</a></li></ul></li></ul><div class="docs-version-selector field has-addons"><div class="control"><span class="docs-label button is-static is-size-7">Version</span></div><div class="docs-selector control is-expanded"><div class="select is-fullwidth is-size-7"><select id="documenter-version-selector"></select></div></div></div></nav><div class="docs-main"><header class="docs-navbar"><a class="docs-sidebar-button docs-navbar-link fa-solid fa-bars is-hidden-desktop" id="documenter-sidebar-button" href="#"></a><nav class="breadcrumb"><ul class="is-hidden-mobile"><li><a class="is-disabled">Code</a></li><li class="is-active"><a href="src-optimization-jl.html">src/optimization.jl</a></li></ul><ul class="is-hidden-tablet"><li class="is-active"><a href="src-optimization-jl.html">src/optimization.jl</a></li></ul></nav><div class="docs-right"><a class="docs-navbar-link" href="https://github.com/keep-cnrs/KEEP.jl" title="View the repository on GitHub"><span class="docs-icon fa-brands"></span><span class="docs-label is-hidden-touch">GitHub</span></a><a class="docs-settings-button docs-navbar-link fa-solid fa-gear" id="documenter-settings-button" href="#" title="Settings"></a><a class="docs-article-toggle-button fa-solid fa-chevron-up" id="documenter-article-toggle-button" href="javascript:;" title="Collapse all docstrings"></a></div></header><article class="content" id="documenter-page"><h1 id="src/optimization.jl"><a class="docs-heading-anchor" href="#src/optimization.jl"><code>src/optimization.jl</code></a><a id="src/optimization.jl-1"></a><a class="docs-heading-anchor-permalink" href="#src/optimization.jl" title="Permalink"></a></h1><p><a href="https://github.com/keep-cnrs/KEEP.jl/blob/2f9a89a06458a097dbff970c2946a341ec0ea0f8/applications/jtcam-paper/src/optimization.jl">View on GitHub</a> (commit <code>2f9a89a</code>).</p><pre><code class="language-julia hljs"># Sections 2 and 4 (power take-off, optimization) figures and tables (files table6, table2
+# and table3): optimization of the design parameters
+# Θ = (ℓ, I, b, Δφ) (line length, arm inertia, braking coefficient, eight
 # half-width) at the reference wind speed, then at each wind speed, and the
-# sensitivity to the lemniscate half-height Δθ (held fixed in the optimization).
+# sensitivity to the half-height of the eight Δθ (held fixed in the optimization).
 #
 # The reference is the default parameters with the torque slope set by the
 # kinetic criterion b = I ω (`PMP.optimal_torque_slope`, one limit cycle per
@@ -12,10 +12,10 @@
 # machine; `fast=true` shrinks the limits and the grids to test the workflow.
 #
 # Outputs: figs/{optimization_wind_sweep_{power,tension,params},optimization_dtheta,
-# optimization_landscape,optimization_timeseries_all}.{pdf,png} and
-# tables/table{2,3,4,6}.tex, tables/numbers_optimization.tex.
+# optimization_landscape,optimization_timeseries_all,
+# pto_inertia}.{pdf,png} and tables/table{2,3,6,7}.tex, tables/numbers_optimization.tex.
 #
-# Not part of the paper build (kept in applications/jtcam/Section_Optimization.jl):
+# Not part of the paper build (kept in applications/jtcam-paper/jtcam-archive/Section_Optimization.jl):
 # the 10×10 shape map and the console report.
 using KEEP: PointMass4 as PM4
 using KEEP: PointMassPara as PMP
@@ -26,7 +26,8 @@ using Plots
 using PyFormattedStrings: @f_str
 using SplitApplyCombine: invert
 using Logging: with_logger, NullLogger
-using LinearAlgebra: norm, eigvals
+using LinearAlgebra: norm, eigvals, dot, cross
+using KEEP.PointMass4: SA
 import ForwardDiff
 
 include(joinpath(@__DIR__, &quot;helpers.jl&quot;))
@@ -44,27 +45,65 @@ const TRUST = 0.5             # relative half-width of the trust box of each con
 const DTHETA_MIN_STEP = 0.05  # a step that fails is halved down to this (deg)
 const WALL_SAFETY = 3600.0
 const WIND_REF = 9.0
+const GLIDE_LOW = 5                           # glide ratio of the sensitivity study (Table 1: 7)
+const DPHI_REC = 30.0                         # half-width (deg) of the design recommended with gentler turns
 const SENSE = +
 const SYMS = [:l, :I, :b, :Δφ]  # ℓ, I, b and the half-width
-const L_BOUNDS = (15.0, 200.0)               # tether length ℓ (m)
-const B_BOUNDS = (1.0, 1.0e6)                # braking slope b
-# Assumptions for I lower bound :
-# Maximum line tension T ≈ 34 kN at w0 = 15 m/s
-# Moment is then M = T a = 68 kN m. For 6061-T6 (σy ≈ 276 MPa) with a safety factor 2,
-# W = M/σallow ≈ 491 cm³, met by a Ø250 mm tube with an 11.5 mm wall (47 kg).
-# Its inertia about the pivot is I = m p.a²/3 ≈ 62 kg m² (solid bar: 165 kg m²).
-# No upper bound: extra mass is allowed if it buys power.
-const I_BOUNDS = (62.0, 1.0e6)               # arm inertia I (kg m²)
+const L_BOUNDS = (15.0, 200.0)               # line length ℓ (m)
+&quot;&quot;&quot;
+Generator and gear train that the bounds of `I` and `b` are built on (orders of magnitude,
+not a design of the power train): Siemens torque motor SIMOTICS T-1FW3, size 1FW3281 (shaft
+height 280), driven by the arm through a gear train of ratio `ratio`.
+- `M`, `n`: rated torque (N m) and speed (rpm) of the 400 rpm winding 1FW3281-3.J,
+  configuration manual 08/2020 (A5E46027705B), table 6-58;
+- `J`: moment of inertia of the rotor (kg m²), about 3.6 in the same table (3.8, 3.2 and
+  3.6 kg m² depending on the shaft; 3.6 for the plug-on shaft).
+The ratio 4 is the smallest integer for which the rated torque covers the RMS torque
+`sqrt(P b)` of the arm over the whole wind sweep, at an RMS speed below the rated one (both
+checked in `numbers_tex`). Seen from the arm, the rotor has the inertia `ratio² J`. The
+inertia of the gears is not included.
+&quot;&quot;&quot;
+const GENERATOR = (; J=3.6, M=2350.0, n=400.0, ratio=4)
+const GENERATOR_INERTIA = GENERATOR.ratio^2 * GENERATOR.J
+# Braking slope b: the control can bring the torque down to zero (the lower bound only keeps
+# b &gt; 0); at the upper bound the generator reaches its rated torque at an arm speed of 1 rad/s.
+const B_BOUNDS = (1.0, GENERATOR.ratio * GENERATOR.M)
+&quot;&quot;&quot;
+Smallest inertia about the pivot (kg m²) of an arm made of a round tube of 6061-T6
+aluminum, loaded at its tip, perpendicularly to it, by the line tension `Tmax` (N): the
+bending moment at the pivot is `M = Tmax a`, the section modulus must be at least
+`W = SF M / σy`, and the wall of the tube of outer diameter `D` follows. The tube is
+taken uniform, so that `I = m a² / 3`. The turntable and the generator are not included.
+&quot;&quot;&quot;
+function arm_inertia_min(Tmax; a, SF=2.0, σy=276e6, ρ=2700.0, D=0.25)
+    W = SF * Tmax * a / σy                  # section modulus (m³)
+    d4 = D^4 - 32D * W / π                  # W = π (D⁴ - d⁴) / (32 D)
+    d4 &gt; 0 || error(&quot;arm_inertia_min: a solid bar of diameter $D m does not withstand $Tmax N&quot;)
+    d = d4^(1 / 4)                          # inner diameter (m)
+    m = ρ * π / 4 * (D^2 - d^2) * a
+    return (; I=m * a^2 / 3, m, wall=(D - d) / 2, W, Tmax, SF, σy, D)
+end
+const PTO_TS = 1000.0                         # max wing loading T_s (N/m²) of the PTO estimate
+# Lower bound of I: the arm withstands the maximum line tension T_max = T_s S of the PTO
+# estimate. The tension exceeds T_max in strong winds (the optimization does not constrain
+# it): `numbers_tex` checks that the arms of the wind sweep withstand it all the same.
+const ARM_SIZING = let p = PMP.build_para()
+    arm_inertia_min(PTO_TS * p.S; a=p.a)
+end
+# Arm inertia I (kg m²): from the lightest arm with its generator, to the same with an extra
+# mass of 1 t at the tip of the arm.
+const EXTRA_MASS = 1000.0
+const I_BOUNDS = let Imin = round(ARM_SIZING.I + GENERATOR_INERTIA)
+    (Imin, Imin + EXTRA_MASS * PMP.build_para().a^2)
+end
 const DPHI_BOUNDS = deg2rad.((10.0, 90.0))   # fixed shape box, in radians
 const DTHETA_RANGE = (2.0, 20.0)              # Δθ sweep, in degrees
-const GLIDE_LOW = 5                           # glide ratio of the sensitivity remark (soft kites: 4-6)
-const PTO_TS = 1000.0                         # max wing loading T_s (N/m²) of the PTO estimate
 # Starting designs (ℓ, I, b, Δφ) of the multi-start of the reference optimization (ℓ in m,
 # I in kg m², b in N m s/deg or :fixedpoint for b = Iω, Δφ in deg): the paper&#39;s start,
 # then designs spread over the box (shorter or longer lines, lighter or heavier arm).
 const MULTISTARTS = [(31.0, 1300.0, :fixedpoint, 50.0), (31.0, 100.0, 5.0, 20.0),
     (18.0, 100.0, 8.0, 14.0), (20.0, 200.0, 10.0, 30.0), (40.0, 3000.0, 100.0, 70.0),
-    (50.0, 1300.0, 50.0, 50.0), (80.0, 500.0, 30.0, 40.0), (25.0, 5000.0, 150.0, 25.0)]
+    (50.0, 1300.0, 50.0, 50.0), (80.0, 500.0, 30.0, 40.0), (25.0, 3500.0, 130.0, 25.0)]
 
 # Marks shared by the wind sweep, the landscape and the Δθ plots: the floor of
 # the landscape&#39;s y axis, the translucent band that marks the reference
@@ -73,28 +112,25 @@ const MULTISTARTS = [(31.0, 1300.0, :fixedpoint, 50.0), (31.0, 100.0, 5.0, 20.0)
 const GUIDES = (; ymin=0.9, line=(; c=:black, lw=5, alpha=0.3),
     floor=(; c=:black, lw=1, alpha=1))
 
-# Parameter names, units and scales from the stored value to the displayed one.
-# An angle is rad2deg; a per-angle unit is the inverse, so that b·dα stays a
-# torque when dα is read in deg/s.
+# Parameter names, units and scales from the stored value to the displayed one: an angle
+# is shown in degrees, and b in N m s/rad, the unit of the formulas.
 const TEX = Dict(:l =&gt; (raw&quot;$\ell$&quot;, raw&quot;\si{\meter}&quot;, identity),
     :I =&gt; (raw&quot;$I$&quot;, raw&quot;\si{\kilogram\meter\squared}&quot;, identity),
-    :b =&gt; (raw&quot;$b$&quot;, raw&quot;\si{\newton\meter\second\per\degree}&quot;, x -&gt; x / rad2deg(1)),
+    :b =&gt; (raw&quot;$b$&quot;, raw&quot;\si{\newton\meter\second\per\radian}&quot;, identity),
     :Δφ =&gt; (raw&quot;$\Delta\phi$&quot;, raw&quot;\si{\degree}&quot;, rad2deg))
 
 # Parameter names and units for the axis titles and the legends
 const LABELS = Dict(:l =&gt; &quot;ℓ&quot;, :I =&gt; &quot;I&quot;, :b =&gt; &quot;b&quot;,
     :Δθ =&gt; &quot;Δθ&quot;, :Δφ =&gt; &quot;Δφ&quot;)
-const UNITS = Dict(:l =&gt; &quot;m&quot;, :I =&gt; &quot;kg m²&quot;, :b =&gt; &quot;N m deg s⁻¹&quot;,
-    :Δθ =&gt; &quot;deg&quot;, :Δφ =&gt; &quot;deg&quot;)
 
 ## Helpers
 ## Helpers
 &quot;&quot;&quot;
-Average power, line-tension extrema, peak kite acceleration and period of a cycle.&quot;&quot;&quot;
+Average power, line-tension extrema, peak kite speed and acceleration, period of a cycle.&quot;&quot;&quot;
 function cycle_stats(sol; n=2001)
     # `compute_limit_cycle` returns `nothing` when no periodic orbit was found: report
     # NaN instead of crashing, so the caller treats the point as a failure.
-    sol === nothing &amp;&amp; return (; P=NaN, Tmin=NaN, Tmax=NaN, amax=NaN, period=NaN)
+    sol === nothing &amp;&amp; return (; P=NaN, Tmin=NaN, Tmax=NaN, vmax=NaN, amax=NaN, period=NaN)
     ts = range(sol.t[1], sol.t[end], n)
     us = sol.(ts)
     p = sol.prob.p
@@ -102,17 +138,19 @@ function cycle_stats(sol; n=2001)
     # the tension is exact everywhere (regular form, PM4._accelerations_tension)
     all(isfinite, tension) || error(&quot;cycle_stats: non-finite line tension along the cycle&quot;)
     acceleration = norm.(PM4.kite_acceleration.(us, Ref(p)))
+    position(q) = PM4.compute_OK(PM4.compute_Rτ(q, p), p)
+    speed = [norm(PM4.jacobian(position, u[SA[1, 2]]) * u[SA[3, 4]]) for u in us]
     return (; P=sol.u[end][5] / sol.t[end],
         Tmin=minimum(tension), Tmax=maximum(tension),
-        amax=maximum(acceleration), period=sol.t[end])
+        vmax=maximum(speed), amax=maximum(acceleration), period=sol.t[end])
 end
 
 # Limit cycle, optimization, and limit cycle of the optimized system, for one
 # value of one parameter. `lower`/`upper` are the box constraints of `syms`.
 # `p_fixed` is the parameter set the no-optimization cycle is taken at, so a
-# continuation can start from a neighbour&#39;s optimum `p0` without moving the
+# continuation can start from a neighbor&#39;s optimum `p0` without moving the
 # reference curve. `guess` is Ipopt&#39;s initial guess (see `warm_guess`), which
-# lets a retry start from the neighbouring cycle states instead of cold.
+# lets a retry start from the neighboring cycle states instead of cold.
 function compute_results(param, value; syms, p0, p_fixed=p0, lower, upper, sense, tol,
     iters=MAX_ITER, guess=(;))
     p_fixed = copy(p_fixed)
@@ -155,9 +193,11 @@ each wind speed, marching outward from the reference wind `i_ref`.
 Keeping `p_ref` is a feasible point of the optimization at every wind speed, so
 a re-optimization that converges *below* the fixed curve is not the maximum
 there: it is a different branch. Each wind speed therefore tries its starts in
-order (the reference, then the neighbouring wind&#39;s optimum with its cycle states
+order (the reference, then the neighboring wind&#39;s optimum with its cycle states
 as Ipopt&#39;s initial guess), keeps the best of them, and stops as soon as one
 beats the fixed curve; if none does, the point is kept and a warning is emitted.
+If no start converges, the optimum is followed from the neighbor through the half
+step in wind speed; a point that still fails is an error if `strict`.
 The wide boxes make the objective multimodal, so no single start succeeds at
 every wind speed.
 
@@ -174,7 +214,7 @@ function wind_sweep(syms, p_ref, winds, lower, upper, i_ref; rtol=1e-3, iters=SW
     from_theta(θ) = (p=copy(p_ref); p[syms].=θ; p)
     guess_of(j) = isassigned(sols, j) ? warm_guess(sols[j]) : (;)
 
-    &quot;Starts at wind speed `i`: the reference, then the already-solved neighbour.&quot;
+    &quot;Starts at wind speed `i`: the reference, then the already-solved neighbor.&quot;
     function starts(i)
         i == i_ref &amp;&amp; return ((p_ref, (;)),)
         j = i &lt; i_ref ? i + 1 : i - 1
@@ -182,10 +222,11 @@ function wind_sweep(syms, p_ref, winds, lower, upper, i_ref; rtol=1e-3, iters=SW
         return ((p_ref, (;)), (from_theta(theta[j]), guess_of(j)), (p_ref, guess_of(j)))
     end
 
-    function solve!(i)
+    &quot;Best converged optimum at wind speed `w` among the starts `cands`, or nothing.&quot;
+    function attempt(w, cands)
         best = nothing
-        for (p0, guess) in starts(i)
-            r = compute_results(:w0, winds[i];
+        for (p0, guess) in cands
+            r = compute_results(:w0, w;
                 syms, p0, p_fixed=p_ref, lower, upper, sense=SENSE, tol=TOL,
                 iters=iters, guess=guess)
             r === nothing &amp;&amp; continue  # no cycle at the optimized parameters
@@ -194,6 +235,19 @@ function wind_sweep(syms, p_ref, winds, lower, upper, i_ref; rtol=1e-3, iters=SW
             # Keeping `p_ref` is always feasible, so the optimum cannot be below the
             # fixed curve: a converged point below it is another branch, try the next start.
             r[2].P &gt;= r[1].P * (1 - rtol) &amp;&amp; break
+        end
+        return best
+    end
+
+    function solve!(i)
+        best = attempt(winds[i], starts(i))
+        j = i &lt; i_ref ? i + 1 : i - 1
+        if best === nothing &amp;&amp; i != i_ref &amp;&amp; isassigned(theta, j)
+            # No start converges: continuation from the neighbor through the half step.
+            wmid = (winds[i] + winds[j]) / 2
+            @info &quot;    no start converges: continuation through $(wmid) m/s&quot;
+            mid = attempt(wmid, starts(i))
+            mid === nothing || (best = attempt(winds[i], ((from_theta(mid[3]), warm_guess(mid[5])), (p_ref, warm_guess(mid[5])))))
         end
         best === nothing &amp;&amp; return (ok[i] = false)
         no_opt[i], opt[i], theta[i], sols[i] = best[1], best[2], best[3], best[5]
@@ -211,7 +265,11 @@ function wind_sweep(syms, p_ref, winds, lower, upper, i_ref; rtol=1e-3, iters=SW
     end
     for i in eachindex(winds)
         ok[i] &amp;&amp; continue
-        isassigned(opt, i) || (@warn &quot;wind sweep at $(winds[i]) m/s: no converged re-optimization&quot;; continue)
+        if !isassigned(opt, i)
+            strict &amp;&amp; error(&quot;wind sweep at $(winds[i]) m/s: no converged re-optimization&quot;)
+            @warn &quot;wind sweep at $(winds[i]) m/s: no converged re-optimization&quot;
+            continue
+        end
         @warn &quot;wind sweep at $(winds[i]) m/s: best re-optimization ($(round(opt[i].P / 1000; digits=3)) kW) does not beat the fixed parameters ($(round(no_opt[i].P / 1000; digits=3)) kW)&quot;
     end
     return (; syms, no_opt, opt, theta)
@@ -220,7 +278,7 @@ end
 maxnormalize(x) = x ./ maximum(x)
 
 &quot;&quot;&quot;
-Neighbour solution as an Ipopt initial guess: its cycle states, period and power, in
+Neighbor solution as an Ipopt initial guess: its cycle states, period and power, in
 the physical units that `OPT.optimize` returns and takes. `optimize` itself clamps a
 guess that sits on a bound strictly into its box (in its dimensionless units).
 &quot;&quot;&quot;
@@ -241,20 +299,41 @@ function opt_step(p, syms, lower, upper; iters=MAX_ITER, strict=false)
     end
     p_next = copy(p)
     p_next[syms] .= solution.params[syms]  # physical units
-    return (; p=p_next, P=solution.P, iter=stats.iter, status=stats.status)
+    return (; p=p_next, P=solution.P, iter=stats.iter, status=stats.status, sol=solution)
+end
+
+&quot;&quot;&quot;
+Periodic orbit returned by the solver for the design `p` (`s`: the solution of `opt_step`, in
+physical units, which are also those of the integration): its non-trivial Floquet multiplier
+of largest modulus `μ`, the largest swing `αmax` (rad) of the arm along it, and its closure
+error after one period.
+&quot;&quot;&quot;
+function orbit_floquet(p, s)
+    vbp = PMP.build_vbpara(p)
+    y0 = [s.α0, 0.0, s.dα0, s.dτ0]
+    flow = y -&gt; PM4.integrate(PM4.build_u(y[1], y[2], y[3], y[4], zero(y[1])), s.tf, vbp).u[end][1:4]
+    μ = eigvals(ForwardDiff.jacobian(flow, y0))
+    itriv = argmin(abs.(μ .- 1))
+    sol = PM4.integrate(PM4.build_u(y0..., 0.0), s.tf, vbp; save_everystep=true)
+    return (; μ=maximum(abs, μ[setdiff(eachindex(μ), itriv)]), αmax=maximum(u -&gt; abs(u[1]), sol.u),
+        closure=norm(flow(y0) .- y0 .- [0, 2π, 0, 0]))
 end
 
 &quot;&quot;&quot;
 Multi-start of the reference optimization: `OPT.optimize` with the settings of the paper
 from each design of `MULTISTARTS` (ℓ in m, I in kg m², b in N m s/deg or `:fixedpoint`
 for b = Iω, Δφ in deg). The result of each start is classified: the optimum `p_ref`
-(first-order point with the same power), another first-order point, or no convergence
-(iteration limit, or an iterate without a closed cycle).
+(first-order point with the same power); another first-order point whose orbit is the
+attracting cycle of its design (`:other`); a first-order point whose orbit is not the cycle
+obtained by settling at its design, with its Floquet multiplier (`:unstable` if it is above
+1); no convergence (`:fail`: iteration limit, or an iterate without a closed cycle).
 &quot;&quot;&quot;
 function multistart(p_ref, lower, upper; iters=MAX_ITER, starts=MULTISTARTS)
+    Pref = cycle_report(p_ref).P
     map(starts) do (l, I, b, dphi)
         p = PMP.build_para(w0=WIND_REF)
         p.l, p.I, p.Δφ = l, I, deg2rad(dphi)
+        start = (l, I, b, dphi)
         r = try
             p.b = b === :fixedpoint ? PMP.optimal_torque_slope(p; tol=1e-9, rtol=1e-9, maxiter=50) : b * rad2deg(1)
             opt_step(p, SYMS, lower, upper; iters, strict=false)
@@ -262,27 +341,178 @@ function multistart(p_ref, lower, upper; iters=MAX_ITER, starts=MULTISTARTS)
             @warn &quot;multi-start from (ℓ, I, b, Δφ) = ($l, $I, $b, $dphi): solve failed&quot; exception = e
             nothing
         end
-        r === nothing &amp;&amp; return (; start=(l, I, b, dphi), kind=:fail, P=NaN, p=nothing)
-        r.status == :first_order || return (; start=(l, I, b, dphi), kind=:fail, P=NaN, p=r.p)
+        r === nothing &amp;&amp; return (; start, kind=:fail, P=NaN, p=nothing, fq=nothing)
+        r.status == :first_order || return (; start, kind=:fail, P=NaN, p=r.p, fq=nothing)
         Pc = try cycle_report(r.p).P catch; NaN end
-        isfinite(Pc) &amp;&amp; abs(Pc - r.P) &lt; 1e-3 * abs(Pc) || return (; start=(l, I, b, dphi), kind=:fail, P=NaN, p=r.p)
-        same = abs(Pc - cycle_report(p_ref).P) &lt; 1e-4 * Pc &amp;&amp;
+        if !(isfinite(Pc) &amp;&amp; abs(Pc - r.P) &lt; 1e-3 * abs(Pc))
+            # the solver&#39;s orbit is not the cycle reached by settling at this design
+            fq = try orbit_floquet(r.p, r.sol) catch; nothing end
+            fq === nothing &amp;&amp; return (; start, kind=:fail, P=NaN, p=r.p, fq)
+            return (; start, kind=fq.μ &gt; 1 ? :unstable : :otherorbit, P=r.P, p=r.p, fq)
+        end
+        same = abs(Pc - Pref) &lt; 1e-4 * Pc &amp;&amp;
                all(isapprox.(collect(r.p[SYMS]), collect(p_ref[SYMS]); rtol=1e-3))
-        return (; start=(l, I, b, dphi), kind=same ? :ref : :other, P=Pc, p=r.p)
+        return (; start, kind=same ? :ref : :other, P=Pc, p=r.p, fq=nothing)
     end
 end
 
 &quot;&quot;&quot;
-Δθ sweep at the optimum: take the limit cycle at each absolute angle (in
-degrees) in `angles_deg` with Θ fixed. Starting from the same
-`u0 = (α, τ, dα, dτ) = (0, τ0, 0, 1)` picks the same (dτ &gt; 0) pumping cycle at
-every point.
+Power against the sharpness of the turns: the half-width Δφ of the eight is held at each value
+of `dphis` (deg) and (ℓ, I, b) are optimized, from the optimum `p_ref` and from the initial
+design `p_start`; the best converged solve whose power is that of its recomputed cycle is kept.
+Each row has the design, its cycle (`cycle_report`) and the smallest radius of curvature of the
+trajectory of the kite (`curvature_check`); `nothing` if no solve converged.
 &quot;&quot;&quot;
-function dtheta_study(p, angles_deg; n=2001, u0=PM4.build_u(; dτ=1))
+function dphi_study(p_ref, p_start, lower, upper; dphis=(50.0, 40.0, 30.0, 25.0, 20.0), iters=MAX_ITER)
+    syms = [:l, :I, :b]
+    lo, up = lower[1:3], upper[1:3]
+    map(dphis) do d
+        best = nothing
+        for p0 in (p_ref, p_start)
+            q = copy(p0); q.Δφ = deg2rad(d)
+            r = try opt_step(q, syms, lo, up; iters, strict=false) catch; nothing end
+            (r === nothing || r.status != :first_order) &amp;&amp; continue
+            rep = try cycle_report(r.p) catch; nothing end
+            (rep === nothing || !(abs(rep.P - r.P) &lt; 1e-3 * rep.P)) &amp;&amp; continue
+            (best === nothing || rep.P &gt; best.rep.P) &amp;&amp; (best = (; p=r.p, rep))
+        end
+        best === nothing &amp;&amp; return (; dphi=d, p=nothing, rep=nothing, rmin=NaN)
+        return (; dphi=d, best..., rmin=curvature_check(best.p).rmin)
+    end
+end
+
+&quot;&quot;&quot;
+Reaction of the figure-eight cone on the kite along the cycle of `p` (dτ &gt; 0), from Newton&#39;s
+law for the kite, `F_c = m r̈ - F_a - F_g + F_ℓ ℓ̂`: mean and maximum of its norm, mean of the
+norm of the aerodynamic force, and the largest component of `F_c` in the tangent plane of
+the cone (zero up to rounding, checked).
+&quot;&quot;&quot;
+function cone_reaction(p; n=4000)
+    vbp = PMP.build_vbpara(p)
+    lc = LC.compute_limit_cycle(vbp; sense=SENSE, tol=TOL, save_everystep=true)
+    M = PMP.lmt(vbp)[2]
+    rows = map(range(0, lc.t[end], n + 1)[1:end-1]) do t
+        u = lc(t)
+        k = PM4._kinematics(u[1], u[2], vbp)
+        F_a, F_g, _, _ = PM4._forces(k, SA[u[3], u[4]], vbp)
+        Fl = PM4.compute_line_tension(u, vbp)
+        lhat = (k.R * k.rhat - k.A * k.ahat) / k.ELL
+        Fc = M * PM4.kite_acceleration(u, vbp) - F_a - F_g + Fl * lhat
+        tang = sqrt(dot(Fc, k.rhat)^2 + dot(Fc, k.rhatp)^2 / k.nrhatp2)
+        (; Fc=norm(Fc), Fa=norm(F_a), tang)
+    end
+    mean(f) = sum(f, rows) / length(rows)
+    tang = maximum(r -&gt; r.tang, rows)
+    claim(tang &lt; 1e-6 * maximum(r -&gt; r.Fc, rows), &quot;the reaction of the cone is normal to the cone&quot;; tang)
+    return (; mean=mean(r -&gt; r.Fc), max=maximum(r -&gt; r.Fc, rows), Fa=mean(r -&gt; r.Fa))
+end
+
+&quot;&quot;&quot;
+Sensitivity to the drag of the lines: the drag of the `n` lines of diameter `d_ℓ` (cylinders
+of drag coefficient `cdl`, of which the kite carries the fraction 1/8 of the formula for F_a)
+is counted apart from that of the kite, and the drag coefficient of the kite alone is lowered
+so that the total is unchanged for the lines of the initial design (as if the glide ratio
+had been measured with them). The drag of the lines then varies with ℓ. Returns the power of
+the initial design and of the optimum `p_ref` held fixed, the design re-optimized over Θ
+(best of the starts `p_ref` and `p_start`), and the glide ratio of the kite alone.
+&quot;&quot;&quot;
+function line_drag_study(p_ref, p_start, lower, upper; cdl=1.0, iters=MAX_ITER)
+    Lcal = p_start.l
+    calibrated(p) = (q = copy(p); q.C_D_l = cdl;
+        q.C_D = p_start.C_D - cdl * PMP.NB_LINES * p.d_l * Lcal / (4 * p.S); q)
+    best = nothing
+    for p0 in (p_ref, p_start)
+        r = try opt_step(calibrated(p0), SYMS, lower, upper; iters, strict=false) catch; nothing end
+        (r === nothing || r.status != :first_order) &amp;&amp; continue
+        rep = try cycle_report(r.p) catch; nothing end
+        (rep === nothing || !(abs(rep.P - r.P) &lt; 1e-3 * rep.P)) &amp;&amp; continue
+        (best === nothing || rep.P &gt; best.rep.P) &amp;&amp; (best = (; p=r.p, rep))
+    end
+    q0 = calibrated(p_start)
+    return (; P0=cycle_report(q0).P, Pref=cycle_report(calibrated(p_ref)).P, best,
+        Gkite=q0.C_L / q0.C_D, cdl)
+end
+
+&quot;&quot;&quot;
+One Ipopt solve for the parameters `q` from the warm start `g`, inside the trust box
+[θ/(1+ρ), θ(1+ρ)] ∩ [lower, upper] around θ = q[syms]: from a good warm start, Ipopt
+sometimes wanders to the corners of the loose global box and fails. A solution on a face of
+the trust box that is not a face of the global box is not a local optimum of the problem:
+the box is recentered there and the solve repeated, at most `recenter` times. Never throws:
+`ok` tells whether the solve converged.
+&quot;&quot;&quot;
+function trust_solve(q, syms, g, lower, upper; iters=DTHETA_MAX_ITER, ρ=TRUST, recenter=5)
+    r = (; p=copy(q), ok=false, sol=nothing, P=NaN, iter=0)
+    for _ in 0:recenter
+        θ = collect(q[syms])
+        lo, up = max.(lower, θ ./ (1 + ρ)), min.(upper, θ .* (1 + ρ))
+        r = try
+            solution, st, _ = with_logger(NullLogger()) do
+                OPT.optimize(q, syms, lo, up; sense=SENSE, tol=TOL,
+                    max_iter=iters, max_wall_time=WALL_SAFETY, initial_guess=g)
+            end
+            p = copy(q)
+            p[syms] .= solution.params[syms]
+            (; p, ok=st.status == :first_order, sol=solution, P=solution.P, iter=st.iter)
+        catch
+            (; p=copy(q), ok=false, sol=nothing, P=NaN, iter=0)
+        end
+        r.ok || return r
+        x = collect(r.p[syms])
+        on_trust = any(i -&gt; (isapprox(x[i], lo[i]; rtol=1e-6) &amp;&amp; lo[i] &gt; lower[i]) ||
+                            (isapprox(x[i], up[i]; rtol=1e-6) &amp;&amp; up[i] &lt; upper[i]), eachindex(x))
+        on_trust || return r
+        q, g = r.p, warm_guess(r.sol)
+    end
+    return (; r..., ok=false)  # still on the trust box: give up this step
+end
+
+&quot;&quot;&quot;
+Optimization at the glide ratio `G` (drag coefficient changed, lift coefficient kept), by
+continuation in the glide ratio from the optimum `p_ref`, in warm-started steps of at most
+`step`, halved when a solve fails: a cold start at `G` converges on some hosts only (CI run
+49409767076). Returns the design `p`, its power `P` recomputed on the limit cycle (`NaN` if
+the continuation is lost), and `Pfixed`, the power of `p_ref` at the same glide ratio.
+&quot;&quot;&quot;
+function glide_study(p_ref, lower, upper; G=GLIDE_LOW, step=0.5, min_step=0.05, iters=DTHETA_MAX_ITER)
+    with_glide(p, g) = (q = copy(p); q.C_D = q.C_L / g; q)
+    power(p) = try cycle_report(p).P catch; NaN end
+    Pfixed = power(with_glide(p_ref, G))
+    cur, g, h = trust_solve(p_ref, SYMS, (;), lower, upper; iters), p_ref.C_L / p_ref.C_D, step
+    while cur.ok &amp;&amp; g - G &gt; 1e-9
+        next = g - h &lt;= G + 1e-9 ? float(G) : g - h
+        r = trust_solve(with_glide(cur.p, next), SYMS, warm_guess(cur.sol), lower, upper; iters)
+        if r.ok
+            cur, g, h = r, next, min(step, 2h)
+        else
+            h /= 2
+            h &lt; min_step &amp;&amp; break
+        end
+    end
+    P = cur.ok &amp;&amp; g - G &lt;= 1e-9 ? power(cur.p) : NaN
+    isfinite(P) &amp;&amp; abs(P - cur.P) &lt; 1e-3 * P ||
+        (@warn &quot;glide ratio continuation lost at G = $g&quot; P cur.P; P = NaN)
+    return (; p=cur.p, P, Pfixed)
+end
+
+&quot;&quot;&quot;
+Δθ sweep at the optimum: take the limit cycle at each absolute angle (in
+degrees) in `angles_deg` with Θ fixed. Starting from the equilibrium of the
+modified system perturbed by `dτ = 1` picks the same (dτ &gt; 0) pumping cycle at
+every point. An explicit `u0` overrides this seed (Ipopt&#39;s feasible-point guess).
+&quot;&quot;&quot;
+function dtheta_study(p, angles_deg; n=2001, u0=nothing)
     return map(angles_deg) do a
         q = copy(p)
         q.Δθ = deg2rad(a)
-        sol = LC.compute_limit_cycle(u0, PMP.build_vbpara(q);
+        v = PMP.build_vbpara(q)
+        seed = if u0 === nothing
+            q0 = equilibrium_seed(v)
+            PM4.build_u(; α=q0[1], τ=q0[2], dτ=1)
+        else
+            u0
+        end
+        sol = LC.compute_limit_cycle(seed, v;
             tol=TOL, save_everystep=true, tf=100.0)
         (; Δθ=a, cycle_stats(sol; n)...)
     end
@@ -305,46 +535,12 @@ point, i.e. from the same dτ &gt; 0 cycle as the fixed curve.
 &quot;&quot;&quot;
 function dtheta_opt_sweep(p_ref, syms, angles_deg, lower, upper; nominal,
     step=DTHETA_STEP, min_step=DTHETA_MIN_STEP, iters=DTHETA_MAX_ITER, rtol=1e-3)
-    # One Ipopt solve at angle `a` from `p0` (warm start `g`), inside the trust box
-    # [θ/(1+ρ), θ(1+ρ)] ∩ [lower, upper] around the previous optimum θ = p0[syms]: from
-    # a good warm start, Ipopt sometimes wanders to the corners of the loose global box
-    # (b, I up to 1e6) and fails (local diagnosis, scratchpad dth/diag.log). A solution
-    # on a face of the trust box that is not a face of the global box is not a local
-    # optimum of the problem: the box is recentred there and the solve repeated.
-    function solve_once(a, p0, g, lo, up)
-        q = copy(p0)
-        q.Δθ = deg2rad(a)
-        try
-            solution, st, _ = with_logger(NullLogger()) do
-                OPT.optimize(q, syms, lo, up; sense=SENSE, tol=TOL,
-                    max_iter=iters, max_wall_time=WALL_SAFETY, initial_guess=g)
-            end
-            p = copy(q)
-            p[syms] .= solution.params[syms]
-            return (p=p, ok=st.status == :first_order, sol=solution, P=solution.P, iter=st.iter)
-        catch
-            return (p=copy(p0), ok=false, sol=nothing, P=NaN, iter=0)
-        end
-    end
-    function attempt(a, p0, g; ρ=TRUST, recentre=5)
-        r = nothing
-        for _ in 0:recentre
-            θ = collect(p0[syms])
-            lo, up = max.(lower, θ ./ (1 + ρ)), min.(upper, θ .* (1 + ρ))
-            r = solve_once(a, p0, g, lo, up)
-            r.ok || return r
-            x = collect(r.p[syms])
-            on_trust = any(i -&gt; (isapprox(x[i], lo[i]; rtol=1e-6) &amp;&amp; lo[i] &gt; lower[i]) ||
-                                (isapprox(x[i], up[i]; rtol=1e-6) &amp;&amp; up[i] &lt; upper[i]), eachindex(x))
-            on_trust || return r
-            p0, g = r.p, warm_guess(r.sol)
-        end
-        return (; r..., ok=false)  # still on the trust box: give up this step
-    end
+    at_angle(p, a) = (q = copy(p); q.Δθ = deg2rad(a); q)
+    attempt(a, p0, g) = trust_solve(at_angle(p0, a), syms, g, lower, upper; iters)
     # the cycle of the solved point, settled from the solver&#39;s own initial state (a
     # fixed u0 can settle on another cycle of the re-optimized system)
     u0_of(r) = PM4.build_u(; α=r.sol.α0, dα=r.sol.dα0, dτ=r.sol.dτ0)
-    failed(a) = (; Δθ=a, P=NaN, Tmin=NaN, Tmax=NaN, amax=NaN, period=NaN)
+    failed(a) = (; Δθ=a, P=NaN, Tmin=NaN, Tmax=NaN, vmax=NaN, amax=NaN, period=NaN)
     function record(a, cur)
         fixed = only(dtheta_study(p_ref, [a]))   # Θ held at the nominal
         cur.P &lt; fixed.P * (1 - rtol) &amp;&amp;
@@ -438,6 +634,17 @@ end
 
 const RESIDUAL_BOUND = 1e-6   # bound printed for the residual of the recomputed cycles (Table 5)
 
+&quot;&quot;&quot;
+Relative change (%) of the average power when a fraction `k` of the mass of the lines is
+added to the inertia of the kite, at unchanged weight: the kite has mass `m + k m_ℓ` and
+the lines `(1 - 2k) m_ℓ`, half of which is in the weight. The model of the paper is `k = 0`;
+`k = 1/3` is a rigid uniform line turning about the tip of the arm.&quot;&quot;&quot;
+function line_inertia_effect(p, k)
+    ml = PMP.NB_LINES * π * p.l * p.ρ_l * p.d_l^2 / 4
+    q = copy(p); q.m = p.m + k * ml; q.ρ_l = (1 - 2k) * p.ρ_l
+    return 100 * (cycle_report(q).P / cycle_report(p).P - 1)
+end
+
 &quot;Math-mode scientific notation, e.g. `\$3.7\\times10^{-9}\$`.&quot;
 function latex_sci(x)
     x == 0 &amp;&amp; return raw&quot;$0$&quot;
@@ -450,7 +657,7 @@ end
 The two siunitx tables of the optimization section: the boxes of Θ = (ℓ, I, b,
 Δφ) and the optimization results at `WIND_REF`, initial guess against solution.
 Every number comes from `p_init`, `p_opt` and their limit cycles; Δφ is shown in
-degrees and b per degree. Δθ is held fixed, so it only enters the first caption.
+degrees and b in N m s/rad. Δθ is held fixed, so it only enters the first caption.
 &quot;&quot;&quot;
 function latex_tables(p_init, p_opt, lower, upper)
     s0, s1 = cycle_report(p_init), cycle_report(p_opt)
@@ -468,8 +675,7 @@ function latex_tables(p_init, p_opt, lower, upper)
         end for (i, k) in enumerate(SYMS)
     ]
 
-    # b per degree has a small lower bound (1 N m s/rad -&gt; 0.0175)
-    num(x) = abs(x) &lt; 0.1 ? f&quot;{x:.4f}&quot; : f&quot;{x:.1f}&quot;
+    num(x) = f&quot;{x:.1f}&quot;
     bounds_rows = [f&quot;    {v.sym} ({v.unit}) &amp; {num(v.low)} &amp; {num(v.up)} \\\\ &quot; for v in data]
     results_rows = [f&quot;    {v.sym} ({v.unit}) &amp; {v.guess:.1f} &amp; {v.sol:.1f} \\\\ &quot; for v in data]
     push!(results_rows, raw&quot;    \midrule&quot;)
@@ -477,22 +683,25 @@ function latex_tables(p_init, p_opt, lower, upper)
     push!(results_rows, f&quot;    Period (\\si{{\\second}}) &amp; {s0.period:.2f} &amp; {s1.period:.2f} \\\\ &quot;)
     push!(results_rows, f&quot;    Min line tension (\\si{{\\kilo\\newton}}) &amp; {s0.Tmin / 1000:.2f} &amp; {s1.Tmin / 1000:.2f} \\\\ &quot;)
     push!(results_rows, f&quot;    Max line tension (\\si{{\\kilo\\newton}}) &amp; {s0.Tmax / 1000:.2f} &amp; {s1.Tmax / 1000:.2f} \\\\ &quot;)
+    push!(results_rows, f&quot;    Max kite speed (\\si{{\\meter\\per\\second}}) &amp; {s0.vmax:.1f} &amp; {s1.vmax:.1f} \\\\ &quot;)
+    push!(results_rows, f&quot;    Max kite acceleration (\\si{{\\meter\\per\\square\\second}}) &amp; {s0.amax:.0f} &amp; {s1.amax:.0f} \\\\ &quot;)
+    claim(s1.vmax &gt; s0.vmax &amp;&amp; s1.amax &gt; s0.amax, &quot;the kite of the optimum is faster and turns harder (Table 5)&quot;; s0, s1)
     # the residual is rounding noise after Newton&#39;s method (it changes from one host to
     # the next): print a bound, checked
     claim(max(s0.residual, s1.residual) &lt; RESIDUAL_BOUND, &quot;the residuals of Table 5 are below the printed bound&quot;;
         r0=s0.residual, r1=s1.residual)
     resb = raw&quot;{$&lt;10^{&quot; * string(round(Int, log10(RESIDUAL_BOUND))) * raw&quot;}$}&quot;
-    push!(results_rows, &quot;    Norm of residual &amp; &quot; * resb * &quot; &amp; &quot; * resb * &quot; \\\\ &quot;)
+    push!(results_rows, &quot;    Residual of periodicity &amp; &quot; * resb * &quot; &amp; &quot; * resb * &quot; \\\\ &quot;)
 
     table_descr = join([
         raw&quot;\begin{table}[htb]&quot;,
         raw&quot;\centering&quot;,
         raw&quot;\caption{Design parameters \(\Theta = (\ell, I, b, \Delta\phi)\) of the optimization of Section~\ref{sec:opt-power} and their box constraints. &quot; *
             raw&quot;The half-height of the eight is held fixed, \(\Delta\theta = \SI{&quot; * string(round(rad2deg(p_init.Δθ); digits=2)) * raw&quot;}{\degree}\), as are the other parameters of Table~\ref{tab:params}. &quot; *
-            raw&quot;The lower bound on the length \(\ell\) of the lines keeps the kite manoeuvrable; the lower bound on the inertia \(I\) of the arm is that of a tube which withstands the maximum tension of the lines; the other bounds are wide, so as not to constrain the optimum, which is interior (Table~\ref{tab:opt_results}).}&quot;,
+            raw&quot;The bounds exclude designs that clearly cannot be built or flown, for the reasons given in the text; those of \(I\) and \(b\) come from the size of the arm and from a commercial generator. Without drag of the lines, the optimum is interior (Table~\ref{tab:opt_results}).}&quot;,
         raw&quot;\begin{tabular}{l S S}&quot;,
         raw&quot;    \toprule&quot;,
-        &quot;    {Symbol (Unit)} &amp; {Lower bound} &amp; {Upper bound} \\\\&quot;,
+        &quot;    {Symbol (unit)} &amp; {Lower bound} &amp; {Upper bound} \\\\&quot;,
         raw&quot;    \midrule&quot;,
         bounds_rows...,
         raw&quot;    \bottomrule&quot;,
@@ -505,12 +714,12 @@ function latex_tables(p_init, p_opt, lower, upper)
         raw&quot;\begin{table}[htb]&quot;,
         raw&quot;\centering&quot;,
         raw&quot;\caption{Optimization at the reference wind speed \(w_0 = \SI{&quot; * string(round(Int, WIND_REF)) * raw&quot;}{\meter\per\second}\): design parameters \(\Theta\) (top) and characteristics of the limit cycle with \(\dot\tau &gt; 0\) (bottom), &quot; *
-            raw&quot;for the initial guess (the parameters of Table~\ref{tab:params}, with \(b = I\omega\)) and for the solution found by Ipopt. &quot; *
-            raw&quot;The optimum has shorter lines, a much lighter arm, a smaller braking coefficient and a narrower eight; its cycle is faster and produces more power, with a higher line tension. &quot; *
-            raw&quot;The last row is the norm of the residual of the periodicity conditions of the recomputed cycle.}&quot;,
+            raw&quot;for the initial guess (the parameters of Table~\ref{tab:params}) and for the dynamic optimum found by Ipopt. &quot; *
+            raw&quot;The optimum has shorter lines, a much lighter arm, a smaller braking coefficient and a narrower eight; its cycle is faster and produces more power, with a higher line tension and a larger acceleration of the kite. &quot; *
+            raw&quot;The last row is the norm of the residual of the periodicity conditions~\eqref{eq:cycle-bvp} on the recomputed cycle.}&quot;,
         raw&quot;\begin{tabular}{l S S}&quot;,
         raw&quot;    \toprule&quot;,
-        &quot;    {Symbol (Unit)} &amp; {Initial Guess} &amp; {Solution} \\\\&quot;,
+        &quot;    {Symbol (unit)} &amp; {Initial guess} &amp; {Dynamic optimum} \\\\&quot;,
         raw&quot;    \midrule&quot;,
         results_rows...,
         raw&quot;    \bottomrule&quot;,
@@ -609,14 +818,46 @@ function curvature_check(p; n=4000)
     return (; rmin=1 / κmax, rbox=1 / κbox, rpt=1 / κpt, A1, A2)
 end
 
+#region pto_design
 &quot;&quot;&quot;
-Power take-off estimate of section &quot;Estimation of power take-off&quot; (Alain Nême&#39;s 1D
+Average power `b C² / (2 (I²ω² + b²))` of the decoupled model (eq:power_PTO).&quot;&quot;&quot;
+pto_power(I, b; C, ω) = b * C^2 / (2 * (I^2 * ω^2 + b^2))
+
+&quot;Amplitude of the arm angle in the decoupled model.&quot;
+pto_amplitude(I, b; C, ω) = C / (ω * sqrt(I^2 * ω^2 + b^2))
+
+&quot;&quot;&quot;
+Inertia `2C/(πω²)` at which the arm swings by π/2 with no braking at all; the parameter
+`ε` of the text is the ratio of the inertia to this one.&quot;&quot;&quot;
+pto_iref(; C, ω) = 2C / (π * ω^2)
+
+&quot;&quot;&quot;
+Best braking coefficient for a given inertia when the amplitude constraint |α| ≤ π/2 is
+inactive: `b = Iω`. Admissible if and only if `I ≥ √2 C/(πω²)`, i.e. `ε ≥ 1/√2`.&quot;&quot;&quot;
+pto_optimum_inactive(I; C, ω) = (; I, b=I * ω, P=C^2 / (4I * ω), active=false)
+
+&quot;&quot;&quot;
+Best braking coefficient for a given inertia when the amplitude constraint is active
+(`ε ≤ 1/√2`): the amplitude is π/2, which gives `b = 2C/(πω) √(1 - ε²)`.&quot;&quot;&quot;
+function pto_optimum_active(I; C, ω)
+    s = sqrt(1 - (I / pto_iref(; C, ω))^2)
+    return (; I, b=2C / (π * ω) * s, P=π * ω * C / 4 * s, active=true)
+end
+
+&quot;&quot;&quot;
+Optimum of the decoupled model for an arm of inertia at least `Imin`: the power decreases
+with the inertia in both regimes, so that the joint optimum over `(I, b)` is at `I = Imin`,
+with the braking coefficient of the regime `Imin` is in.&quot;&quot;&quot;
+pto_optimum(Imin; C, ω) =
+    Imin / pto_iref(; C, ω) &lt; 1 / sqrt(2) ? pto_optimum_active(Imin; C, ω) : pto_optimum_inactive(Imin; C, ω)
+
+&quot;&quot;&quot;
+Power take-off estimate of section &quot;Estimation of power take-off&quot; (Alain Nême&#39;s decoupled
 model) for the parameters `p` of Table 1, with the maximum wing loading `Ts` (N/m²),
-which is not a model parameter: kite speed at the centre of the eight, length of the
-eight, pulsation ω, then the optimal design under the amplitude constraint |α| ≤ π/2 and
-`I ≥ Imin` (the lower bound of the optimization box): `I = Imin`, `b` on the constraint,
-and the power per unit kite area (`pto`; `pto0` is its supremum as `Imin → 0`; `Iseq` the
-inertia of the sequential argument &quot;b = Iω, then smallest admissible I&quot;).
+which is not a model parameter: kite speed at the center of the eight, length of the
+eight, angular frequency ω, then the optimal design `pto_optimum` (`pto` is its power per
+unit kite area, `pto0` the supremum as `Imin → 0`, `Iseq` the threshold between the two
+regimes and `Wseq` the power per unit area there).
 &quot;&quot;&quot;
 function pto_estimate(p; Ts=PTO_TS, Imin=I_BOUNDS[1], n=100_000, approx=false)
     G = p.C_L / p.C_D
@@ -626,24 +867,57 @@ function pto_estimate(p; Ts=PTO_TS, Imin=I_BOUNDS[1], n=100_000, approx=false)
           2π / n * sum(τ -&gt; sqrt((2p.Δθ * cos(2τ))^2 +
                                  sin(p.θ0 + p.Δθ * sin(2τ))^2 * (p.Δφ * cos(τ))^2), τs)
     ω = 2π * Vk / (p.l * L81)
-    CM = Ts * p.S * p.a * sin(p.θ0)
-    # max of W = b CM² / (2(I²ω² + b²)) under the amplitude constraint
-    # CM / (ω √(I²ω² + b²)) ≤ π/2 and I ≥ Imin: at fixed I the best b is Iω while the
-    # constraint allows it (I ≥ √2 CM/(πω²)); below, the constraint is active and W
-    # increases as I decreases, so the optimum is I = Imin with the constraint active
-    I = Imin
-    ε = π * ω^2 * I / (2CM)
-    ε &lt; 1 / sqrt(2) || error(&quot;PTO estimate: Imin above √2 CM/(πω²), the optimum is not on the constraint&quot;)
-    b = 2CM / (π * ω) * sqrt(1 - ε^2)
-    W = b * CM^2 / (2 * (I^2 * ω^2 + b^2))
-    # the design is the optimum of the 1D problem: no admissible (I, b) of a grid around
-    # it (I ≥ Imin, amplitude constraint satisfied) gives more power
-    Wf(Ii, bi) = bi * CM^2 / (2 * (Ii^2 * ω^2 + bi^2))
-    feasible(Ii, bi) = ω^2 * (Ii^2 * ω^2 + bi^2) &gt;= (2CM / π)^2 * (1 - 1e-12)
-    Wgrid = maximum((Wf(Ii, bi) for Ii in I .* (1 .+ (0:0.05:3)), bi in b .* range(0.3, 3, 541) if feasible(Ii, bi)); init=0.0)
-    Wgrid &lt;= W * (1 + 1e-9) || error(&quot;PTO estimate: the closed-form design is not the optimum of the 1D problem&quot;)
-    return (; I, b, ε, pto=W / p.S, pto0=π * CM * ω / 4 / p.S, Iseq=sqrt(2) * CM / (π * ω^2),
-        L81, ω, CM, Vk, Wseq=π * CM * ω / (4sqrt(2)) / p.S)
+    C = Ts * p.S * p.a * sin(p.θ0)
+    Iref = pto_iref(; C, ω)
+    opt = pto_optimum(Imin; C, ω)
+    # the closed form is the optimum: no admissible (I, b) of a grid gives more power, in
+    # either regime (checked at Imin and on both sides of the threshold)
+    for I0 in (Imin, 0.6Iref, 0.8Iref, 1.2Iref)
+        o = pto_optimum(I0; C, ω)
+        feasible(I, b) = pto_amplitude(I, b; C, ω) &lt;= π / 2 * (1 + 1e-12)
+        grid = maximum((pto_power(I, b; C, ω) for I in I0 .* (1:0.05:4), b in Iref * ω .* range(1e-3, 5, 1001) if feasible(I, b)); init=0.0)
+        feasible(o.I, o.b) &amp;&amp; grid &lt;= o.P * (1 + 1e-9) &amp;&amp; isapprox(pto_power(o.I, o.b; C, ω), o.P; rtol=1e-9) ||
+            error(&quot;PTO estimate: the closed-form design is not the optimum of the decoupled model at I ≥ $I0&quot;)
+    end
+    return (; opt.I, opt.b, ε=opt.I / Iref, opt.active, Iref, pto=opt.P / p.S, pto0=π * C * ω / 4 / p.S,
+        Iseq=Iref / sqrt(2), L81, ω, C, Vk, Wseq=π * C * ω / (4sqrt(2)) / p.S)
+end
+#endregion
+
+#region pto_figure
+&quot;&quot;&quot;
+Power of the decoupled model at the optimal braking, as a function of the (smallest
+admissible) inertia of the arm: constraint active (blue), inactive (orange), with the
+smallest inertia of the arm (circle) and that of the initial guess `p` (diamond).&quot;&quot;&quot;
+function plot_pto_inertia(p)
+    (; C, ω, I, Iref, Iseq) = pto_estimate(p)
+    P(x) = pto_optimum(x; C, ω).P / 1000
+    xmax = 2Iref
+    plt = plot(; xlabel=&quot;I (kg m²)&quot;, ylabel=&quot;Power (kW)&quot;, xlims=(0, xmax), ylims=(0, 1.08 * P(0.0)), legend=false, widen=false,
+        size=plot_size(1, 2), leftmargin=10Plots.mm, bottommargin=6Plots.mm, rightmargin=4Plots.mm)
+    # b = Iω below the threshold: more power, but the arm would swing by more than π/2
+    xs = range(C / (4ω * 1.08 * 1000P(0.0)) * C, Iseq, 100)
+    plot!(plt, xs, [pto_optimum_inactive(x; C, ω).P / 1000 for x in xs]; c=2, ls=:dot)
+    plot!(plt, range(0, Iseq, 200), P; c=1)
+    plot!(plt, range(Iseq, xmax, 200), P; c=2)
+    vline!(plt, [Iseq]; c=:black, lw=1, ls=:dash)
+    scatter!(plt, [I], [P(I)]; c=:black, shape=:circle)
+    scatter!(plt, [p.I], [P(p.I)]; c=:black, shape=:diamond)
+    return plt
+end
+#endregion
+
+&quot;&quot;&quot;
+Upper bound (W) on the average power of any periodic motion of the full model
+(eq:energy-bound): over a period the generator receives the mean work of the aerodynamic
+force on the kite, at most `2/27 ρ S C_R³ / C_D² w³` with `C_R² = C_L² + C_D²` (maximum over
+the apparent wind). `w` is the wind at the highest altitude `(l + a) cos(θ0 - Δθ)` that the
+kite can reach. The drag of the lines, zero in the paper, is not covered.
+&quot;&quot;&quot;
+function energy_bound(p)
+    iszero(p.C_D_l) || error(&quot;energy_bound: the drag of the lines is not taken into account&quot;)
+    w = p.w0 * ((p.l + p.a) * cos(p.θ0 - p.Δθ) / p.z0)^(1 / p.n_wind)
+    return 2 / 27 * p.ρ_a * p.S * hypot(p.C_L, p.C_D)^3 / p.C_D^2 * w^3
 end
 
 &quot;Estimate (eq:L81_PTO_approx) of the length of the spherical eight (appendix-eight).&quot;
@@ -653,44 +927,73 @@ function l81_approx(p)
 end
 
 &quot;&quot;&quot;
-PDF Table 2 (file table6, `tab:pto`): the power take-off estimate of section &quot;Estimation of power
+Table `tab:pto` (file table6): the power take-off estimate of section &quot;Estimation of power
 take-off&quot; for the parameters `p` of Table 1, with the length of the eight from its
-integral (eq:L81_PTO) and from its estimate (eq:L81_PTO_approx), and the same with the
-glide ratio `GLIDE_LOW`.
+integral (eq:L81_PTO) and from its estimate (eq:L81_PTO_approx).
 &quot;&quot;&quot;
 function pto_table(p)
-    pG = copy(p); pG.C_D = pG.C_L / GLIDE_LOW
-    cols = (pto_estimate(p), pto_estimate(p; approx=true), pto_estimate(pG))
-    drop = round(Int, 100 * (1 - cols[3].pto / cols[1].pto))   # G = GLIDE_LOW against the reference G
-    claim(20 &lt;= drop &lt;= 40, &quot;the PTO estimate drops by about $drop % at G = $GLIDE_LOW (caption of Table 2)&quot;; drop)
+    cols = (pto_estimate(p), pto_estimate(p; approx=true))
+    claim(all(c -&gt; c.active, cols), &quot;PTO: the amplitude constraint is active at I = I_min&quot;)
     row(name, f) = &quot;    &quot; * name * &quot; &amp; &quot; * join((f(c) for c in cols), &quot; &amp; &quot;) * &quot; \\\\&quot;
     lines = [
         &quot;% Generated by main.jl (optimization section): power take-off estimate.&quot;,
         &quot;\\begin{table}[htb]&quot;, &quot;\\centering&quot;,
         &quot;\\caption{Power take-off estimate of Section~\\ref{sec:1D-PTO} for the parameters of Table~\\ref{tab:params}, &quot; *
-        &quot;with the maximum wing loading \\(T_s = \\SI{$(round(Int, PTO_TS))}{\\newton\\per\\square\\meter}\\) and the lower bound \\(I_{\\min}\\) of the inertia of Table~\\ref{tab:opt_descr}. &quot; *
-        &quot;First two columns: the length \\(L_{81}\\) of the eight is computed from the integral~\\eqref{eq:L81_PTO} or from its estimate~\\eqref{eq:L81_PTO_approx}; they agree to two significant digits (the results change by less than 1\\%), so that the estimate is enough. &quot; *
-        &quot;Third column: the same with the glide ratio \\(G = $(GLIDE_LOW)\\) instead of the value of Table~\\ref{tab:params}, as a sensitivity: the pulsation \\(\\omega\\), hence the power take-off, drops by about $(drop)\\%. &quot; *
-        &quot;The optimal design has the smallest admissible inertia, \\(I = I_{\\min}\\), and a braking coefficient \\(b\\) set by the amplitude constraint \\(\\abs{\\alpha} \\le \\pi/2\\); the last two rows give, for comparison, the sequential design \\(b = I\\omega\\) with the smallest admissible \\(I\\), which produces about \\(\\sqrt2\\) times less power.}&quot;,
+        &quot;with the maximum wing loading \\(T_s = \\SI{$(round(Int, PTO_TS))}{\\newton\\per\\square\\meter}\\) and the smallest inertia \\(I_{\\min}\\) of Table~\\ref{tab:opt_descr}. &quot; *
+        &quot;The length \\(L_8\\) of the eight is computed from the integral~\\eqref{eq:L81_PTO} (left) or from its estimate~\\eqref{eq:L81_PTO_approx} (right): the results differ by less than 1\\%, so that the estimate is enough. &quot; *
+        &quot;Top: angular frequency \\(\\omega\\) of the kite, amplitude \\(C\\) of the torque of the lines, and optimal design, which has the smallest admissible inertia and a braking coefficient \\(b\\) set by the amplitude constraint \\(\\abs{\\alpha} \\le \\pi/2\\); its power is given per unit of surface area of the kite, \\(\\bar P/S\\), and in total, \\(\\bar P\\). &quot; *
+        &quot;Bottom: the inertia above which this constraint is no longer active, where the power is \\(\\sqrt2\\) times smaller than its supremum \\(\\bar P_{\\max}\\).}&quot;,
         &quot;\\label{tab:pto}&quot;,
-        &quot;\\begin{tabular}{l S S S}&quot;, &quot;    \\toprule&quot;,
-        &quot;    &amp; {\\(L_{81}\\), \\eqref{eq:L81_PTO}} &amp; {\\(L_{81}\\), \\eqref{eq:L81_PTO_approx}} &amp; {\\(G = $(GLIDE_LOW)\\)} \\\\&quot;,
+        &quot;\\begin{tabular}{l S S}&quot;, &quot;    \\toprule&quot;,
+        &quot;    &amp; {\\(L_8\\) from~\\eqref{eq:L81_PTO}} &amp; {\\(L_8\\) from~\\eqref{eq:L81_PTO_approx}} \\\\&quot;,
         &quot;    \\midrule&quot;,
         row(&quot;\\(\\omega\\) (\\si{\\radian\\per\\second})&quot;, c -&gt; f&quot;{c.ω:.3f}&quot;),
-        row(&quot;\\(C_M\\) (\\si{\\kilo\\newton\\meter})&quot;, c -&gt; f&quot;{c.CM / 1000:.2f}&quot;),
+        row(&quot;\\(C\\) (\\si{\\kilo\\newton\\meter})&quot;, c -&gt; f&quot;{c.C / 1000:.2f}&quot;),
         row(&quot;\\(\\varepsilon\\)&quot;, c -&gt; f&quot;{c.ε:.3f}&quot;),
-        row(&quot;\\(I\\) (\\si{\\kilogram\\meter\\squared})&quot;, c -&gt; f&quot;{c.I:.0f}&quot;),
-        row(&quot;\\(b\\) (\\si{\\newton\\meter\\second\\per\\degree})&quot;, c -&gt; f&quot;{deg2rad(c.b):.1f}&quot;),
-        row(&quot;\\(pto\\) (\\si{\\kilo\\watt\\per\\square\\meter})&quot;, c -&gt; f&quot;{c.pto / 1000:.2f}&quot;),
-        row(&quot;\\(pto\\) as \\(I_{\\min}\\to0\\) (\\si{\\kilo\\watt\\per\\square\\meter})&quot;, c -&gt; f&quot;{c.pto0 / 1000:.2f}&quot;),
+        row(&quot;\\(I = I_{\\min}\\) (\\si{\\kilogram\\meter\\squared})&quot;, c -&gt; f&quot;{c.I:.0f}&quot;),
+        row(&quot;\\(b\\) (\\si{\\newton\\meter\\second\\per\\radian})&quot;, c -&gt; f&quot;{c.b:.0f}&quot;),
+        row(&quot;\\(\\bar P/S\\) (\\si{\\kilo\\watt\\per\\square\\meter})&quot;, c -&gt; f&quot;{c.pto / 1000:.2f}&quot;),
+        row(&quot;\\(\\bar P\\) for \\(S = \\SI{$(round(Int, p.S))}{\\square\\meter}\\) (\\si{\\kilo\\watt})&quot;, c -&gt; f&quot;{c.pto * p.S / 1000:.1f}&quot;),
+        row(&quot;\\(\\bar P_{\\max}/S\\) (\\si{\\kilo\\watt\\per\\square\\meter})&quot;, c -&gt; f&quot;{c.pto0 / 1000:.2f}&quot;),
         &quot;    \\midrule&quot;,
-        row(&quot;Sequential design: \\(I\\) (\\si{\\kilogram\\meter\\squared})&quot;, c -&gt; f&quot;{c.Iseq:.0f}&quot;),
-        row(&quot;Sequential design: \\(pto\\) (\\si{\\kilo\\watt\\per\\square\\meter})&quot;, c -&gt; f&quot;{c.Wseq / 1000:.2f}&quot;),
+        row(&quot;Threshold: \\(I\\) (\\si{\\kilogram\\meter\\squared})&quot;, c -&gt; f&quot;{c.Iseq:.0f}&quot;),
+        row(&quot;Threshold: \\(\\bar P/S\\) (\\si{\\kilo\\watt\\per\\square\\meter})&quot;, c -&gt; f&quot;{c.Wseq / 1000:.2f}&quot;),
         &quot;    \\bottomrule&quot;, &quot;\\end{tabular}&quot;, &quot;\\end{table}&quot;,
     ]
-    # the text claims the two expressions of L81 change the results by less than 1 %
+    # the text claims the two expressions of L change the results by less than 1 %
     claim(all(f -&gt; abs(f(cols[1]) - f(cols[2])) &lt; 0.01 * abs(f(cols[1])), (c -&gt; c.ω, c -&gt; c.b, c -&gt; c.pto, c -&gt; c.Iseq)),
-        &quot;the two expressions of L81 change the PTO estimate by less than 1 %&quot;; c1=cols[1], c2=cols[2])
+        &quot;the two expressions of L change the PTO estimate by less than 1 %&quot;; c1=cols[1], c2=cols[2])
+    return join(lines, &quot;\n&quot;)
+end
+
+&quot;&quot;&quot;
+Table of the power against the half-width Δφ of the eight (`dphi_study`), with the optimum
+`p_ref` and the initial design `p_start` for comparison: the design (ℓ, I, b), the power, the
+period, the maximum tension, the maximum acceleration of the kite (in g) and the smallest
+radius of curvature of its trajectory.
+&quot;&quot;&quot;
+function dphi_table(dphi, p_ref, p_start; rec=DPHI_REC)
+    g = 9.81
+    row(name, p, rep, rmin) = &quot;    &quot; * name * &quot; &amp; &quot; * join([f&quot;{p.l:.1f}&quot;, f&quot;{p.I:.0f}&quot;, f&quot;{p.b:.0f}&quot;,
+        f&quot;{rep.P / 1000:.2f}&quot;, f&quot;{rep.period:.2f}&quot;, f&quot;{rep.Tmax / 1000:.2f}&quot;, f&quot;{rep.amax / g:.0f}&quot;, f&quot;{rmin:.2f}&quot;], &quot; &amp; &quot;) * &quot; \\\\&quot;
+    rows = [row(f&quot;{d.dphi:.0f}&quot;, d.p, d.rep, d.rmin) for d in dphi if d.p !== nothing]
+    lines = [
+        &quot;% Generated by main.jl (optimization section): power against the half-width of the eight.&quot;,
+        &quot;\\begin{table}[htb]&quot;, &quot;\\centering&quot;,
+        &quot;\\caption{Power against the sharpness of the turns, at the reference wind speed \\(w_0 = \\SI{$(round(Int, WIND_REF))}{\\meter\\per\\second}\\): &quot; *
+        &quot;the half-width \\(\\Delta\\phi\\) of the eight is held at each value of the first column and \\((\\ell, I, b)\\) are optimized in the box of Table~\\ref{tab:opt_descr}. &quot; *
+        &quot;The last two rows are the optimum over \\(\\Theta\\) and the initial design (Table~\\ref{tab:opt_results}). &quot; *
+        &quot;The columns give the design, the average power \\(\\bar P\\), the period, the maximum tension of the lines, the maximum acceleration of the kite in units of \\(g\\), and the smallest radius of curvature of its trajectory. &quot; *
+        &quot;Once \\((\\ell, I, b)\\) follow, the power hardly depends on \\(\\Delta\\phi\\) below \\(\\Delta\\phi = \\SI{$(round(Int, rec))}{\\degree}\\), while the acceleration grows quickly: the last percent of power are bought with sharper turns.}&quot;,
+        &quot;\\label{tab:dphi}&quot;,
+        &quot;\\small\\setlength{\\tabcolsep}{4pt}&quot;,
+        &quot;\\begin{tabular}{l S S S S S S S S}&quot;, &quot;    \\toprule&quot;,
+        &quot;    {\\(\\Delta\\phi\\)} &amp; {\\(\\ell\\)} &amp; {\\(I\\)} &amp; {\\(b\\)} &amp; {\\(\\bar P\\)} &amp; {Period} &amp; {\\(\\max F_\\ell\\)} &amp; {Max acc.} &amp; {Min radius} \\\\&quot;,
+        &quot;    {(\\si{\\degree})} &amp; {(\\si{\\meter})} &amp; {(\\si{\\kilogram\\meter\\squared})} &amp; {(\\si{\\newton\\meter\\second\\per\\radian})} &amp; {(\\si{\\kilo\\watt})} &amp; {(\\si{\\second})} &amp; {(\\si{\\kilo\\newton})} &amp; {(\\(g\\))} &amp; {(\\si{\\meter})} \\\\&quot;,
+        &quot;    \\midrule&quot;, rows..., &quot;    \\midrule&quot;,
+        row(f&quot;{rad2deg(p_ref.Δφ):.1f}&quot; * &quot; (optimum)&quot;, p_ref, cycle_report(p_ref), curvature_check(p_ref).rmin),
+        row(f&quot;{rad2deg(p_start.Δφ):.0f}&quot; * &quot; (initial)&quot;, p_start, cycle_report(p_start), curvature_check(p_start).rmin),
+        &quot;    \\bottomrule&quot;, &quot;\\end{tabular}&quot;, &quot;\\end{table}&quot;]
     return join(lines, &quot;\n&quot;)
 end
 
@@ -698,7 +1001,7 @@ end
 `tables/numbers_optimization.tex`: every number the text of the optimization section quotes, as
 LaTeX macros, so that the text cannot drift from the generated tables and figures.
 &quot;&quot;&quot;
-function numbers_tex(; p_start, p_ref, opt_iter, winds, sweep, dtheta, dtheta_opt, dtheta_lost, ms, land)
+function numbers_tex(; p_start, p_ref, opt_iter, winds, sweep, dtheta, dtheta_opt, dtheta_lost, ms, land, glide, dphi, ldrag)
     s0, s1 = cycle_report(p_start), cycle_report(p_ref)
     ok = [isassigned(sweep.opt, i) &amp;&amp; isassigned(sweep.no_opt, i) &amp;&amp; isassigned(sweep.theta, i)
           for i in eachindex(winds)]
@@ -750,23 +1053,60 @@ function numbers_tex(; p_start, p_ref, opt_iter, winds, sweep, dtheta, dtheta_op
     end
     r1(x) = f&quot;{x:.1f}&quot;
     r2(x) = f&quot;{x:.2f}&quot;
+    # power, acceleration and tension of the re-optimized design at the lowest angle of the
+    # sweep. Like `DthetaBelow`, these sentences depend on how far the continuation goes on
+    # this host: they are empty when it does not reach that angle.
+    lowtext, lowcaption = &quot;&quot;, &quot;&quot;
+    if isfinite(Popt[1]) &amp;&amp; isfinite(Popt[i0])
+        acc = getproperty.(dtheta_opt, :amax)
+        gain, ratio = Popt[1] - 1, acc[1] / acc[i0]
+        claim(0 &lt; gain &lt; 0.1 &amp;&amp; ratio &gt; 1.3, &quot;Δθ: at the lowest angle the re-optimized kite gains little power and accelerates much harder&quot;; ang, Popt, acc)
+        at = &quot;at \\(&quot; * f&quot;{ang[1]:g}&quot; * &quot;^\\circ\\), &quot;
+        lowtext = &quot;Below it, the gain is small: &quot; * at * &quot;the re-optimized power is only \\(&quot; * r1(100 * gain) *
+                  &quot;\\%\\) above its nominal value, whereas the maximum acceleration of the kite is \\(&quot; * r1(ratio) *
+                  &quot;\\) times larger. The maximum tension at this angle is \\SI{&quot; * r1(dtheta_opt[1].Tmax / 1000) *
+                  &quot;}{\\kilo\\newton}, against \\SI{&quot; * r2(s1.Tmax / 1000) * &quot;}{\\kilo\\newton} at the nominal angle.&quot;
+        lowcaption = &quot;A&quot; * at[2:end] * &quot;the re-optimized design gains \\(&quot; * r1(100 * gain) *
+                     &quot;\\%\\) of power, but the maximum acceleration is multiplied by \\(&quot; * r1(ratio) * &quot;\\).&quot;
+    end
     pto = pto_estimate(p_start)
     cc = curvature_check(p_ref)
+    # inertia of the lines (modeling section): one third of their mass, then all of it
+    lines3, lines1 = (maximum(abs, line_inertia_effect.((p_start, p_ref), k)) for k in (1 / 3, 1.0))
+    claim(lines3 &lt; 1 &amp;&amp; lines1 &lt; 5, &quot;the inertia of the lines hardly changes the power&quot;; lines3, lines1)
+    # the optimal design of the decoupled estimate (lightest arm), in the full model
+    p_pto = copy(p_start); p_pto.I = pto.I; p_pto.b = pto.b
+    s_pto = cycle_report(p_pto)
+    claim(s_pto.P &lt; s0.P, &quot;in the full model, the lightest arm of the PTO estimate gives less power than the initial guess&quot;; s_pto, s0)
     fq0, fq1 = floquet(p_start), floquet(p_ref)
-    # sensitivity to the glide ratio G = C_L/C_D: the optimized design and the PTO
-    # estimate with the lower G of soft kites (the value the parameters&#39; comments cite)
-    pG = copy(p_ref); pG.C_D = pG.C_L / GLIDE_LOW
-    sG = cycle_report(pG)
-    claim(isfinite(sG.P), &quot;glide-ratio sensitivity: a cycle at G = $GLIDE_LOW&quot;)
+    # the arms of the sweep (the lightest one) withstand its largest tension
+    Isweep, Tsweep = minimum(par(:I)), maximum(x -&gt; x.Tmax, [o; fx])
+    Ineed = arm_inertia_min(Tsweep; a=p_start.a).I + GENERATOR_INERTIA
+    # the generator of the bounds covers the sweep: RMS torque sqrt(P b), RMS speed sqrt(P / b)
+    Mrms, wrms = sqrt.(P(o) .* b_opt), sqrt.(P(o) ./ b_opt)
+    claim(maximum(Mrms) &lt; GENERATOR.ratio * GENERATOR.M &amp;&amp; maximum(wrms) * GENERATOR.ratio &lt; GENERATOR.n * 2π / 60,
+        &quot;the generator covers the RMS torque and speed of the arm over the sweep&quot;; Mrms, wrms)
+    claim(maximum(Mrms) &gt; (GENERATOR.ratio - 1) * GENERATOR.M, &quot;the gear ratio is the smallest one for the sweep&quot;; Mrms)
+    claim(Isweep &gt; Ineed, &quot;the arms of the sweep withstand the largest tension of the sweep&quot;; Isweep, Ineed, Tsweep)
     claim(fq1.μ &lt; 1 &amp;&amp; fq1.err &lt; 1e-6, &quot;the optimized cycle is attracting&quot;; fq1)
     claim(fq1.μ &gt; fq0.μ, &quot;the optimized cycle is less strongly attracting than the initial one&quot;; fq0, fq1)
     # §2 against §4: the 1D estimate is an upper bound of the power of the full model
     claim(pto.pto * p_start.S &gt; s1.P, &quot;the 1D estimate exceeds the power of the full model (upper bound)&quot;)
+    Ebound0, Ebound1 = energy_bound(p_start), energy_bound(p_ref)
+    claim(s0.P &lt; 0.55Ebound0 &amp;&amp; s1.P &lt; 0.55Ebound1, &quot;the full model gives at most about half of the energy bound&quot;; P0=s0.P, Ebound0, P1=s1.P, Ebound1)
+    claim(1.8 &lt; pto.pto * p_start.S / Ebound0 &lt; 2.2, &quot;the PTO estimate is about twice the energy bound&quot;; Ppto=pto.pto * p_start.S, Ebound0)
+    # lower glide ratio: the optimization is solved again
+    pG = copy(p_start); pG.C_D = pG.C_L / GLIDE_LOW
+    claim(isfinite(glide.P), &quot;the optimization at the lower glide ratio converges&quot;)
+    claim(glide.P &lt; s1.P, &quot;a lower glide ratio gives less power&quot;; PG=glide.P, P1=s1.P)
+    claim(!(glide.P &lt; glide.Pfixed * (1 - 1e-4)), &quot;at the lower glide ratio, the re-optimized design is at least as good as the optimum held fixed&quot;; glide.P, glide.Pfixed)
     claim(s1.Tmax &gt; Fs, &quot;the optimum exceeds the tension T_s S of the PTO estimate (no tension constraint)&quot;; s1.Tmax, Fs)
     claim(s1.Tmax &lt; 1.15 * Fs, &quot;the optimum is only slightly past T_s S at the reference wind (within 15%)&quot;; s1.Tmax, Fs)
     bnds = (l=L_BOUNDS, I=I_BOUNDS, b=B_BOUNDS, Δφ=DPHI_BOUNDS)
     claim(all(k -&gt; bnds[k][1] * (1 + 1e-3) &lt; getproperty(p_ref, k) &lt; bnds[k][2] * (1 - 1e-3), SYMS),
         &quot;the optimum lies strictly inside the box of Table opt_descr (no parameter on a bound)&quot;)
+    claim(all(k -&gt; bnds[k][1] * (1 + 1e-3) &lt; getproperty(glide.p, k) &lt; bnds[k][2] * (1 - 1e-3), SYMS),
+        &quot;the optimum at the lower glide ratio lies strictly inside the box&quot;; Θ=collect(glide.p[SYMS]))
     # landscape (caption of fig:opt-landscape): maximum at the optimum, most sensitive to ℓ,
     # almost insensitive to b
     lmin = [minimum(y) for y in land.ys]
@@ -774,19 +1114,60 @@ function numbers_tex(; p_start, p_ref, opt_iter, winds, sweep, dtheta, dtheta_op
     claim(all(y -&gt; maximum(y) &lt;= 1 + 1e-6, land.ys), &quot;landscape: the power is largest at the optimum along each slice&quot;)
     claim(argmin(lmin) == il &amp;&amp; lmin[ib] &gt; 0.99, &quot;landscape: most sensitive to ℓ, almost insensitive to b&quot;; lmin)
     # multi-start of the reference optimization
-    nref, nother = count(r -&gt; r.kind == :ref, ms), count(r -&gt; r.kind == :other, ms)
+    sciq(x) = (e = floor(Int, log10(x)); f&quot;{x / exp10(e):.1f} \\times 10^{{{e}}}&quot;)  # math mode
+    cnt(k) = count(r -&gt; r.kind == k, ms)
+    nref, nother, nunst, nfail = cnt(:ref), cnt(:other) + cnt(:otherorbit), cnt(:unstable), cnt(:fail)
     claim(all(r -&gt; !(r.P &gt; s1.P * (1 + 1e-4)), ms), &quot;no start of the multi-start finds more power than the optimum&quot;;
         P=getproperty.(ms, :P))
     claim(nref &gt;= 1, &quot;the paper&#39;s start reaches the optimum of Table 5&quot;)
-    other = nother == 0 ? nothing : ms[findfirst(r -&gt; r.kind == :other, ms)]
-    onbound(r) = join([TEX[k][1] for (i, k) in enumerate(SYMS)
-                       if isapprox(r.p[k], (i == 1 ? first(L_BOUNDS) : i == 2 ? first(I_BOUNDS) : i == 3 ? first(B_BOUNDS) : first(DPHI_BOUNDS)); rtol=1e-3)], &quot; and &quot;)
-    msother = other === nothing ? &quot;none of them reaches another first-order point&quot; :
-              &quot;$(nother == 1 ? &quot;one&quot; : string(nother)) of them reach$(nother == 1 ? &quot;es&quot; : &quot;&quot;) another first-order point, &quot; *
-              &quot;with \\(\\ell = \\SI{&quot; * r1(other.p.l) * &quot;}{\\meter}\\), \\(I = \\SI{&quot; * string(round(Int, other.p.I)) *
-              &quot;}{\\kilogram\\meter\\squared}\\)&quot; * (isempty(onbound(other)) ? &quot;&quot; : &quot; (&quot; * onbound(other) * &quot; on their lower bounds)&quot;) *
-              &quot; and a power of \\SI{&quot; * r2(other.P / 1000) * &quot;}{\\kilo\\watt}&quot;
-    sciq(x) = (e = floor(Int, log10(x)); f&quot;{x / exp10(e):.1f} \\times 10^{{{e}}}&quot;)  # math mode
+    onbound(r) = join([TEX[k][1] * (side == 1 ? &quot; on its lower bound&quot; : &quot; on its upper bound&quot;)
+                       for k in SYMS for side in 1:2 if isapprox(r.p[k], bnds[k][side]; rtol=1e-3)], &quot; and &quot;)
+    num(n) = n &lt;= 10 ? (&quot;none&quot;, &quot;one&quot;, &quot;two&quot;, &quot;three&quot;, &quot;four&quot;, &quot;five&quot;, &quot;six&quot;, &quot;seven&quot;, &quot;eight&quot;, &quot;nine&quot;, &quot;ten&quot;)[n+1] : string(n)
+    parts = [&quot;the optimum of Table~\\ref{tab:opt_results} is reached from $(num(nref)) of them&quot;]
+    if nunst &gt; 0
+        u = ms[findfirst(r -&gt; r.kind == :unstable, ms)]
+        claim(all(r -&gt; r.kind != :unstable || isapprox(r.P, u.P; rtol=1e-3), ms), &quot;the unstable first-order points of the multi-start are the same point&quot;)
+        lows = [TEX[k][1] for k in SYMS if isapprox(u.p[k], bnds[k][1]; rtol=1e-3)]
+        ups = [TEX[k][1] for k in SYMS if isapprox(u.p[k], bnds[k][2]; rtol=1e-3)]
+        side(v, w) = isempty(v) ? &quot;&quot; : join(v, &quot; and &quot;) * (length(v) == 1 ? &quot; on its $w bound&quot; : &quot; on their $w bounds&quot;)
+        ob = join(filter(!isempty, [side(lows, &quot;lower&quot;), side(ups, &quot;upper&quot;)]), &quot;, and &quot;)
+        push!(parts, &quot;$(num(nunst)) converge to another first-order point, of lower power (\\SI{&quot; * r1(u.P / 1000) * &quot;}{\\kilo\\watt})&quot; *
+            (isempty(ob) ? &quot;&quot; : &quot;, with &quot; * ob) * &quot;, whose periodic orbit is unstable (largest modulus of its Floquet multipliers \\(&quot; *
+            r1(u.fq.μ) * &quot;\\)) and is not the one obtained by settling at that design&quot; *
+            (u.fq.αmax &gt; π / 2 ? &quot;: the arm swings by up to \\(&quot; * f&quot;{rad2deg(u.fq.αmax):.0f}&quot; * &quot;^\\circ\\) and passes the upwind direction&quot; : &quot;&quot;))
+    end
+    if nother &gt; 0
+        o2 = ms[findfirst(r -&gt; r.kind in (:other, :otherorbit), ms)]
+        push!(parts, &quot;$(num(nother)) reach$(nother == 1 ? &quot;es&quot; : &quot;&quot;) another first-order point, with a power of \\SI{&quot; * r2(o2.P / 1000) * &quot;}{\\kilo\\watt}&quot;)
+    end
+    nfail &gt; 0 &amp;&amp; push!(parts, &quot;the other $(num(nfail)) stop on the iteration limit&quot;)
+    mstext = join(parts[1:end-1], &quot;; &quot;) * (length(parts) &gt; 1 ? &quot;; and &quot; : &quot;&quot;) * parts[end] * &quot;; no start gives more power&quot;
+    # power against the half-width of the eight (Table tab:dphi)
+    # a solve that did not converge (possible in a fast run) gives NaN, and a failed claim
+    nanrep = (; P=NaN, Tmin=NaN, Tmax=NaN, vmax=NaN, amax=NaN, period=NaN)
+    ri(x) = isfinite(x) ? string(round(Int, x)) : &quot;--&quot;
+    function at_dphi(d)
+        i = findfirst(r -&gt; r.dphi == d, dphi)
+        ok = i !== nothing &amp;&amp; dphi[i].p !== nothing
+        claim(ok, &quot;the design with Δφ held at $(d)° converges&quot;)
+        return ok ? dphi[i] : (; dphi=d, p=nothing, rep=nanrep, rmin=NaN)
+    end
+    rows = [d for d in dphi if d.p !== nothing]
+    rec, d20 = at_dphi(DPHI_REC), at_dphi(20.0)
+    Pd = [d.rep.P for d in rows]
+    claim(all(diff(Pd) .&gt; 0) &amp;&amp; all(Pd .&lt; s1.P * (1 + 1e-4)), &quot;with Δφ held, the power increases as Δφ decreases, up to the optimum&quot;; Pd)
+    claim(rec.rep.amax &lt; s0.amax &amp;&amp; rec.rmin &gt; cc.rmin &amp;&amp; rec.rep.P &gt; s0.P, &quot;the recommended design turns more gently than the initial and optimal ones, and gives more power than the initial one&quot;; rec.rep, rmin=rec.rmin)
+    # reaction of the cone (modeling section, Table tab:dphi)
+    cone0, cone1 = cone_reaction(p_start), cone_reaction(p_ref)
+    coner = rec.p === nothing ? (; mean=NaN, max=NaN, Fa=1.0) : cone_reaction(rec.p)
+    claim(cone1.mean / cone1.Fa &gt; 2 * cone0.mean / cone0.Fa, &quot;the optimum relies much more on the reaction of the cone than the initial design&quot;; cone0, cone1)
+    # drag of the lines (sensitivity)
+    claim(ldrag.best !== nothing, &quot;the optimization with the drag of the lines converges&quot;)
+    lb = something(ldrag.best, (; p=(; l=NaN, Δφ=NaN), rep=nanrep))
+    claim(isapprox(lb.p.Δφ, DPHI_BOUNDS[1]; rtol=1e-3), &quot;with the drag of the lines, the optimum goes to the lower bound of Δφ&quot;; Δφ=rad2deg(lb.p.Δφ))
+    claim(lb.p.l &lt; p_ref.l &amp;&amp; lb.rep.amax &gt; 2 * s1.amax, &quot;with the drag of the lines, the lines are shorter and the turns much sharper&quot;; lb.rep)
+    claim(abs(ldrag.P0 / s0.P - 1) &lt; 0.01, &quot;the drag of the lines, calibrated on the initial lines, leaves the initial power unchanged&quot;; ldrag.P0, s0.P)
+
     macros = [
         &quot;WindRef&quot; =&gt; string(round(Int, WIND_REF)),
         &quot;IpoptTol&quot; =&gt; &quot;10^{$(round(Int, log10(TOL)))}&quot;,
@@ -796,8 +1177,7 @@ function numbers_tex(; p_start, p_ref, opt_iter, winds, sweep, dtheta, dtheta_op
         &quot;PowerInit&quot; =&gt; r2(s0.P / 1000), &quot;PowerOpt&quot; =&gt; r2(s1.P / 1000),
         &quot;PowerGain&quot; =&gt; string(round(Int, 100 * (s1.P / s0.P - 1))),
         &quot;PeriodInit&quot; =&gt; r2(s0.period), &quot;PeriodOpt&quot; =&gt; r2(s1.period),
-        &quot;EllOpt&quot; =&gt; r1(p_ref.l), &quot;DphiOpt&quot; =&gt; r1(rad2deg(p_ref.Δφ)),
-        &quot;DthetaFixed&quot; =&gt; r1(rad2deg(p_ref.Δθ)), &quot;ThetaZero&quot; =&gt; r1(rad2deg(p_ref.θ0)),
+        &quot;DthetaFixed&quot; =&gt; r1(rad2deg(p_ref.Δθ)),
         &quot;SweepWindMin&quot; =&gt; string(round(Int, first(w))), &quot;SweepWindMax&quot; =&gt; string(round(Int, last(w))),
         &quot;SweepMaxLoss&quot; =&gt; r1(loss), &quot;SweepMaxTensionIncrease&quot; =&gt; r1(dT),
         &quot;SweepMaxLossWind&quot; =&gt; string(round(Int, w[iloss])),
@@ -806,74 +1186,63 @@ function numbers_tex(; p_start, p_ref, opt_iter, winds, sweep, dtheta, dtheta_op
         &quot;SweepTsWind&quot; =&gt; iTs === nothing ? &quot;--&quot; : string(round(Int, w[iTs])),
         &quot;SweepTmaxHigh&quot; =&gt; r1(o[end].Tmax / 1000), &quot;SweepTmaxHighFixed&quot; =&gt; r1(fx[end].Tmax / 1000),
         &quot;TensionMaxOpt&quot; =&gt; r2(s1.Tmax / 1000),
-        &quot;PtoKitePower&quot; =&gt; r1(pto.pto * p_start.S / 1000),
+        &quot;PtoKitePower&quot; =&gt; r1(pto.pto * p_start.S / 1000), &quot;KiteArea&quot; =&gt; string(round(Int, p_start.S)),
+        # the same powers per unit of surface area of the kite (kW/m²)
+        &quot;PtoPowerArea&quot; =&gt; r2(pto.pto / 1000),
+        &quot;PowerInitArea&quot; =&gt; r2(s0.P / p_start.S / 1000), &quot;PowerOptArea&quot; =&gt; r2(s1.P / p_ref.S / 1000),
         &quot;PtoRatio&quot; =&gt; r1(pto.pto * p_start.S / s0.P), &quot;PtoRatioOpt&quot; =&gt; r1(pto.pto * p_start.S / s1.P),
-        &quot;PtoVk&quot; =&gt; r1(pto.Vk), &quot;PtoOmega&quot; =&gt; r2(pto.ω), &quot;OmegaInit&quot; =&gt; r2(2π / s0.period),
+        &quot;EnergyBound&quot; =&gt; string(round(Int, Ebound0 / 1000)), &quot;EnergyBoundOpt&quot; =&gt; string(round(Int, Ebound1 / 1000)),
+        &quot;PtoVk&quot; =&gt; r1(pto.Vk),
         &quot;AccMaxInit&quot; =&gt; string(round(Int, s0.amax)), &quot;AccMaxOpt&quot; =&gt; string(round(Int, s1.amax)),
         &quot;AccMaxOptG&quot; =&gt; string(round(Int, s1.amax / 9.81)),
-        &quot;MultiStartCount&quot; =&gt; string(length(ms)), &quot;MultiStartRef&quot; =&gt; string(nref),
-        &quot;MultiStartFail&quot; =&gt; string(count(r -&gt; r.kind == :fail, ms)),
-        &quot;MultiStartOther&quot; =&gt; msother,
+        &quot;MultiStartCount&quot; =&gt; string(length(ms)), &quot;MultiStartText&quot; =&gt; mstext,
+        &quot;DphiRec&quot; =&gt; string(round(Int, DPHI_REC)), &quot;PowerDphiRec&quot; =&gt; r2(rec.rep.P / 1000),
+        &quot;DphiRecGain&quot; =&gt; ri(100 * (rec.rep.P / s0.P - 1)),
+        &quot;DphiRecLoss&quot; =&gt; r1(100 * (1 - rec.rep.P / s1.P)),
+        &quot;DphiRecAccG&quot; =&gt; ri(rec.rep.amax / 9.81), &quot;DphiRecRadius&quot; =&gt; r1(rec.rmin),
+        &quot;AccMaxInitG&quot; =&gt; string(round(Int, s0.amax / 9.81)),
+        &quot;DphiTwentyLoss&quot; =&gt; r1(100 * (1 - d20.rep.P / s1.P)), &quot;DphiTwentyAccG&quot; =&gt; ri(d20.rep.amax / 9.81),
+        &quot;ConeMeanOpt&quot; =&gt; r2(cone1.mean / 1000), &quot;ConeMaxOpt&quot; =&gt; r2(cone1.max / 1000),
+        &quot;ConeRatioOpt&quot; =&gt; string(round(Int, 100 * cone1.mean / cone1.Fa)),
+        &quot;ConeRatioInit&quot; =&gt; string(round(Int, 100 * cone0.mean / cone0.Fa)),
+        &quot;ConeRatioRec&quot; =&gt; ri(100 * coner.mean / coner.Fa),
+        &quot;LineDragCd&quot; =&gt; string(ldrag.cdl), &quot;LineDragGlideKite&quot; =&gt; r2(ldrag.Gkite),
+        &quot;LineDragPowerRef&quot; =&gt; r2(ldrag.Pref / 1000), &quot;LineDragPower&quot; =&gt; r2(lb.rep.P / 1000),
+        &quot;LineDragEll&quot; =&gt; r1(lb.p.l), &quot;LineDragDphi&quot; =&gt; ri(rad2deg(lb.p.Δφ)),
+        &quot;LineDragAccG&quot; =&gt; ri(lb.rep.amax / 9.81),
         &quot;SweepMinTension&quot; =&gt; r2(Tmin / 1000),
         &quot;ExpPower&quot; =&gt; r2(slope(P(o))), &quot;ExpTension&quot; =&gt; r2(slope(getproperty.(o, :Tmax))),
         &quot;ExpBrake&quot; =&gt; r2(slope(b_opt)), &quot;ExpPeriod&quot; =&gt; r2(slope(getproperty.(o, :period))),
-        &quot;CurvTipKg&quot; =&gt; r2(c.kg_tip), &quot;CurvTipK&quot; =&gt; r2(c.K_tip),
-        &quot;CurvMaxK&quot; =&gt; r2(c.K_max), &quot;CurvMaxTau&quot; =&gt; f&quot;{c.τ_max:.3f}&quot;,
         &quot;CurvMaxRadius&quot; =&gt; r1(p_ref.l / c.K_max),
-        &quot;GlideRef&quot; =&gt; string(round(Int, p_ref.C_L / p_ref.C_D)), &quot;GlideLow&quot; =&gt; string(GLIDE_LOW),
-        &quot;PowerOptGlideLow&quot; =&gt; r2(sG.P / 1000),
+        &quot;GlideRef&quot; =&gt; string(round(Int, p_ref.C_L / p_ref.C_D)),
+        &quot;PtoIMin&quot; =&gt; string(round(Int, pto.I)),
+        &quot;PtoIThreshold&quot; =&gt; string(round(Int, pto.Iseq)), &quot;PtoEps&quot; =&gt; f&quot;{pto.ε:.3f}&quot;,
+        &quot;ArmSweepInertia&quot; =&gt; string(round(Int, Ineed)), &quot;SweepInertiaMin&quot; =&gt; string(floor(Int, Isweep)), &quot;ArmSafety&quot; =&gt; string(round(Int, ARM_SIZING.SF)),
+        &quot;ArmInertia&quot; =&gt; string(round(Int, ARM_SIZING.I)), &quot;ExtraMass&quot; =&gt; string(round(Int, EXTRA_MASS)),
+        &quot;GenInertia&quot; =&gt; r1(GENERATOR.J), &quot;GenRatio&quot; =&gt; string(GENERATOR.ratio), &quot;GenInertiaArm&quot; =&gt; string(round(Int, GENERATOR_INERTIA)),
+        &quot;GenTorque&quot; =&gt; string(round(Int, GENERATOR.M)), &quot;GenSpeed&quot; =&gt; string(round(Int, GENERATOR.n)),
+        &quot;GlideLow&quot; =&gt; string(GLIDE_LOW), &quot;PowerOptGlideLow&quot; =&gt; r2(glide.P / 1000), &quot;PowerGlideLoss&quot; =&gt; f&quot;{100 * (1 - glide.P / s1.P):.0f}&quot;,
+        &quot;PtoKitePowerGlideLow&quot; =&gt; r1(pto_estimate(pG).pto * pG.S / 1000), &quot;EnergyBoundGlideLow&quot; =&gt; string(round(Int, energy_bound(pG) / 1000)),
+        &quot;ArmYield&quot; =&gt; string(round(Int, ARM_SIZING.σy / 1e6)), &quot;ArmDiameter&quot; =&gt; string(round(Int, 1000ARM_SIZING.D)),
+        &quot;ArmWall&quot; =&gt; r1(1000ARM_SIZING.wall), &quot;ArmMass&quot; =&gt; string(round(Int, ARM_SIZING.m)),
         &quot;FloquetInit&quot; =&gt; sciq(fq0.μ), &quot;FloquetOpt&quot; =&gt; sciq(fq1.μ),
-        &quot;CurvArmRadius&quot; =&gt; r2(cc.rmin), &quot;CurvBoxRadius&quot; =&gt; f&quot;{1000 * cc.rbox:.1f}&quot;,
+        &quot;CurvArmRadius&quot; =&gt; r2(cc.rmin),
         &quot;CurvPointRadius&quot; =&gt; r2(cc.rpt),
         &quot;CurvAOne&quot; =&gt; r2(cc.A1), &quot;CurvATwo&quot; =&gt; r2(cc.A2),
         &quot;PtoLEightApprox&quot; =&gt; f&quot;{l81_approx(p_start):.3f}&quot;,
-        &quot;PtoLEight&quot; =&gt; f&quot;{pto.L81:.3f}&quot;,
         &quot;PtoLEightErr&quot; =&gt; r1(100 * abs(l81_approx(p_start) / pto.L81 - 1)),
         &quot;DthetaStep&quot; =&gt; string(DTHETA_STEP),
         &quot;DthetaMax&quot; =&gt; string(round(Int, last(ang))),
         &quot;DthetaFixedLoss&quot; =&gt; string(round(Int, 100 * (1 - last(Pfix)))),
+        &quot;LinesThird&quot; =&gt; r1(lines3), &quot;LinesAll&quot; =&gt; r1(lines1),
         &quot;DthetaBelow&quot; =&gt; below,
+        &quot;DthetaLowText&quot; =&gt; lowtext, &quot;DthetaLowCaption&quot; =&gt; lowcaption,
+        &quot;PtoFullPower&quot; =&gt; r2(s_pto.P / 1000),
         &quot;DthetaOptLoss&quot; =&gt; r1(100 * (1 - last(Popt))),
     ]
     return join([&quot;% Generated by main.jl (optimization section): numbers quoted in the text.&quot;;
         [&quot;\\newcommand{\\$k}{$v}&quot; for (k, v) in macros]], &quot;\n&quot;)
 end
-
-&quot;&quot;&quot;
-PDF Table 6 (file table4, `tab:parameter_comparison`): the initial guess (I = 1300, b = I ω: not the PTO optimum of the 1D estimate) against
-the dynamic optimum, with the statistics of their limit cycles.
-&quot;&quot;&quot;
-function comparison_table(p_init, p_opt)
-    stats(p) = cycle_stats(LC.compute_limit_cycle(PMP.build_vbpara(p); sense=SENSE, tol=TOL, save_everystep=true))
-    s0, s1 = stats(p_init), stats(p_opt)
-    g(x) = string(round(x; sigdigits=6))
-    param_rows = [f&quot;    {TEX[k][1]} ({TEX[k][2]}) &amp; {g(TEX[k][3](p_init[k]))} &amp; {g(TEX[k][3](p_opt[k]))} \\\\ &quot; for k in SYMS]
-    rows = [
-        param_rows...,
-        raw&quot;    \midrule&quot;,
-        f&quot;    Period (\\si{{\\second}}) &amp; {g(s0.period)} &amp; {g(s1.period)} \\\\ &quot;,
-        &quot;    Average power &quot; * raw&quot;$\bar P$&quot; * raw&quot; (\si{\kilo\watt}) &amp; &quot; * g(s0.P / 1000) * &quot; &amp; &quot; * g(s1.P / 1000) * raw&quot; \\ &quot;,
-        f&quot;    Min tension (\\si{{\\kilo\\newton}}) &amp; {g(s0.Tmin / 1000)} &amp; {g(s1.Tmin / 1000)} \\\\ &quot;,
-        f&quot;    Max tension (\\si{{\\kilo\\newton}}) &amp; {g(s0.Tmax / 1000)} &amp; {g(s1.Tmax / 1000)} \\\\ &quot;,
-        f&quot;    Max acceleration (\\si{{\\meter\\per\\square\\second}}) &amp; {g(s0.amax)} &amp; {g(s1.amax)} \\\\ &quot;,
-    ]
-    return join([
-        raw&quot;% WARNING: values: to be checked vs. Alain&#39;s computation&quot;,
-        raw&quot;\begin{table}[htb]&quot;,
-        raw&quot;  \centering&quot;,
-        raw&quot;  \caption{Initial guess and optimum of Table~\ref{tab:opt_results}, with more digits, together with the maximum acceleration of the kite along each limit cycle.}&quot;,
-        raw&quot;  \label{tab:parameter_comparison}&quot;,
-        raw&quot;  \begin{tabular}{lrr}&quot;,
-        raw&quot;    \toprule&quot;,
-        raw&quot;    Parameter &amp; \multicolumn{1}{c}{Initial guess} &amp; \multicolumn{1}{c}{Dynamic optimization} \\ &quot;,
-        raw&quot;    \midrule&quot;,
-        rows...,
-        raw&quot;    \bottomrule&quot;,
-        raw&quot;  \end{tabular}&quot;,
-        raw&quot;\end{table}&quot;,
-    ], &quot;\n&quot;)
-end
-
 
 ## Plots
 ## Plot: wind sweep over Θ
@@ -927,7 +1296,7 @@ function plot_wind_sweep(winds, sweep, i_ref, guides)
     # left (its curve is the lowest there), then the other three stacked on the
     # right below the curves, in their vertical order at the last wind speed
     names = Dict(:l =&gt; &quot;Line length&quot;, :I =&gt; &quot;Arm inertia&quot;,
-        :b =&gt; &quot;Arm braking coefficient&quot;, :Δφ =&gt; &quot;Lemniscate width&quot;)
+        :b =&gt; &quot;Arm braking coefficient&quot;, :Δφ =&gt; &quot;Eight half-width&quot;)
     ib = findfirst(==(:b), syms)
     annotate!(f3, first(winds) + 0.25, theta_norm[ib][1] - 0.14,
         (names[:b], ANNOTATIONFONTSIZE, :left, PALETTE[ib]))
@@ -950,7 +1319,7 @@ end
 
 ## Plot: Δθ sensitivity (justifies holding Δθ fixed)
 &quot;&quot;&quot;
-The power and line-tension panels of the Δθ sweep, side by side: Δθ in degrees,
+The power, line-tension and kite-acceleration panels of the Δθ sweep, side by side: Δθ in degrees,
 2° to 20° in steps of 2°, which includes the nominal angle. The power is
 normalized by its value at the nominal with Θ fixed, so the two conditions meet
 at 1 there and the gap between them is what holding Θ costs. Θ held at the
@@ -988,29 +1357,33 @@ function plot_dtheta(dtheta, dopt, guides, mark)
     plot!(f2, ang, Tmax1; style..., label=&quot;&quot;, fillrange=Tmin1, fillalpha=0.1)
     plot!(f2, ang, Tmin1; style..., label=&quot;&quot;)
 
-    foreach(f -&gt; vline!(f, [mark]; guides.line...), (f1, f2))
-    foreach(f -&gt; plot!(f, xticks=2:2:20, xlim=extrema(ang)), (f1, f2))
+    f3 = plot(ang, [d.amax / 1000 for d in dtheta]; style..., seriestype=:scatter, ms=4, label=&quot;&quot;,
+        ylabel=&quot;Max acceleration (km/s²)&quot;, xlabel=&quot;Δθ (deg)&quot;, ylims=(0, Inf))
+    plot!(f3, ang, [d.amax / 1000 for d in dopt]; style..., markershape=:utriangle, ms=4, label=&quot;&quot;)
+
+    foreach(f -&gt; vline!(f, [mark]; guides.line...), (f1, f2, f3))
+    foreach(f -&gt; plot!(f, xticks=2:6:20, xlim=extrema(ang)), (f1, f2, f3))
     # the backend draws the series in list order, so moving the band in front of
     # the data keeps it under the curves
-    for f in (f1, f2)
+    for f in (f1, f2, f3)
         pushfirst!(f[1].series_list, pop!(f[1].series_list))
     end
 
-    # the margins are per panel (the theme sets margin = 0): only the left one
-    # carries a y label and y tick labels
-    plot!(f1, leftmargin=18Plots.mm, bottommargin=10Plots.mm)
-    plot!(f2, leftmargin=6Plots.mm, bottommargin=10Plots.mm)
-    return plot(f1, f2; layout=(1, 2), size=plot_size(1, 2))
+    # the margins are per panel (the theme sets margin = 0)
+    plot!(f1, leftmargin=14Plots.mm, bottommargin=10Plots.mm)
+    plot!(f2, leftmargin=8Plots.mm, bottommargin=10Plots.mm)
+    plot!(f3, leftmargin=8Plots.mm, bottommargin=10Plots.mm)
+    return plot(f1, f2, f3; layout=(1, 3), size=plot_size(1, 2))
 end
 
 ## Plot: objective landscape around the Θ optimum
 &quot;&quot;&quot;
 Plot a normalized landscape from `landscape`: one row of four panels, one per
 parameter, with a single `P / P*` label on the left. Each panel is drawn in the
-colour of its parameter in the wind-sweep parameter panel. The x axis is the
+color of its parameter in the wind-sweep parameter panel. The x axis is the
 parameter in its own units, spanning ±`window` around the optimum, whose value
 is the middle tick (`-10%`, value, `+10%`). The y axis is the same in every
-panel, `(guides.ymin, 1)`, labelled on the leftmost panel only, with ticks at
+panel, `(guides.ymin, 1)`, labeled on the leftmost panel only, with ticks at
 `guides.ymin` and 1 (the power curve of a parameter that loses more than 10 % is
 clipped at the floor). The cost function (still normalized by its optimum) is a
 line, solid inside the box constraint and dotted outside it, the crossing
@@ -1113,17 +1486,22 @@ function run_optimization(; fast::Bool=false)
     #region opt_landscape
     LANDSCAPE = landscape(p_ref, SYMS; lower, upper, npoints=fast ? 5 : 21)
     #endregion
+    @info &quot;opt: reference with the glide ratio $(GLIDE_LOW)&quot;
+    glide = glide_study(p_ref, lower, upper; iters=it_dtheta)
     @info &quot;opt: multi-start of the reference optimization&quot;
     ms = multistart(p_ref, lower, upper; iters=it_ref, starts=fast ? MULTISTARTS[1:2] : MULTISTARTS)
+    @info &quot;opt: power against the half-width of the eight&quot;
+    dphi = dphi_study(p_ref, p_start, lower, upper; iters=it_ref)
+    @info &quot;opt: sensitivity to the drag of the lines&quot;
+    ldrag = line_drag_study(p_ref, p_start, lower, upper; iters=it_ref)
 
     #region opt_tables
     ## Tables
     table_descr, table_opt = latex_tables(p_start, p_ref, lower, upper)
     push!(files, write_table(&quot;table2&quot;, table_descr), write_table(&quot;table3&quot;, table_opt))
-    @warn &quot;table4: values to be checked vs. Alain&#39;s computation&quot;
-    push!(files, write_table(&quot;table4&quot;, comparison_table(p_start, p_ref)))
     push!(files, write_table(&quot;table6&quot;, pto_table(p_start)))
-    push!(files, write_table(&quot;numbers_optimization&quot;, numbers_tex(; p_start, p_ref, opt_iter=opt_ref.iter, winds, sweep, dtheta, dtheta_opt, dtheta_lost, ms, land=LANDSCAPE)))
+    push!(files, write_table(&quot;table7&quot;, dphi_table(dphi, p_ref, p_start)))
+    push!(files, write_table(&quot;numbers_optimization&quot;, numbers_tex(; p_start, p_ref, opt_iter=opt_ref.iter, winds, sweep, dtheta, dtheta_opt, dtheta_lost, ms, land=LANDSCAPE, glide, dphi, ldrag)))
     #endregion
 
     ## Figures
@@ -1141,6 +1519,9 @@ function run_optimization(; fast::Bool=false)
     fig_dtheta = plot_dtheta(dtheta, dtheta_opt, GUIDES, rad2deg(p_ref.Δθ))
     append!(files, save_figure(fig_dtheta, &quot;optimization_dtheta&quot;))
     #endregion
+
+    my_defaults()
+    append!(files, save_figure(plot_pto_inertia(p_start), &quot;pto_inertia&quot;))
 
     my_defaults()
     #region fig_landscape
@@ -1164,4 +1545,4 @@ end
 
 if abspath(PROGRAM_FILE) == @__FILE__
     run_optimization()
-end</code></pre></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="src-analysis-jl.html">« src/analysis.jl</a><a class="docs-footer-nextpage" href="figs-configuration-tex.html">figs/configuration.tex »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Monday 30 November 2026 00:11">Monday 30 November 2026</span>. Using Julia version 1.13.4.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
+end</code></pre></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="src-analysis-jl.html">« src/analysis.jl</a><a class="docs-footer-nextpage" href="figs-configuration-tex.html">figs/configuration.tex »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Tuesday 15 December 2026 17:45">Tuesday 15 December 2026</span>. Using Julia version 1.13.4.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
