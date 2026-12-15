@@ -1,0 +1,284 @@
+\section{Mathematical model of KEEP} \label{sec:model}
+
+
+
+\subsection{Geometry of the configuration} \label{sec:model-geometry}
+
+The system, depicted in Figure~\ref{fig:config}, consists of a rigid arm \(OA\) of length \(a\), rotating in the horizontal plane about the vertical axis \(\Delta = (O,\vu z)\), and of a kite \(K\) attached to the tip \(A\) of the arm by lines of fixed length \(\ell\).
+We use a direct orthonormal frame \((O,\vu x,\vu y,\vu z)\), where \(\vu x\) and \(\vu z\) point respectively downwind and upward.
+For a better handling of the kite, the lines are longer than \SI{10}{\meter}, while the arm is \SI{\ArmLength}{\meter} long, so that
+\begin{equation} \label{eq:ineq-l-a}
+    \ell > a.
+\end{equation}
+The position of the arm tip is
+\begin{equation}
+    \vb a = a\,\vu a(\alpha), \qquad \vu a(\alpha) = \begin{pmatrix} \cos\alpha \\ \sin\alpha \\ 0 \end{pmatrix},
+\end{equation}
+where \(\alpha\in\mathbf{S}^1\) is the angle of the arm with the \(x\)-axis.
+As \(\alpha\) varies, \(A\) runs along the horizontal circle \(\mathscr{A}\) of center \(O\) and radius \(a\).
+The position of the kite, \(\vb r\), is restricted by two geometric constraints of a different nature: a prescribed one, which forces the kite to fly along a figure-eight, and a mechanical one, due to the arm and the lines.
+Let \(\vu r(\tau)\in\mathbf{S}^2\) be the point of the unit sphere with polar angle \(\theta(\tau)\) and azimuth \(\phi(\tau)\),
+\begin{equation} \label{eq:sphere_Model_Deriv}
+    \vu r(\tau) = \begin{pmatrix} \sin\theta(\tau)\cos\phi(\tau) \\ \sin\theta(\tau)\sin\phi(\tau) \\ \cos\theta(\tau) \end{pmatrix},
+\end{equation}
+where
+\begin{equation} \label{eq:traject_Model_Deriv}
+    \theta(\tau) = \theta_0 + \Delta\theta \sin(2\tau), \qquad \phi(\tau) = \Delta\phi \sin\tau, \qquad \tau\in\mathbf{S}^1.
+\end{equation}
+The curve \(\mathscr{E} = \vu r(\mathbf{S}^1)\) is a \emph{spherical figure-eight}, called the \emph{eight} for short in the rest of the paper (Figs.~\ref{fig:eight_plot} and~\ref{fig:cone_eight}).
+It is centered at the point of polar angle \(\theta_0\) in the vertical plane \((O,\vu x,\vu z)\) that contains the wind, and its shape is controlled by two amplitudes: \(\Delta\phi\) is its half-width in azimuth, and \(\Delta\theta\) its half-height in polar angle.
+We assume \(\Delta\theta>0\), \(0<\Delta\phi<\pi\) and \(0<\theta_0-\Delta\theta<\theta_0+\Delta\theta<\pi/2\), so that the eight lies in the upper hemisphere.
+Then \(\mathscr{E}\) is a regular closed curve: its speed \(v = \norm{\vu r'}\) (here and in the rest of the paper, a prime denotes a derivative with respect to \(\tau\)), given by
+\begin{equation}
+    v^2 = 4\Delta\theta^2\cos^2 2\tau + \Delta\phi^2\sin^2\theta\cos^2\tau,
+\end{equation}
+does not vanish, since \(\cos\tau\) and \(\cos2\tau\) never vanish together.
+It has a single double point, its center \(\vu r(0) = \vu r(\pi)\), where the kite crosses the plane of the wind.
+Indeed, \(\vu r(\tau_1) = \vu r(\tau_2)\) with \(\tau_1\neq\tau_2\) requires \(\sin\tau_1 = \sin\tau_2\) (as \(\Delta\phi<\pi\)), i.e.\ \(\tau_2 = \pi-\tau_1\), and then \(\sin2\tau_1 = \sin2\tau_2 = -\sin2\tau_1\), i.e.\ \(\{\tau_1,\tau_2\} = \{0,\pi\}\).
+
+\begin{figure}[htb]
+  \centering
+  \includestandalone[width=0.6\textwidth]{figs/configuration}
+  \caption{Configuration of the system (not to scale). The arm \(OA\), of length \(a\), turns about the vertical axis \(\Delta = (O, \vu z)\) by the angle \(\alpha\) measured from the downwind direction \(\vu x\); its tip \(A\) is connected to the kite \(K\) by the lines, of length \(\ell\). The vectors \(\vb a\), \(\boldsymbol{\ell}\) and \(\vb r = \vb a + \boldsymbol{\ell}\) go from \(O\) to \(A\), from \(A\) to \(K\) and from \(O\) to \(K\), respectively.}
+  \label{fig:config}
+  % web-code: figs/configuration.tex
+\end{figure}
+
+\begin{figure}[htb]
+  \centering
+  \includegraphics{figs/eight_plot}
+  \caption{The spherical figure-eight \(\mathscr{E}\), parameterized by $\tau$, in the coordinates \((\phi,\theta)\); its shape is controlled by the design parameters $\theta_0$, $\Delta\theta$, and $\Delta\phi$. Trajectories with increasing $\tau$ (blue) result in a flight path that descends in the middle and ascends at the sides, while decreasing $\tau$ (orange) produces the inverse motion. The $\theta$-axis is inverted to align with the orientation of the kite's trajectory.}
+  \label{fig:eight_plot}
+  % web-code: src/modeling.jl#eight_plot
+\end{figure}
+
+The kite is constrained to fly on the conical surface over the spherical figure-eight, which we call the \emph{figure-eight cone},
+\begin{equation}
+    \mathscr{C} = \{\, r\,\vu r(\tau) \mid r>0,\ \tau\in\mathbf{S}^1 \,\},
+\end{equation}
+whose vertex is \(O\) and whose generators are the rays through the points of \(\mathscr{E}\).
+It is a ruled, developable surface (see Section~\ref{sec:opt-curvature}), smooth away from \(O\) and from the ray through the center of the eight, along which it crosses itself.
+The pair \((r,\tau)\) provides coordinates on \(\mathscr{C}\): \(r = \norm{\vb r}\) is the distance to \(O\), and \(\tau\) labels the generator.
+At \(K = r\,\vu r(\tau)\), the tangent plane to \(\mathscr{C}\) is spanned by \(\vu r\) and \(\vu r'\), which are orthogonal, and the unit normal is
+\begin{equation} \label{eq:cone-normal}
+    \vu n = \frac{\vu r\times\vu r'}{v}\cdot
+\end{equation}
+Thus, the trajectory \(t\mapsto\vb r(t) = r(t)\,\vu r(\tau(t))\) of the kite is a curve drawn on \(\mathscr{C}\).
+Its radial projection \(\vu r(\tau(t))\) onto the unit sphere runs along the eight, with the time law \(t\mapsto\tau(t)\), whereas its distance \(r(t)\) to \(O\) is fixed by the arm and the lines, as we now explain.
+The lines impose \(\norm{\vb r - \vb a} = \ell\): the kite lies on the sphere of radius \(\ell\) centered at \(A\).
+As \(A\) runs along \(\mathscr{A}\), the circle of radius \(\ell\) centered at \(A\) in the vertical plane of the arm sweeps a torus of revolution \(\mathscr{T}\) about \(\Delta\), of major radius \(a\) and minor radius \(\ell\); it is the envelope of the spheres, which themselves sweep the solid \(\mathscr{S}\) below, of which \(\mathscr{T}\) is the boundary.
+By \eqref{eq:ineq-l-a}, its generating circle crosses the axis: \(\mathscr{T}\) is a \emph{spindle torus} (Figure~\ref{fig:spindle_torus}).
+In a meridian half-plane, with \(\rho\geq0\) the distance to the axis and \(z\) the altitude, it consists of two sheets that meet at the poles \((\rho,z) = (0,\pm\sqrt{\ell^2-a^2})\):
+the outer one, \(\mathscr{T}_+\), shaped like an apple,
+\begin{equation}
+    (\rho-a)^2 + z^2 = \ell^2,
+\end{equation}
+and the inner one, \(\mathscr{T}_-\), shaped like a lemon,
+\begin{equation}
+    (\rho+a)^2 + z^2 = \ell^2.
+\end{equation}
+Since the distance from a point at \((\rho,z)\) to the points of \(\mathscr{A}\) takes all values between \(\sqrt{(\rho-a)^2+z^2}\) and \(\sqrt{(\rho+a)^2+z^2}\), the positions of the kite allowed by the arm and the lines, for some value of \(\alpha\), fill the closed solid
+\begin{equation}
+    \mathscr{S} = \{\, (\rho-a)^2 + z^2 \leq \ell^2 \leq (\rho+a)^2 + z^2 \,\}
+\end{equation}
+bounded by \(\mathscr{T}\): the kite is inside the apple and outside the lemon.
+The kite is on the boundary of \(\mathscr{S}\) when the arm and the lines are in the same vertical plane, namely on the apple when \(A\) lies on the same side of the axis as \(K\), and on the lemon when it lies on the opposite side.
+For \(a=0\), both sheets reduce to the sphere of radius \(\ell\), and so does \(\mathscr{S}\).
+
+\begin{figure}[htb]
+  \centering
+  \includestandalone[width=0.7\textwidth]{figs/cone_eight}
+  \caption{The figure-eight cone \(\mathscr{C}\) (light blue) over the spherical figure-eight \(\mathscr{E}\) (black) and a trajectory of the kite drawn on it (red). Each generator of the cone, such as the dashed one, meets \(\mathscr{E}\) at \(\vu r(\tau)\) and the trajectory at \(K = r\,\vu r(\tau)\). The trajectory is open and its distance to \(O\) varies. Not to scale.}
+  \label{fig:cone_eight}
+  % web-code: figs/cone_eight.tex
+\end{figure}
+
+\begin{figure}[htb]
+  \centering
+  \includegraphics{figs/spindle_torus}
+  \caption{The spindle torus \(\mathscr{T}\), envelope of the spheres of radius \(\ell\) centered on the circle \(\mathscr{A}\) of the arm tip, with its outer sheet (apple) and its inner sheet (lemon). The kite lies in the solid \(\mathscr{S}\) between the two sheets, swept by these spheres. Black mesh: the spindle torus; blue: the circle \(\mathscr{A}\); thick black lines: the arm and the lines for \(\alpha = 0\); red dot: the kite; orange and green: the meridian and the parallel of the torus through the kite. Not to scale: the lines are drawn much shorter, relative to the arm, than in Table~\ref{tab:params}.}
+  \label{fig:spindle_torus}
+  % web-code: src/modeling.jl#spindle_torus
+\end{figure}
+
+The kite therefore lies on the intersection \(\mathscr{C}\cap\mathscr{S}\).
+Its distance to \(O\) follows from the loop closure: with \(\boldsymbol{\ell}\) the vector from \(A\) to \(K\),
+\begin{equation} \label{eq:loop}
+    \boldsymbol{\ell} = \vb r - \vb a, \qquad \norm{\boldsymbol{\ell}} = \ell,
+\end{equation}
+and \(\vb r = r\,\vu r(\tau)\), one gets
+\begin{equation} \label{eq:radial-quadratic}
+    r^2 - 2p\,r + a^2 - \ell^2 = 0, \qquad p(\alpha,\tau) = \vu r(\tau)\vdot\vb a = a\sin\theta(\tau)\cos(\phi(\tau)-\alpha),
+\end{equation}
+where \(p\) is the projection of the arm onto the generator of the kite.
+By \eqref{eq:ineq-l-a}, the product of the roots, \(a^2-\ell^2\), is negative, so there is exactly one positive root,
+\begin{equation} \label{eq:radial}
+    r(\alpha,\tau) = p + R, \qquad R = \sqrt{p^2+\ell^2-a^2},
+\end{equation}
+the negative one corresponding to the opposite ray, which is not on \(\mathscr{C}\).
+The position of the kite is thus given by the kinematic map
+\begin{equation} \label{eq:kinematic-map}
+    \Phi : \mathbf{T}^2 \to \mathscr{C}\cap\mathscr{S}, \qquad (\alpha,\tau) \mapsto \vb r(\alpha,\tau) = r(\alpha,\tau)\,\vu r(\tau),
+\end{equation}
+and we choose \(\vq = (\alpha,\tau)\in\mathbf{T}^2\) as generalized coordinates.
+For a fixed generator \(\tau\), as \(\alpha\) varies, \(p\) sweeps \([-a\sin\theta, a\sin\theta]\), and \(r\) increases with \(p\) since \(\dv*{r}{p} = r/R > 0\).
+Hence \(r\) sweeps the interval \([r_-(\theta), r_+(\theta)]\), with
+\begin{equation}
+    r_\pm(\theta) = \pm a\sin\theta + \sqrt{\ell^2 - a^2\cos^2\theta},
+\end{equation}
+where \(r_+\vu r\) lies on the apple and \(r_-\vu r\) on the lemon, and in particular \(\ell - a \leq r \leq \ell + a\).
+The image of \(\Phi\) is the whole of \(\mathscr{C}\cap\mathscr{S}\): a band of the cone, bounded by the two closed curves \(\Gamma_\pm = \mathscr{C}\cap\mathscr{T}_\pm\), along which the trajectory of the kite is drawn.
+The map \(\Phi\) is not one-to-one.
+Its partial derivatives are
+\begin{equation}
+    \pdv{\vb r}{\alpha} = \pdv{r}{\alpha}\,\vu r, \qquad \pdv{\vb r}{\tau} = \pdv{r}{\tau}\,\vu r + r\,\vu r',
+    \qquad\text{with}\qquad
+    \pdv{r}{\alpha} = \frac{r}{R}\,a\sin\theta\sin(\phi-\alpha).
+\end{equation}
+As \(\vu r'\neq0\) is orthogonal to \(\vu r\), \(\Phi\) is a local diffeomorphism except on the two closed curves \(\alpha = \phi(\tau)\) and \(\alpha = \phi(\tau)+\pi\) of \(\mathbf{T}^2\), which are mapped onto \(\Gamma_+\) and \(\Gamma_-\), respectively.
+Away from these curves and from the self-intersection of the cone, each point of the band has exactly two preimages, \(\alpha\) and its mirror image \(2\phi(\tau)-\alpha\) with respect to the vertical plane of the kite.
+The torus \(\mathbf{T}^2\) of configurations is therefore a double cover of the band, folded along its two edges.
+In particular, the position of the kite does not determine the angle of the arm, which is why \(\alpha\), rather than \(r\), is used as the second coordinate.
+
+\subsection{Velocities} \label{sec:model-velocities}
+
+The generalized velocities are \(\dq = (\dot\alpha,\dot\tau)\).
+The velocity of the arm tip is
+\begin{equation}
+    \dot{\vb a} = a\,\dot\alpha\,\vu z\times\vu a,
+\end{equation}
+and that of the kite decomposes along the generator and along the eight, which span the tangent plane to \(\mathscr{C}\):
+\begin{equation} \label{eq:kite-velocity}
+    \dot{\vb r} = \dot r\,\vu r + r\,\dot\tau\,\vu r'.
+\end{equation}
+Differentiating \eqref{eq:radial-quadratic} in time, \(\dot r = r\,\dot p/R\), where
+\begin{equation}
+    \dot p = \vu r\vdot\dot{\vb a} + \dot\tau\,\vu r'\vdot\vb a = a\,\dot\alpha\,\vu r\vdot(\vu z\times\vu a) + \dot\tau\,\vu r'\vdot\vb a.
+\end{equation}
+The second-order derivatives, needed for the accelerations, are not written out: the code computes them by \ac{ad}.
+
+\subsection{Forces} \label{sec:model-forces}
+
+We model the wind velocity profile \( \vb w \) using a standard power-law wind shear model \parencite{PetersonHennessey1978}.
+Since the unit vector \( \vu x \) points downwind, the wind field is given by
+\begin{equation}
+    \vb w(z) = w_0 \qty(\frac{z}{z_0})^{1/7} \vu x,
+\end{equation}
+where \( w_0 \) is the reference wind speed at altitude \( z_0 \).
+The altitude of the kite is
+\begin{equation}
+    z = \vb r \vdot \vu z = r(\alpha, \tau) \cos\theta(\tau),
+\end{equation}
+which is positive under the assumption \(\theta_0+\Delta\theta<\pi/2\).
+The apparent wind velocity experienced by the kite is
+\begin{equation}
+    \vb w_a = \vb w(z) - \dot{\vb r}.
+\end{equation}
+The kite is subject to gravity, to the aerodynamic force, to the tension of the lines, and to the reaction of the cone, which enforces the prescribed motion. Gravity is modeled as
+\begin{equation} \label{eq:f_grav}
+    \vb F_g = -\qty(m + \frac{m_\ell}{2}) g \vu z,
+\end{equation}
+where \(m_\ell = n \pi \ell \rho_\ell d_\ell^2 / 4\) is the total mass of the lines, half of which is assumed to be lifted by the kite.
+The mass of the lines only enters the weight, and not the inertia of the kite in~\eqref{eq:newton_kite}.
+This is a modeling choice: the lines are treated as a massless link between the arm and the kite, not as a beam or a cable with its own dynamics, and their mass \(m_\ell\) is small compared with the mass \(m\) of the kite (Table~\ref{tab:params}).
+Adding a third of the mass of the lines to the inertia of the kite at unchanged weight, as for a rigid line turning about the tip of the arm, changes the average power by at most \(\LinesThird\%\) for the initial and optimized designs of Section~\ref{sec:optimization}, and adding all of it by at most \(\LinesAll\%\).
+The aerodynamic model is that of \textcite{Bavoil2024KEEP}.
+With \(\rho_a\) the density of the air, \(S\) the surface area of the kite, and \(C_L\) and \(C_D\) its lift and drag coefficients, the lift and the drag of the kite have magnitude
+\begin{equation}
+    L = \frac12\,\rho_a S C_L\norm{\vb w_a}^2, \qquad D = \frac12\,\rho_a S C_D\norm{\vb w_a}^2.
+\end{equation}
+The coefficients depend on the angle of incidence in reality; we do not model this angle and take them constant.
+We assume that the chord of the kite is aligned with the apparent wind and that its leading edge is orthogonal to the lines, which determines its orientation: with \(\hat{\boldsymbol{\ell}}\) the unit vector \(\boldsymbol{\ell}/\ell\) of the lines, the unit vectors pointing to the back, to the right and to the top of the kite are
+\begin{equation} \label{eq:kite-frame}
+    \vu k_b = \frac{\vb w_a}{\norm{\vb w_a}}, \qquad
+    \vu k_r = \frac{\hat{\boldsymbol{\ell}}\times\vu k_b}{\norm{\hat{\boldsymbol{\ell}}\times\vu k_b}}, \qquad
+    \vu k_t = \vu k_b\times\vu k_r .
+\end{equation}
+The lines are subject to a drag directed along the component \(\vb w_a^\perp = \vb w_a - (\hat{\boldsymbol{\ell}}\vdot\vb w_a)\,\hat{\boldsymbol{\ell}}\) of the apparent wind orthogonal to them (cross-flow principle).
+Assuming an apparent wind proportional to the distance to \(A\), that is, neglecting the true wind and the speed of \(A\) in front of the speed of the kite, the drag of the \(n\) lines, of diameter \(d_\ell\) and drag coefficient \(C_{D,\ell}\), is a load distributed along their length.
+As the lines are a massless link between \(A\) and \(K\), the force that this load transmits to the kite is the one with the same moment about \(A\), one quarter of the drag of a cylinder of length \(\ell\) at the apparent wind of the kite \parencite{vanderVlugt2019RE}, and the aerodynamic resultant on the kite is
+\begin{equation} \label{eq:f_aero}
+    \vb F_a = L\,\vu k_t + D\,\vu k_b + \frac18\,n\,\ell\,d_\ell\,\rho_a C_{D,\ell}\norm{\vb w_a^\perp}\,\vb w_a^\perp.
+\end{equation}
+In all the computations of this paper, \(C_{D,\ell} = 0\): the drag of the lines is lumped into the drag coefficient \(C_D\) of the kite, independently of the length \(\ell\), since the measured drag of a kite includes that of its lines and the two contributions are difficult to separate.
+As the drag of the lines grows linearly with \(\ell\), accounting for it separately penalizes long lines; its effect on the optimum is given in Section~\ref{sec:opt-turns}.
+
+The lines pull the kite toward \(A\): with \(F_\ell\) the tension, the force they exert on the kite is \(\vb F_\ell = -F_\ell\,\hat{\boldsymbol{\ell}}\), and the force they exert on the arm at \(A\) is \(-\vb F_\ell\).
+The arm has moment of inertia \(I\) about \(\Delta\), and the generator exerts on it the resistive torque
+\begin{equation}
+    T(\dot\alpha) = -b\,\dot\alpha, \qquad b>0.
+\end{equation}
+The moment of \(-\vb F_\ell\) about \(\Delta\) is
+\begin{equation} \label{eq:moment_fell}
+    M_\Delta(-\vb F_\ell) = \qty(\vb a\times F_\ell\,\hat{\boldsymbol{\ell}})\vdot\vu z = a F_\ell\,\hat{\boldsymbol{\ell}} \vdot (\vu z \times \vu a),
+\end{equation}
+so that Newton's second law for the arm yields
+\begin{equation} \label{eq:newton_arm}
+    I \ddot\alpha = a F_\ell\,\hat{\boldsymbol{\ell}} \vdot (\vu z \times \vu a) + T(\dot \alpha),
+\end{equation}
+where the tension \(F_\ell\) is an unknown of the problem, determined together with the accelerations: it is the reaction of the lines, which enforce the constraint of constant length \(\norm{\vb r - \vb a} = \ell\).
+The lever arm of the tension is \(a\lambda\), where, as \(\vb a\vdot(\vu z\times\vu a) = 0\),
+\begin{equation} \label{eq:lever-arm}
+    \lambda := \hat{\boldsymbol{\ell}} \vdot (\vu z \times \vu a) = \frac{r}{\ell}\,\vu r\vdot(\vu z\times\vu a) = \frac{r}{\ell}\sin\theta\sin(\phi-\alpha).
+\end{equation}
+The lever arm vanishes exactly on the fold curves \(\alpha = \phi\) and \(\alpha = \phi+\pi\) of \(\Phi\): when the kite reaches an edge \(\Gamma_\pm\) of the band, i.e.\ the spindle torus, the lines and the arm are in the same vertical plane, the lines exert no torque on the arm, and the arm is only braked by the generator, \(I\ddot\alpha = T(\dot\alpha)\).
+Since lines can only pull, physically admissible motions moreover require \(F_\ell\geq0\); this condition is not imposed by the model and must be checked a posteriori.
+
+\subsection{Equations of motion} \label{sec:model-eom}
+
+The prescribed trajectory of the kite is enforced through a frictionless geometric constraint: the reaction \(\vb F_c\) of the cone performs no virtual work along the admissible displacements, which span the tangent plane to \(\mathscr{C}\).
+Equivalently, \(\vb F_c\) is normal to the cone, \(\vb F_c = F_c\,\vu n\) with \(\vu n\) given by \eqref{eq:cone-normal}, that is
+\begin{equation} \label{eq:cone_constraint}
+    \vb F_c \vdot \vu r = 0, \qquad
+    \vb F_c \vdot \vu r' = 0.
+\end{equation}
+The constraint of constant length \(\norm{\vb r - \vb a} = \ell\), on the other hand, is enforced by the lines, through the tension \(F_\ell\).
+The reaction of the cone stands for the steering forces of the kite, which make it follow the eight: in flight, these forces come from the aerodynamic force and cost traction, whereas the model does not charge for them.
+Its size is reported in Section~\ref{sec:opt-turns}: on average, it is \ConeRatioInit\,\% of the aerodynamic force for the initial design, and \ConeRatioOpt\,\% for the optimum.
+Newton's second law for the kite reads
+\begin{equation} \label{eq:newton_kite}
+    m \ddot{\vb r} = \vb F_a + \vb F_g + \vb F_\ell + \vb F_c.
+\end{equation}
+Projecting it onto the tangent plane of the cone, that is, onto \(\vu r\) and \(\vu r'\), eliminates the constraint force by \eqref{eq:cone_constraint}.
+This is d'Alembert's principle for an ideal constraint: for every virtual displacement \(\delta\vb r\) tangent to the cone, the virtual work of the given forces minus the inertia force vanishes, \((\vb F_a + \vb F_g + \vb F_\ell - m\ddot{\vb r})\vdot\delta\vb r = 0\), and the reaction \(\vb F_c\), which does no virtual work, drops out of the equations of motion.
+Since \(\ddot{\vb r}\) is affine in \(\ddq\), these two projections and the equation~\eqref{eq:newton_arm} of the arm form a \(3\times3\) linear system in \((\ddot\alpha, \ddot\tau, F_\ell)\), with coefficients that depend on \(\vq\) only.
+Solving the equation of the arm for the tension, \(F_\ell = (I\ddot\alpha - T(\dot\alpha))/(a\lambda)\), would leave a \(2\times2\) system for \(\ddq\) whose matrix and right-hand side both blow up on the fold curves, where the accelerations would be obtained as \(0/0\).
+We solve it for the acceleration of the arm instead, dividing by \(I>0\):
+\begin{equation} \label{eq:ddalpha}
+    \ddot\alpha = \frac{a\lambda F_\ell + T(\dot\alpha)}{I},
+\end{equation}
+which leaves a \(2\times2\) linear system for the acceleration of the kite and the tension,
+\begin{equation} \label{eq:eom_regular}
+    N(\vq) \mqty(\ddot\tau \\ F_\ell) = \vb h(\vq, \dq),
+\end{equation}
+given in Appendix~\ref{sec:explicit-ddq}, together with its explicit solution.
+The determinant of \(N(\vq)\) is negative on the whole torus \(\mathbf{T}^2\) of configurations, and bounded away from zero.
+Hence the accelerations \(\ddq\) and the tension \(F_\ell\) are analytic functions of \((\vq, \dq)\) wherever the forces are, including on the fold curves.
+The only singularities of the model are aerodynamic: a vanishing apparent wind, \(\vb w_a = 0\), and an apparent wind parallel to the lines, where the frame~\eqref{eq:kite-frame} of the kite is undefined.
+% (z > 0 is guaranteed by theta0 + Dtheta < pi/2, see the wind model above.)
+
+The state of the dynamical system is \(\vb x = (\vq, \dq) = (\alpha, \tau, \dot \alpha, \dot \tau) \in \mathbf{T}^2\times\R^2\), and the evolution function \(f\) is defined by
+\begin{equation}
+    f(\vb x) = f(\vq, \dq) = (\dq, \ddq),
+\end{equation}
+where \(\ddq\) is given by \eqref{eq:ddalpha} and~\eqref{eq:eom_regular}.
+The system is symmetric through the map
+\begin{equation} \label{eq:symmetry}
+    \sigma: (\alpha, \tau, \dot \alpha, \dot \tau) \mapsto (-\alpha, \tau + \pi, -\dot \alpha, \dot \tau).
+\end{equation}
+Geometrically, \(\sigma\) is induced by the reflection through the vertical plane \((O,\vu x,\vu z)\) that contains the wind: this reflection maps \(\vu a(\alpha)\) to \(\vu a(-\alpha)\) and \(\vu r(\tau)\) to \(\vu r(\tau+\pi)\), since \(\theta(\tau+\pi) = \theta(\tau)\) and \(\phi(\tau+\pi) = -\phi(\tau)\), and it leaves the circle \(\mathscr{A}\), the eight \(\mathscr{E}\), the cone \(\mathscr{C}\), the spindle torus \(\mathscr{T}\) and the wind field invariant.
+The mechanical power extracted by the generator is
+\begin{equation}
+    \dot W(t)
+    = -\dot\alpha\,T(\dot\alpha)
+    = b\dot\alpha^2\geq0,
+\end{equation}
+where \(W(0)=0\). The average power of a solution spanning \([0, t_f]\) is
+\begin{equation}
+    \bar P=\frac{W_f}{t_f},
+\end{equation}
+where \(W_f=W(t_f)\) is the total extracted work.
+The parameters of the model are gathered in Table~\ref{tab:params}, with the values used in the rest of the paper.
+
+\input{tables/table1}
+% web-code: src/analysis.jl#setup_analysis src/analysis.jl#param_table src/analysis.jl#table1

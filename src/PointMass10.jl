@@ -105,7 +105,7 @@ function Faero_func(q, dq, p)
 
     lift_k = 1 // 2 * p.S * p.ρ_a * norm(app_wind)^2 * p.C_L
     drag_k = lift_k * p.C_D / p.C_L
-    drag_l = 1 // 6 * NB_LINES * p.ρ_a * p.d_l * p.C_D_l * p.l * norm(app_wind_perp_to_lines)^2
+    drag_l = 1 // 8 * NB_LINES * p.ρ_a * p.d_l * p.C_D_l * p.l * norm(app_wind_perp_to_lines)^2
     Faero_on_kite = -drag_k * xw - lift_k * zw
     Faero_on_lines = drag_l .* ew
     return Faero_on_kite + Faero_on_lines
