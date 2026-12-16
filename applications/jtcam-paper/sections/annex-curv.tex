@@ -1,13 +1,13 @@
 \section{Curvature of the kite trajectory: proofs} \label{app:curv}
 
-We use the notation of Section~\ref{sec:opt-curvature}: a prime denotes a derivative with respect to \(\tau\), and the subscript \(s\) a derivative with respect to the arclength of the eight, with unit tangent \(\vu t = \vu r_s\) and normal \(\vu n = \vu r\times\vu t\), so that \(\vu t_s = -\vu r + \kappa_g\vu n\).
-The geodesic curvature \(\kappa_g = \det(\vu r,\vu r',\vu r'')/v^3\) of the eight satisfies
+We use the notation of Section~\ref{sec:opt-curvature}: a prime denotes a derivative with respect to \(\tau\), and the subscript \(s\) a derivative with respect to the arclength of the eight, with unit tangent \(\vu t := \vu r_s\) and normal \(\vu n := \vu r\times\vu t\), so that \(\vu t_s = -\vu r + \kappa_g\vu n\).
+The geodesic curvature \(\kappa_g := \det(\vu r,\vu r',\vu r'')/v^3\) of the eight satisfies
 \begin{equation}
     v^3\kappa_g = \sin\theta\,(\theta'\phi'' - \theta''\phi') + \cos\theta\,\phi'\,(2\theta'^2 + \sin^2\theta\,\phi'^2),
 \end{equation}
 which, with~\eqref{eq:traject_Model_Deriv} and \(4\cos^2\tau - \cos2\tau = 2+\cos2\tau\), gives~\eqref{eq:curv-kg}, and the value at \(\tau=\pi/2\), where \(v = 2\Delta\theta\).
 If \(\theta_0\ne\pi/2\), it takes opposite signs at \(\tau=0\) and \(\tau=\pi\), hence vanishes on each lobe, and the minimum of \(\kappa = \sqrt{1+\kappa_g^2}/\ell\) for \(a=0\) is \(1/\ell\).
-Parameterize the cone by \(X(r,s) = r\,\vu r(s)\).
+Parameterize the cone by \(X(r,s) := r\,\vu r(s)\).
 Then \(X_r = \vu r\), \(X_s = r\,\vu t\), \(X_{rr} = 0\), \(X_{rs} = \vu t\) and \(X_{ss} = r\,(-\vu r+\kappa_g\vu n)\), so that the fundamental forms are
 \begin{equation}
     \mathrm{I} = \dd r^2 + r^2\dd s^2, \qquad \mathrm{II} = r\,\kappa_g\,\dd s^2.
@@ -20,16 +20,16 @@ For the trajectory \(s\mapsto(r(s),s)\), the normal curvature is \(\mathrm{II}/\
 \end{equation}
 With \(r_s = r\,u_s\) and \(r_{ss} = r\,(u_{ss}+u_s^2)\), this is~\eqref{eq:curv-formula}.
 
-For the upper bound~\eqref{eq:curv-bound}, let \(\mathscr J = [\theta_{0-}-\Delta\theta_+,\,\theta_{0+}+\Delta\theta_+]\subset(0,\pi)\), let \(s_-\) and \(s_+\) be the minimum and the maximum of \(\sin\) on \(\mathscr J\), \(c_+\) the maximum of \(\abs{\cos}\), \(\varpi = s_-\Delta\phi_-\) and \(\hat\eta = a/\sqrt{\ell_-^2-a^2}\).
+For the upper bound~\eqref{eq:curv-bound}, let \(\mathscr J := [\theta_{0-}-\Delta\theta_+,\,\theta_{0+}+\Delta\theta_+]\subset(0,\pi)\), let \(s_-\) and \(s_+\) be the minimum and the maximum of \(\sin\) on \(\mathscr J\), \(c_+\) the maximum of \(\abs{\cos}\), \(\varpi := s_-\Delta\phi_-\) and \(\hat\eta := a/\sqrt{\ell_-^2-a^2}\).
 The constants are
 \begin{equation} \label{eq:curv-constants}
 \begin{split}
-    &v_* = 2\Delta\theta_- \ \text{ if } \varpi\ge4\Delta\theta_-, \qquad
-    v_* = \varpi\sqrt{\frac12 - \frac{\varpi^2}{64\,\Delta\theta_-^2}} \ \text{ otherwise}, \\
-    &\bar\kappa_g = \frac{2\sqrt2\,s_+\,\Delta\theta_+\Delta\phi_+}{v_*^3} + \frac{2c_+}{s_-}, \qquad
-    U = \hat\eta\,\frac{\Upsilon_2 + \hat\eta^2\,\Upsilon_1^2}{v_*^2} + \hat\eta\,\frac{\Upsilon_1V_1}{v_*^3}, \\
-    &\Upsilon_1 = 2\Delta\theta_+ + \Delta\phi_+ + A_1, \qquad \Upsilon_2 = \Upsilon_1^2 + 4\Delta\theta_+ + \Delta\phi_+ + A_2, \\
-    &V_1 = 4\Delta\theta_+ + \Delta\phi_+ + \tfrac12\Delta\phi_+^2 + 4\Delta\theta_+\Delta\phi_+.
+    &v_* := 2\Delta\theta_- \ \text{ if } \varpi\ge4\Delta\theta_-, \qquad
+    v_* := \varpi\sqrt{\frac12 - \frac{\varpi^2}{64\,\Delta\theta_-^2}} \ \text{ otherwise}, \\
+    &\bar\kappa_g := \frac{2\sqrt2\,s_+\,\Delta\theta_+\Delta\phi_+}{v_*^3} + \frac{2c_+}{s_-}, \qquad
+    U := \hat\eta\,\frac{\Upsilon_2 + \hat\eta^2\,\Upsilon_1^2}{v_*^2} + \hat\eta\,\frac{\Upsilon_1V_1}{v_*^3}, \\
+    &\Upsilon_1 := 2\Delta\theta_+ + \Delta\phi_+ + A_1, \qquad \Upsilon_2 := \Upsilon_1^2 + 4\Delta\theta_+ + \Delta\phi_+ + A_2, \\
+    &V_1 := 4\Delta\theta_+ + \Delta\phi_+ + \tfrac12\Delta\phi_+^2 + 4\Delta\theta_+\Delta\phi_+.
 \end{split}
 \end{equation}
 The proof has four steps.
@@ -37,7 +37,7 @@ First, \(v\ge v_*\): with \(x = \cos^2\tau\), \(v^2 \ge 4\Delta\theta_-^2(2x-1)^
 Second, \(\abs{\kappa_g}\le\bar\kappa_g\): in~\eqref{eq:curv-kg}, \(\abs{\sin\tau}(2+\cos2\tau)\le\sqrt2\), the last bracket is at most \(2v^2\), and \(v\ge s_-\Delta\phi\,\abs{\cos\tau}\).
 Third, by~\eqref{eq:curv-formula}, and since \(u_s^2\ge0\), \(r\kappa\le\sqrt{\kappa_g^2+(1+\abs{u_{ss}})^2}\), where \(r\ge\ell_--a\).
 Fourth, \(\abs{u_{ss}}\le U\).
-Indeed, write \(p = a\chi\) in~\eqref{eq:radial-quadratic}, with \(\chi = \sin\theta\cos(\phi-\alpha)\).
+Indeed, write \(p = a\chi\) in~\eqref{eq:radial-quadratic}, with \(\chi := \sin\theta\cos(\phi-\alpha)\).
 The bounds on \(\theta'\), \(\theta''\), \(\phi'\), \(\phi''\), \(\alpha'\) and \(\alpha''\) give \(\abs{\chi'}\le\Upsilon_1\) and \(\abs{\chi''}\le\Upsilon_2\).
 By~\eqref{eq:radial}, \(\dv*{u}{p} = 1/R\) and \(\dv*[2]{u}{p} = -p/R^3\) with \(R\ge\sqrt{\ell_-^2-a^2}\), hence \(\abs{u'}\le\hat\eta\Upsilon_1\) and \(\abs{u''}\le\hat\eta\Upsilon_2+\hat\eta^3\Upsilon_1^2\).
 As \(\abs{v'} = \abs{\vu t\vdot\vu r''}\le V_1\) and \(u_{ss} = u''/v^2 - u'v'/v^3\), the bound follows.

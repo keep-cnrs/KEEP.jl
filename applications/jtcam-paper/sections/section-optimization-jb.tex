@@ -6,13 +6,14 @@ We now fix the environment, mainly the reference wind speed \(w_0\), and maximiz
 
 \subsection{Optimizing for maximum average power} \label{sec:opt-power}
 
+\paragraph{Formulation.}
 To assess the quality of a set of parameters, we measure the total work done by the generator, i.e.\ the amount of energy extracted from the system.
 We obtain this information by augmenting the state with the work \(W\) done since the start of the simulation, whose time derivative is the instantaneous power, namely the product of (the opposite of) the torque and the arm angular velocity:
 \begin{equation} \label{eq:work}
     W(0) = 0, \qquad
     \dot W = P = - \dot \alpha \, T(\dot \alpha) = b \, \dot \alpha^2 \geq 0.
 \end{equation}
-The work is integrated concurrently with \(\vb x = (\alpha, \tau, \dot \alpha, \dot \tau)\), using the same numerical scheme, and we denote the augmented state \(\tilde{\vb x} = (\vb x, W)\).
+The work is integrated concurrently with \(\vb x = (\alpha, \tau, \dot \alpha, \dot \tau)\), using the same numerical scheme, and we denote the augmented state \(\tilde{\vb x} := (\vb x, W)\).
 The average power over a periodic orbit of period \(t_f\) is then
 \begin{equation}
     \bar P = W_f / t_f, \qquad W_f = W(t_f).
@@ -23,12 +24,10 @@ Without loss of generality, we fix the phase by imposing \(\tau(0) = 0\), so tha
 The sign determines the direction of travel of the kite: it rises either on the sides of the eight (\(\tau(t_f) = +2\pi\)) or in its center (\(\tau(t_f) = -2\pi\)).
 We choose the former, because of the way the kite enters the eight.
 At launch, the kite is at the zenith and its lines are parallel.
-To fly down on the sides of the eight and up in its center, it would have to turn by more than \(270^\circ\) from this position, and the lines would twist around each other.
-At \(180^\circ\), the lines on the left and on the right already touch, and the quadrilateral formed by their four end points has the shape of an hourglass.
-Beyond this angle, they rub against each other.
+To fly down on the sides of the eight and up in its center, it would have to turn by more than \(270^\circ\) from this position, whereas the lines already touch at \(180^\circ\) and rub against each other beyond this angle.
 Flying up on the sides and down in the center avoids this twist.
 
-We optimize the line length \(\ell\), the arm inertia \(I\), the braking coefficient \(b\) of the generator and the half-width \(\Delta\phi\) of the eight, and denote by \(\Theta = (\ell, I, b, \Delta\phi)\) the vector of design parameters; the half-height \(\Delta\theta = \DthetaFixed^\circ\) of the eight is held fixed.
+We optimize the line length \(\ell\), the arm inertia \(I\), the braking coefficient \(b\) of the generator and the half-width \(\Delta\phi\) of the eight, and denote by \(\Theta := (\ell, I, b, \Delta\phi)\) the vector of design parameters; the half-height \(\Delta\theta = \DthetaFixed^\circ\) of the eight is held fixed.
 The optimization problem solved by the code reads
 \begin{equation} \label{eq:opt-problem}
 \bar P \underset{\substack{\alpha_0, \dot{\alpha}_0, \dot{\tau}_0 \\ t_f, \bar P \\ \Theta}}{\longrightarrow} \max
@@ -43,8 +42,11 @@ subject to the constraints
 \end{equation}
 where the components of \(\tilde{\vb x}(t_f, \Theta)\) are obtained by integrating the \ac{ivp} from \(\tilde{\vb x}_0 = (\alpha_0, 0, \dot \alpha_0, \dot \tau_0, 0)\) with parameters \(\Theta\).
 These constraints impose that the orbit is periodic, not that it is attracting: the feasible set also contains unstable periodic orbits, and the stability of the optimum is checked a posteriori, by its Floquet multipliers and by the equality of its power with that of the cycle obtained by settling at the same design.
-The average power \(\bar P\) is itself an unknown, and the last constraint, which equates the work \(W(t_f)\) and \(\bar P t_f\), makes it the average power over the period \(t_f\).
-This formulation is chosen for its cost: with \(\bar P\) as an additional unknown, the objective is trivial (linear, with a constant gradient), and evaluating it requires no integration of the dynamics; the work \(W\) is integrated together with the state, so that the single integration over \([0, t_f]\) that evaluates the constraints of the periodic orbit also gives \(W(t_f)\). Maximizing \(W(t_f)/t_f\) directly would instead make the objective, and its derivatives, depend on a separate integration that more or less repeats the one already done for the constraints.
+The average power \(\bar P\) is itself an unknown, which the last constraint makes equal to \(W(t_f)/t_f\).
+The objective is then linear and requires no integration of its own, since the single integration over \([0, t_f]\) that evaluates the periodicity constraints also gives \(W(t_f)\).
+In the search for parameters that provide more power, the solver thus also determines the corresponding initial condition lying on the periodic orbit.
+
+\paragraph{Bounds on the parameters.}
 The problem is solved in dimensionless variables, with box constraints on \(\Theta\) (Table~\ref{tab:opt_descr}) and wide bounds on the other unknowns (\(\abs{\alpha_0} \le \pi\); \(\dot\alpha_0\), \(\dot\tau_0\), \(t_f\) and \(\bar P\) bounded, the last three positive), which only exclude degenerate solutions.
 The box on \(\Theta\) excludes designs that clearly cannot be built or flown.
 With lines shorter than \SI{15}{\meter}, the kite would fly too close to the ground, and very long lines would require too large an operating area.
@@ -54,8 +56,8 @@ The coefficient \(b\) is set electronically by the control of the generator, whi
 An eight with a half-width \(\Delta\phi\) below \(10^\circ\) would be too compact for the kite to follow, and beyond \(90^\circ\) the kite would have to fly against the wind.
 The optimum lies strictly inside the box, as long as the drag of the lines is lumped into that of the kite (see Section~\ref{sec:opt-turns} otherwise).
 % bounds: src/Optimization.jl (MIN_TF, MAX_TF, MIN_POWER, MAX_POWER, MIN_ALPHA, ..., MAX_ABS_D_TAU); box on Theta: src/optimization.jl (L_BOUNDS, I_BOUNDS, B_BOUNDS, DPHI_BOUNDS)
-In the search for parameters that provide more power, the solver thus also determines the corresponding initial condition lying on the periodic orbit.
 
+\paragraph{Numerical method.}
 We reuse the limit cycles of Section~\ref{sec:analysis-cycles} to provide the solver with an initial guess that satisfies the constraints.
 The initial parameters \(\Theta_0\) are those of Table~\ref{tab:params}, with a braking coefficient that satisfies \(b = I\omega\).
 For \(\Theta_0\), we compute the limit cycle by settling and Newton's method, from the state \((\alpha, \tau, \dot\alpha, \dot\tau) = (0, 0, 0, \SI{\DtauInit}{\radian\per\second})\), with the arm downwind and the kite at the center of the eight, rather than from an equilibrium (both lead to the same cycle), and we extract from it \(\alpha_0, \dot \alpha_0, \dot \tau_0, t_f\) and \(\bar P\); this results in a feasible point.
@@ -64,20 +66,24 @@ The problem is modeled with ADNLPModels.jl \parencite{soaressiqueira2026adnlpmod
 It is solved by the interior point method implemented in Ipopt \parencite{WachterBiegler2006} (tolerance \(\IpoptTol\)), called through NLPModelsIpopt.jl, with linear solver MUMPS \parencite{amestoy2001mumps}.
 The \ac{ivp} appearing in the nonlinear constraints is solved at tolerance \(\IvpTol\) with Vern9, Verner's Runge--Kutta 9(8) method \parencite{Verner2010} from DifferentialEquations.jl \parencite{rackauckas2017differentialequations}.
 The tables, figures and numbers of this section are obtained from limit cycles recomputed from the optimal parameters, by settling and Newton's method (Section~\ref{sec:analysis-cycles}), with integration tolerance \(\PostTol\).
-The parameters and their bounds are described in Table~\ref{tab:opt_descr}, while the result of the optimization is presented in Table~\ref{tab:opt_results}.
+The pipeline stops if Ipopt does not reach its tolerance, or if the power of its periodic orbit differs from that of the recomputed cycle.
+
+\paragraph{Results.}
+The result of the optimization is presented in Table~\ref{tab:opt_results}.
 Ipopt solves the problem in \IpoptIter{} iterations; as for any interior point method, the solution is a local optimum, and the solve depends on its start.
 In a multi-start from \MultiStartCount{} designs spread over the box (the initial guess, and designs with shorter or longer lines, a lighter or heavier arm, a narrower or wider eight), \MultiStartText.
 The optimum of Table~\ref{tab:opt_results} is thus the best first-order point found, and the sweeps below start each solve from a neighboring optimum rather than from a fixed design.
-The pipeline stops if Ipopt does not reach its tolerance, or if the power of its periodic orbit differs from that of the cycle recomputed at the optimum by settling and Newton's method (Section~\ref{sec:analysis-cycles}).
 Figure~\ref{fig:opt-landscape} shows the average power along one-dimensional slices through the optimum, each parameter varying while the others are held.
 The optimized cycle remains attracting, but less strongly: the largest modulus of its non-trivial Floquet multipliers is \(\FloquetOpt\), against \(\FloquetInit\) for the initial guess.
+
 We show the limit cycles before and after optimization in Figure~\ref{fig:time_series}: the period goes from \SI{\PeriodInit}{\second} to \SI{\PeriodOpt}{\second}, and the average power from \SI{\PowerInit}{\kilo\watt} to \SI{\PowerOpt}{\kilo\watt} (\(+\PowerGain\%\)).
 These are total powers for the kite of surface area \(S = \SI{\KiteArea}{\square\meter}\), that is \SI{\PowerInitArea}{\kilo\watt\per\square\meter} and \SI{\PowerOptArea}{\kilo\watt\per\square\meter} per unit of surface area.
 For the same kite, the estimate of Section~\ref{sec:1D-PTO} gives \SI{\PtoKitePower}{\kilo\watt}, that is \SI{\PtoPowerArea}{\kilo\watt\per\square\meter}: \(\PtoRatio\) times the power of the initial design and \(\PtoRatioOpt\) times that of the optimum.
-The decoupled model, although very simple, thus gives the order of magnitude of the \ac{pto}, which is all that is expected from it; the full four-dimensional model is the one that is optimized, and the value of the estimate is not a reference for the optimum.
-A realistic reference is the bound~\eqref{eq:energy-bound} given by the balance of energy, about \SI{\EnergyBound}{\kilo\watt} for the initial design and \SI{\EnergyBoundOpt}{\kilo\watt} for the optimum, whose lines are shorter: the full model satisfies it, and the optimum reaches about half of it.
+The one-way coupled model, although very simple, thus gives the order of magnitude of the \ac{pto}, which is all that is expected from it; the full four-dimensional model is the one that is optimized, and the value of the estimate is not a reference for the optimum.
+A realistic reference is the bound~\eqref{eq:energy-bound} given by the energy balance, about \SI{\EnergyBound}{\kilo\watt} for the initial design and \SI{\EnergyBoundOpt}{\kilo\watt} for the optimum, whose lines are shorter: the full model satisfies it, and the optimum reaches about half of it.
 The estimate is larger since it neglects the reaction of the arm on the kite, since it gives the kite, over the whole lap, its speed \(V_k = \SI{\PtoVk}{\meter\per\second}\) at the center of the eight, whereas the mean speed along the cycle of the initial design is \SI{\LcSpeedPlus}{\meter\per\second} (Section~\ref{sec:analysis-cycles}), and since it holds the tension at its maximum \(T_{\max}\), whereas the tension and the lever arm \(a\lambda\) of the lines vary along the cycle.
 In particular, the design that is optimal for the estimate, with the lightest arm, is not optimal for the full model, in which it only produces \SI{\PtoFullPower}{\kilo\watt}, and the inertia of the optimum is well above its lower bound.
+
 The power depends strongly on the glide ratio \(G = \GlideRef\) of the kite: with \(G = \GlideLow\), that is with a larger drag coefficient at the same lift coefficient, the optimization solved again gives \SI{\PowerOptGlideLow}{\kilo\watt}, \(\PowerGlideLoss\%\) less, while the estimate drops to \SI{\PtoKitePowerGlideLow}{\kilo\watt} and the bound~\eqref{eq:energy-bound} to about \SI{\EnergyBoundGlideLow}{\kilo\watt}.
 
 \input{tables/table2}
@@ -174,11 +180,11 @@ We therefore compute the curvature \(\kappa\) of this curve and bound it; the pr
 The computation relies on the fact that the trajectory is a curve traced on a surface, the figure-eight cone \(\mathscr C\) of Section~\ref{sec:model-geometry}, that is the cone with vertex \(O\) generated by the eight curve \(\mathscr E\) of \(\mathbf{S}^2\).
 Its curvature thus splits into a normal and a geodesic part, \(\kappa^2 = \kappa_n^2 + (\kappa_g^{\mathscr C})^2\), the former due to the bending of the cone, and the latter being the curvature of the trajectory within the cone, equal to \(1/\ell\) without arm and modified by the variation of the distance \(r\) along the cycle otherwise.
 Both are explicit, because the cone is developable: it is flat along its generators, its curvature across them is that of the eight divided by \(r\), and \(\kappa_g^{\mathscr C}\) is the curvature of the plane curve obtained by unrolling the cone.
-More precisely, let \(v = \norm{\vu r'}\) be the speed along the eight, \(s\) its arclength, which we use as a subscript to denote the derivative \(f_s = f'/v\), and \(\kappa_g\) the geodesic curvature of the eight on the sphere,
+More precisely, let \(v = \norm{\vu r'}\) be the speed along the eight, \(s\) its arclength, which we use as a subscript to denote the derivative \(f_s := f'/v\), and \(\kappa_g\) the geodesic curvature of the eight on the sphere,
 \begin{equation} \label{eq:curv-kg}
     \kappa_g = \frac{2\Delta\theta\Delta\phi\sin\theta\,\sin\tau\,(2+\cos2\tau) + \Delta\phi\cos\theta\cos\tau\,\bigl(8\Delta\theta^2\cos^22\tau + \Delta\phi^2\sin^2\theta\cos^2\tau\bigr)}{v^3}\cdot
 \end{equation}
-With \(u = \ln r\), the two parts of the curvature are
+With \(u := \ln r\), the two parts of the curvature are
 \begin{equation} \label{eq:curv-formula}
     \kappa_n = \frac{\kappa_g}{r\,(1+u_s^2)}, \qquad
     \kappa_g^{\mathscr C} = \frac{1+u_s^2-u_{ss}}{r\,(1+u_s^2)^{3/2}}\cdot

@@ -30,7 +30,7 @@
 
 \author[1]{\orcid{0009-0009-7987-1573}Antonin Bavoil}
 \author[1]{Jean-Baptiste Caillau}
-\author[2]{Lamberto dell'Elce}
+\author[2]{Lamberto Dell'Elce}
 \author[3]{Alain Nême}
 \runningauthor{Antonin Bavoil et al.}
 
@@ -55,8 +55,8 @@
 
 \begin{abstract}
 KEEP (Kite Electrical Energy Production) is an airborne wind energy device in which a soft kite, flying figure-eights downwind, pulls by its lines on the tip of a rigid arm that rocks about a vertical axis and drives a generator.
-We derive a low-fidelity model of this device, in which the kite is a point mass constrained to a prescribed figure-eight cone and the lines are rigid; it reduces to a smooth system of ordinary differential equations with four states.
-A decoupled model gives the order of magnitude of the power in closed form, and the balance of energy of the full model bounds it from above.
+We develop a low-fidelity model of this device, in which the kite is a point mass constrained to a prescribed figure-eight cone and the lines are rigid; it reduces to a smooth system of ordinary differential equations with four states.
+A simplified model with one-way coupling, in which the kite drives the arm but the arm does not act on the kite, gives the order of magnitude of the power in closed form, and the energy balance of the full model bounds it from above.
 The dynamics has unstable equilibria and two attracting limit cycles, one for each direction of travel of the kite.
 The line length, the inertia of the arm, the braking coefficient of the generator and the width of the figure-eight are then optimized for the average power by single shooting.
 At a wind speed of \SI{\WindRef}{\meter\per\second}, for a kite of \SI{\KiteArea}{\square\meter} with a glide ratio of \GlideRef, the optimum produces \(\PowerGain\%\) more power than the initial design, but relies on turns that are sharper than a kite can fly; a design with gentle turns keeps most of this gain (\(+\DphiRecGain\%\)), and the power depends strongly on the glide ratio.
@@ -78,6 +78,10 @@ All the results are reproducible with the open-source Julia package KEEP.jl.
 
 \section*{Acknowledgments}
 The authors warmly thank Christian Jochum and Jean-Baptiste Leroux for many fruitful discussions.
+
+\section*{Use of AI tools}
+AI models from Anthropic (Claude) were used to derive and check the detailed computations of the length \(L_8\) of the eight (Appendix~\ref{app8}) and of the curvature of the trajectory (Appendix~\ref{app:curv}), to review the whole paper and the code that produces its results, and to assist in revising the text and in writing this code.
+The authors have checked the resulting material and take full responsibility for the content of the paper.
 
 \printbibliography
 
