@@ -151,9 +151,6 @@ For the parameters of Table~\ref{tab:params}, it is about \SI{\EnergyBound}{\kil
 The estimate of Table~\ref{tab:pto} is about twice as large: it has the right order of magnitude, but the bound is the realistic limit of the power that the device can produce.
 % src/optimization.jl, energy_bound
 
-\paragraph{Summary of the section.}
-For a given inertia of the arm, the decoupled model gives the optimal braking coefficient in closed form (Section~\ref{sec:PTO-braking}): \(b = I\omega\) if the arm is heavy enough to stay within \(\pm\pi/2\) of the downwind direction, that is if \(\varepsilon \ge 1/\sqrt2\), and otherwise the smallest \(b\) for which the arm swings by exactly \(\pi/2\).
-In both cases the optimal power decreases with the inertia, so that the best arm is the lightest one, \(I = I_{\min} = \SI{\PtoIMin}{\kilogram\meter\squared}\), set by the strength of the arm and by the generator (Section~\ref{sec:PTO-optimum}).
-There, \(\varepsilon = \PtoEps\), the amplitude constraint is active, and the estimate of the \ac{pto} is \SI{\PtoPowerArea}{\kilo\watt\per\square\meter}, that is \SI{\PtoKitePower}{\kilo\watt} for the kite of \SI{\KiteArea}{\square\meter}; it varies almost linearly with the glide ratio, the length of the arm and the wind speed, and it ignores the inertia of the kite and the reaction of the arm on the kite.
-The balance of energy of the full model bounds the power by about \SI{\EnergyBound}{\kilo\watt} for the same parameters (Section~\ref{sec:PTO-bound}).
-The estimate, about twice this bound, gives the order of magnitude of the \ac{pto}, and the bound is its realistic limit; both serve as checks of the full model in Section~\ref{sec:optimization}.
+Two conclusions emerge from this simplified analysis.
+The arm should be as light as its strength and the generator allow, here \(I_{\min} = \SI{\PtoIMin}{\kilogram\meter\squared}\), and the generator should brake just enough to keep the swing of the arm within \(\pm\pi/2\) of the downwind direction.
+The power then grows with the glide ratio of the kite, the length of the arm and the wind speed, but its level has to be computed with the full model, which accounts for the inertia of the kite and for the reaction of the arm, and which cannot exceed~\eqref{eq:energy-bound}; this is the purpose of Section~\ref{sec:optimization}.
