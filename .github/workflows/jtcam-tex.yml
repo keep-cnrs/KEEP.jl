@@ -65,7 +65,7 @@ jobs:
     outputs:
       keep: ${{ steps.diff.outputs.keep }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - id: diff
@@ -90,11 +90,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 240
     steps:
-      - uses: actions/checkout@v4
-      - uses: julia-actions/setup-julia@v2
+      - uses: actions/checkout@v7
+      - uses: julia-actions/setup-julia@v3
         with:
           version: '1.13.4'  # same as applications/jtcam-paper/Manifest.toml
-      - uses: julia-actions/cache@v2
+      - uses: julia-actions/cache@v3
       - name: System packages (latex + dvipng for the math labels of the Plots figures, Libertine font)
         run: |
           sudo apt-get update
@@ -105,7 +105,7 @@ jobs:
         env:
           GKSwstype: '100'
         run: julia --project=. main.jl ${{ (github.event_name == 'workflow_dispatch' && inputs.fast) && '--fast' || '' }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: jtcam-tex-figs-tables
           path: |
@@ -123,11 +123,11 @@ jobs:
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Use the regenerated figures and tables
         if: needs.figures.result != 'skipped'
         continue-on-error: true  # figures failed before the upload: compile the committed ones
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: jtcam-tex-figs-tables
           path: applications/jtcam-paper
@@ -149,7 +149,7 @@ jobs:
       - name: Work-in-progress markers (report only, never fails)
         if: always()
         run: ./markers.sh --markdown >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: jtcam-tex-pdf
@@ -175,16 +175,16 @@ jobs:
         if: inputs.web == 'deploy' && inputs.fast
         working-directory: .
         run: echo "::error::web=deploy needs fast=false"; exit 1
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Use the regenerated figures and tables
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: jtcam-tex-figs-tables
           path: applications/jtcam-paper
-      - uses: julia-actions/setup-julia@v2
+      - uses: julia-actions/setup-julia@v3
         with:
           version: '1.13.4'
-      - uses: julia-actions/cache@v2
+      - uses: julia-actions/cache@v3
       - name: Check the regenerated tables against the committed ones
         if: env.DEPLOY == 'true' && inputs.check
         run: julia web/check_results.jl
@@ -202,7 +202,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           JTCAM_WEB_DEVBRANCH: ${{ github.ref_name }}
         run: julia --project=web web/make.jl ${{ env.DEPLOY == 'true' && '--deploy' || '' }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: jtcam-tex-web
           path: applications/jtcam-paper/web/build
