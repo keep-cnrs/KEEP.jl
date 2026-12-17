@@ -113,6 +113,9 @@ const GUIDES = (; ymin=0.9, line=(; c=:black, lw=5, alpha=0.3),
 
 # Parameter names, units and scales from the stored value to the displayed one: an angle
 # is shown in degrees, and b in N m s/rad, the unit of the formulas.
+# Descriptions of the design parameters, for the table of their bounds
+const DESCR = Dict(:l => "Line length", :I => "Arm inertia", :b => "Arm braking coefficient",
+    :Δφ => "Azimuthal half-width of the eight")
 const TEX = Dict(:l => (raw"$\ell$", raw"\si{\meter}", identity),
     :I => (raw"$I$", raw"\si{\kilogram\meter\squared}", identity),
     :b => (raw"$b$", raw"\si{\newton\meter\second\per\radian}", identity),
@@ -679,7 +682,7 @@ function latex_tables(p_init, p_opt, lower, upper)
     ]
 
     num(x) = f"{x:.1f}"
-    bounds_rows = [f"    {v.sym} ({v.unit}) & {num(v.low)} & {num(v.up)} \\\\ " for v in data]
+    bounds_rows = ["    $(v.sym) & $(DESCR[k]) & $(num(v.low)) & $(num(v.up)) & $(v.unit) \\\\ " for (k, v) in zip(SYMS, data)]
     results_rows = [f"    {v.sym} ({v.unit}) & {v.guess:.1f} & {v.sol:.1f} \\\\ " for v in data]
     push!(results_rows, raw"    \midrule")
     push!(results_rows, f"    Average power (\\si{{\\kilo\\watt}}) & {s0.P / 1000:.2f} & {s1.P / 1000:.2f} \\\\ ")
@@ -702,9 +705,9 @@ function latex_tables(p_init, p_opt, lower, upper)
         raw"\caption{Design parameters \(\Theta = (\ell, I, b, \Delta\phi)\) of the optimization of Section~\ref{sec:opt-power} and their box constraints. " *
             raw"The half-height of the eight is held fixed, \(\Delta\theta = \SI{" * string(round(rad2deg(p_init.Δθ); digits=2)) * raw"}{\degree}\), as are the other parameters of Table~\ref{tab:params}. " *
             raw"The bounds exclude designs that clearly cannot be built or flown, for the reasons given in the text; those of \(I\) and \(b\) come from the size of the arm and from a commercial generator. Without drag of the lines, the optimum is interior (Table~\ref{tab:opt_results}).}",
-        raw"\begin{tabular}{l S S}",
+        raw"\begin{tabular}{l l r r l}",
         raw"    \toprule",
-        "    {Symbol (unit)} & {Lower bound} & {Upper bound} \\\\",
+        "    {Symbol} & {Description} & {Lower bound} & {Upper bound} & {Unit} \\\\",
         raw"    \midrule",
         bounds_rows...,
         raw"    \bottomrule",
@@ -823,39 +826,39 @@ end
 
 #region pto_design
 """
-Average power `b C² / (2 (I²ω² + b²))` of the decoupled model (eq:power_PTO)."""
+Average power `b C² / (2 (I²ω² + b²))` of the one-way coupled model (eq:power_PTO)."""
 pto_power(I, b; C, ω) = b * C^2 / (2 * (I^2 * ω^2 + b^2))
 
-"Amplitude of the arm angle in the decoupled model."
+"Amplitude of the arm angle in the one-way coupled model."
 pto_amplitude(I, b; C, ω) = C / (ω * sqrt(I^2 * ω^2 + b^2))
 
 """
-Inertia `2C/(πω²)` at which the arm swings by π/2 with no braking at all; the parameter
+Critical inertia `I_c = 2C/(πω²)`, at which the arm swings by π/2 with no braking at all; the parameter
 `ε` of the text is the ratio of the inertia to this one."""
 pto_iref(; C, ω) = 2C / (π * ω^2)
 
 """
 Best braking coefficient for a given inertia when the amplitude constraint |α| ≤ π/2 is
-inactive: `b = Iω`. Admissible if and only if `I ≥ √2 C/(πω²)`, i.e. `ε ≥ 1/√2`."""
+inactive (case B): `b = Iω`. Admissible if and only if `I ≥ I_c/√2`, i.e. `ε ≥ 1/√2`."""
 pto_optimum_inactive(I; C, ω) = (; I, b=I * ω, P=C^2 / (4I * ω), active=false)
 
 """
 Best braking coefficient for a given inertia when the amplitude constraint is active
-(`ε ≤ 1/√2`): the amplitude is π/2, which gives `b = 2C/(πω) √(1 - ε²)`."""
+(case A, `ε ≤ 1/√2`): the amplitude is π/2, which gives `b = I_c ω √(1 - ε²)`."""
 function pto_optimum_active(I; C, ω)
     s = sqrt(1 - (I / pto_iref(; C, ω))^2)
     return (; I, b=2C / (π * ω) * s, P=π * ω * C / 4 * s, active=true)
 end
 
 """
-Optimum of the decoupled model for an arm of inertia at least `Imin`: the power decreases
+Optimum of the one-way coupled model for an arm of inertia at least `Imin`: the power decreases
 with the inertia in both regimes, so that the joint optimum over `(I, b)` is at `I = Imin`,
 with the braking coefficient of the regime `Imin` is in."""
 pto_optimum(Imin; C, ω) =
     Imin / pto_iref(; C, ω) < 1 / sqrt(2) ? pto_optimum_active(Imin; C, ω) : pto_optimum_inactive(Imin; C, ω)
 
 """
-Power take-off estimate of section "Estimation of power take-off" (Alain Nême's decoupled
+Power take-off estimate of section "Estimation of power take-off" (Alain Nême's one-way coupled
 model) for the parameters `p` of Table 1, with the maximum wing loading `Ts` (N/m²),
 which is not a model parameter: kite speed at the center of the eight, length of the
 eight, angular frequency ω, then the optimal design `pto_optimum` (`pto` is its power per
@@ -880,7 +883,7 @@ function pto_estimate(p; Ts=PTO_TS, Imin=I_BOUNDS[1], n=100_000, approx=false)
         feasible(I, b) = pto_amplitude(I, b; C, ω) <= π / 2 * (1 + 1e-12)
         grid = maximum((pto_power(I, b; C, ω) for I in I0 .* (1:0.05:4), b in Iref * ω .* range(1e-3, 5, 1001) if feasible(I, b)); init=0.0)
         feasible(o.I, o.b) && grid <= o.P * (1 + 1e-9) && isapprox(pto_power(o.I, o.b; C, ω), o.P; rtol=1e-9) ||
-            error("PTO estimate: the closed-form design is not the optimum of the decoupled model at I ≥ $I0")
+            error("PTO estimate: the closed-form design is not the optimum of the one-way coupled model at I ≥ $I0")
     end
     return (; opt.I, opt.b, ε=opt.I / Iref, opt.active, Iref, pto=opt.P / p.S, pto0=π * C * ω / 4 / p.S,
         Iseq=Iref / sqrt(2), L81, ω, C, Vk, Wseq=π * C * ω / (4sqrt(2)) / p.S)
@@ -889,7 +892,7 @@ end
 
 #region pto_figure
 """
-Power of the decoupled model at the optimal braking, as a function of the (smallest
+Power of the one-way coupled model at the optimal braking, as a function of the (smallest
 admissible) inertia of the arm: constraint active (blue), inactive (orange), with the
 smallest inertia of the arm (circle) and that of the initial guess `p` (diamond)."""
 function plot_pto_inertia(p)
@@ -937,30 +940,32 @@ integral (eq:L81_PTO) and from its estimate (eq:L81_PTO_approx).
 function pto_table(p)
     cols = (pto_estimate(p), pto_estimate(p; approx=true))
     claim(all(c -> c.active, cols), "PTO: the amplitude constraint is active at I = I_min")
-    row(name, f) = "    " * name * " & " * join((f(c) for c in cols), " & ") * " \\\\"
+    row(sym, descr, unit, f) = "    \\(" * sym * "\\) & " * descr * " & " * join((f(c) for c in cols), " & ") * " & " *
+        (isempty(unit) ? "" : "\\si{" * unit * "}") * " \\\\"
     lines = [
         "% Generated by main.jl (optimization section): power take-off estimate.",
         "\\begin{table}[htb]", "\\centering",
         "\\caption{Power take-off estimate of Section~\\ref{sec:1D-PTO} for the parameters of Table~\\ref{tab:params}, " *
         "with the maximum wing loading \\(T_s = \\SI{$(round(Int, PTO_TS))}{\\newton\\per\\square\\meter}\\) and the smallest inertia \\(I_{\\min}\\) of Table~\\ref{tab:opt_descr}. " *
-        "The length \\(L_8\\) of the eight is computed from the integral~\\eqref{eq:L81_PTO} (left) or from its estimate~\\eqref{eq:L81_PTO_approx} (right): the results differ by less than 1\\%, so that the estimate is enough. " *
-        "Top: angular frequency \\(\\omega\\) of the kite, amplitude \\(C\\) of the torque of the lines, and optimal design, which has the smallest admissible inertia and a braking coefficient \\(b\\) set by the amplitude constraint \\(\\abs{\\alpha} \\le \\pi/2\\); its power is given per unit of surface area of the kite, \\(\\bar P/S\\), and in total, \\(\\bar P\\). " *
-        "Bottom: the inertia above which this constraint is no longer active, where the power is \\(\\sqrt2\\) times smaller than its supremum \\(\\bar P_{\\max}\\).}",
+        "The length \\(L_8\\) of the eight is computed from the integral~\\eqref{eq:L81_PTO} (first column of values) or from its expansion~\\eqref{eq:L81_PTO_approx} (second one): the results differ by less than 1\\%, so that the expansion is enough. " *
+        "Top: the optimal design, which has the smallest admissible inertia and a braking coefficient set by the amplitude constraint \\(\\abs{\\alpha} \\le \\pi/2\\) (case A). " *
+        "Middle: the quantities that determine it. " *
+        "Bottom: its average power, in total for the kite of surface area \\(S = \\SI{$(round(Int, p.S))}{\\square\\meter}\\) and per unit of surface area, and the supremum of the power, for an arm without inertia.}",
         "\\label{tab:pto}",
-        "\\begin{tabular}{l S S}", "    \\toprule",
-        "    & {\\(L_8\\) from~\\eqref{eq:L81_PTO}} & {\\(L_8\\) from~\\eqref{eq:L81_PTO_approx}} \\\\",
+        "\\begin{tabular}{l l r r l}", "    \\toprule",
+        "    {Symbol} & {Description} & {\\(L_8\\) from~\\eqref{eq:L81_PTO}} & {\\(L_8\\) from~\\eqref{eq:L81_PTO_approx}} & {Unit} \\\\",
         "    \\midrule",
-        row("\\(\\omega\\) (\\si{\\radian\\per\\second})", c -> f"{c.ω:.3f}"),
-        row("\\(C\\) (\\si{\\kilo\\newton\\meter})", c -> f"{c.C / 1000:.2f}"),
-        row("\\(\\varepsilon\\)", c -> f"{c.ε:.3f}"),
-        row("\\(I = I_{\\min}\\) (\\si{\\kilogram\\meter\\squared})", c -> f"{c.I:.0f}"),
-        row("\\(b\\) (\\si{\\newton\\meter\\second\\per\\radian})", c -> f"{c.b:.0f}"),
-        row("\\(\\bar P/S\\) (\\si{\\kilo\\watt\\per\\square\\meter})", c -> f"{c.pto / 1000:.2f}"),
-        row("\\(\\bar P\\) for \\(S = \\SI{$(round(Int, p.S))}{\\square\\meter}\\) (\\si{\\kilo\\watt})", c -> f"{c.pto * p.S / 1000:.1f}"),
-        row("\\(\\bar P_{\\max}/S\\) (\\si{\\kilo\\watt\\per\\square\\meter})", c -> f"{c.pto0 / 1000:.2f}"),
+        row("I", "Optimal arm inertia, \\(I = I_{\\min}\\)", "\\kilogram\\meter\\squared", c -> f"{c.I:.0f}"),
+        row("b", "Optimal braking coefficient", "\\newton\\meter\\second\\per\\radian", c -> f"{c.b:.0f}"),
         "    \\midrule",
-        row("Threshold: \\(I\\) (\\si{\\kilogram\\meter\\squared})", c -> f"{c.Iseq:.0f}"),
-        row("Threshold: \\(\\bar P/S\\) (\\si{\\kilo\\watt\\per\\square\\meter})", c -> f"{c.Wseq / 1000:.2f}"),
+        row("\\omega", "Angular frequency of the kite", "\\radian\\per\\second", c -> f"{c.ω:.3f}"),
+        row("C", "Amplitude of the torque of the lines", "\\kilo\\newton\\meter", c -> f"{c.C / 1000:.2f}"),
+        row("I_c", "Critical inertia", "\\kilogram\\meter\\squared", c -> f"{c.Iref:.0f}"),
+        row("\\varepsilon", "Inertia ratio \\(I/I_c\\)", "", c -> f"{c.ε:.3f}"),
+        "    \\midrule",
+        row("\\bar P", "Average power", "\\kilo\\watt", c -> f"{c.pto * p.S / 1000:.1f}"),
+        row("\\bar P/S", "Average power per unit of kite area", "\\kilo\\watt\\per\\square\\meter", c -> f"{c.pto / 1000:.2f}"),
+        row("\\bar P_{\\max}", "Supremum of the average power", "\\kilo\\watt", c -> f"{c.pto0 * p.S / 1000:.1f}"),
         "    \\bottomrule", "\\end{tabular}", "\\end{table}",
     ]
     # the text claims the two expressions of L change the results by less than 1 %
@@ -1077,7 +1082,7 @@ function numbers_tex(; p_start, p_ref, opt_iter, winds, sweep, dtheta, dtheta_op
     # inertia of the lines (modeling section): one third of their mass, then all of it
     lines3, lines1 = (maximum(abs, line_inertia_effect.((p_start, p_ref), k)) for k in (1 / 3, 1.0))
     claim(lines3 < 1 && lines1 < 5, "the inertia of the lines hardly changes the power"; lines3, lines1)
-    # the optimal design of the decoupled estimate (lightest arm), in the full model
+    # the optimal design of the one-way coupled estimate (lightest arm), in the full model
     p_pto = copy(p_start); p_pto.I = pto.I; p_pto.b = pto.b
     s_pto = cycle_report(p_pto)
     claim(s_pto.P < s0.P, "in the full model, the lightest arm of the PTO estimate gives less power than the initial guess"; s_pto, s0)

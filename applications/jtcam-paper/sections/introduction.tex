@@ -22,7 +22,7 @@ The configuration of the arm is given by its angle \(\alpha\), and that of the k
 As the distance from the tip of the arm to the kite is the length of the lines, \(\alpha\) and \(\tau\) determine the distance to the pivot, so that the system has two degrees of freedom.
 
 Its dynamics is a smooth system of ordinary differential equations, integrated over one period of the motion in a time of the order of a millisecond with DifferentialEquations.jl \parencite{rackauckas2017differentialequations}, which makes it possible to explore the dynamics in detail and to solve many optimization problems.
-A simplified model, in which the motion of the kite does not depend on that of the arm, first gives in closed form the order of magnitude of the \ac{pto}, and the balance of energy of the full model gives a realistic upper bound on it; both serve as physical checks.
+A simplified model, in which the motion of the kite does not depend on that of the arm, first gives in closed form the order of magnitude of the \ac{pto}, and the energy balance of the full model gives a realistic upper bound on it; both serve as physical checks.
 The line length, the inertia of the arm, the braking coefficient of the generator and the width of the figure-eight are then optimized on the full model by a single shooting method, solved with Ipopt \parencite{WachterBiegler2006}, and the resulting design produces \(\PowerGain\%\) more power than the initial one at a wind speed of \SI{\WindRef}{\meter\per\second}, with a glide ratio of the kite of \GlideRef.
 This optimum relies on turns that are sharper than a kite can fly, and that the model, in which the kite follows a prescribed path, does not penalize; they buy little power, and with the half-width of the eight held at \SI{\DphiRec}{\degree}, a design with gentle turns still produces \(\DphiRecGain\%\) more power than the initial one.
 The power depends strongly on the glide ratio: with a glide ratio of \GlideLow, at the lower end of published measurements, the optimum produces \(\PowerGlideLoss\%\) less power.
@@ -32,9 +32,9 @@ The control of the kite, which removes the constraint that it moves on a prescri
 % \paragraph{Outline.}
 
 The paper is organized as follows.
-Section~\ref{sec:model} derives the mathematical model, namely the geometry of the configuration, the velocities, the forces and the equations of motion of the arm and of the kite.
-Section~\ref{sec:1D-PTO} estimates the order of magnitude of the \ac{pto} with the simplified model, gives the braking coefficient that is optimal for a given inertia of the arm, and bounds the power from above by the balance of energy.
-Section~\ref{sec:analysis} analyzes the dynamics; it locates the equilibria, all unstable, and computes two attracting limit cycles, one for each direction of travel of the kite, as fixed points of the first return map to a Poincar\'e section.
-Section~\ref{sec:optimization} formulates the optimization of the design as a boundary value problem, reports the optimal design at the reference wind speed and over a range of wind speeds, bounds the curvature of the trajectory of the kite, and measures the power that sharp turns buy.
+Section~\ref{sec:model} derives the mathematical model.
+Section~\ref{sec:1D-PTO} estimates the \ac{pto} and bounds it from above.
+Section~\ref{sec:analysis} analyzes the equilibria and the periodic orbits.
+Section~\ref{sec:optimization} optimizes the design, and studies how the optimum depends on the wind speed and on the sharpness of the turns.
 Section~\ref{sec:conclusion} concludes.
-Appendix~\ref{sec:explicit-ddq} gives the explicit expression of the accelerations, Appendix~\ref{app8} computes the length of the spherical figure-eight that appears in Section~\ref{sec:1D-PTO}, and Appendix~\ref{app:curv} contains the proofs of the curvature results of Section~\ref{sec:opt-curvature}.
+Appendices~\ref{sec:explicit-ddq}, \ref{app8} and~\ref{app:curv} contain the explicit expression of the accelerations, the computation of the length of the spherical figure-eight and the proofs of the results on the curvature.

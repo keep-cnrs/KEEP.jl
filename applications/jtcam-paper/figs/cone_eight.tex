@@ -29,14 +29,27 @@
 % ---- the unit sphere carrying the eight (very light) ----
 \begin{scope}[tdplot_screen_coords]
   \shade[ball color=gray!35,opacity=0.28] (0,0) circle (1);
-  \draw[gray!55,opacity=0.5,thin] (0,0) circle (1);
+  \draw[gray!80!black,opacity=0.7,thin] (0,0) circle (1);
 \end{scope}
-\foreach \p in {-60,-30,...,60}{
-  \draw[gray!60,opacity=0.35,very thin,domain=0:360,samples=121,variable=\t]
+% Parallels and meridians: solid on the visible side, dashed on the hidden one. The direction
+% of the viewer has azimuth \vaz = 100 - 90 and elevation \vel = 90 - 78 (\tdplotsetmaincoords):
+% a point of the sphere is visible if its inner product with this direction is positive.
+\def\vaz{10} \def\vel{12}
+\tikzset{grid/.style={gray!80!black,opacity=0.6,very thin},
+  hidden/.style={dash pattern=on 1.5pt off 1.5pt,opacity=0.5},
+  equator/.style={black,opacity=1,semithick}}
+\foreach \p/\sty in {-60/grid,-30/grid,30/grid,60/grid,0/equator}{
+  \pgfmathsetmacro\h{acos(-tan(\p)*tan(\vel))}  % half-width in azimuth of the visible arc
+  \draw[\sty,domain=\vaz-\h:\vaz+\h,samples=91,variable=\t]
+    plot ({cos(\p)*cos(\t)},{cos(\p)*sin(\t)},{sin(\p)});
+  \draw[\sty,hidden,domain=\vaz+\h:\vaz+360-\h,samples=91,variable=\t]
     plot ({cos(\p)*cos(\t)},{cos(\p)*sin(\t)},{sin(\p)});
 }
 \foreach \m in {0,30,...,150}{
-  \draw[gray!60,opacity=0.35,very thin,domain=0:360,samples=121,variable=\t]
+  \pgfmathsetmacro\c{atan2(sin(\vel),cos(\vel)*cos(\m-\vaz))}  % middle of the visible half
+  \draw[grid,domain=\c-90:\c+90,samples=91,variable=\t]
+    plot ({cos(\t)*cos(\m)},{cos(\t)*sin(\m)},{sin(\t)});
+  \draw[grid,hidden,domain=\c+90:\c+270,samples=91,variable=\t]
     plot ({cos(\t)*cos(\m)},{cos(\t)*sin(\m)},{sin(\t)});
 }
 
