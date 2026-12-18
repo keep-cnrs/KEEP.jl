@@ -14,11 +14,15 @@ function main(args=ARGS)
     wanted = filter(a -> !startswith(a, "--"), args)
     isempty(wanted) && (wanted = SECTIONS)
     unknown = setdiff(wanted, SECTIONS)
-    isempty(unknown) || error("unknown section(s): $(join(unknown, ", ")); expected $(join(SECTIONS, ", "))")
+    isempty(unknown) || error(
+        "unknown section(s): $(join(unknown, ", ")); expected $(join(SECTIONS, ", "))"
+    )
     # section name => (source file, entry function)
-    entry = Dict("modeling" => ("modeling.jl", :run_modeling),
+    entry = Dict(
+        "modeling" => ("modeling.jl", :run_modeling),
         "analysis" => ("analysis.jl", :run_analysis),
-        "optimization" => ("optimization.jl", :run_optimization))
+        "optimization" => ("optimization.jl", :run_optimization),
+    )
     for name in SECTIONS
         name in wanted || continue
         @info "=== section: $name (fast=$fast)"

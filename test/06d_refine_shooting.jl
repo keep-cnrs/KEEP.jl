@@ -16,8 +16,7 @@ end
 "Replicate the old `compute_limit_cycle` path: settle, refine, shoot."
 function reference_lc(u0, vbp; tol, kwargs...)
     shooting = settled_shooting(u0, vbp; tol=tol)
-    refined, _ = refine_shooting(shooting, vbp;
-        sense=shooting[3] > 0 ? (+) : (-), tol=tol)
+    refined, _ = refine_shooting(shooting, vbp; sense=shooting[3] > 0 ? (+) : (-), tol=tol)
     return shoot(refined, vbp; tol=tol, kwargs...)
 end
 
@@ -48,9 +47,9 @@ end
 end
 
 @testset "refine_shooting: slow-spiral seed closes" begin
-    vbp_H = build_vbpara(build_para(
-        w0=7.0, l=200.0, I=62.0, b=1.0,
-        Δφ=deg2rad(10), Δθ=deg2rad(6)))
+    vbp_H = build_vbpara(
+        build_para(w0=7.0, l=200.0, I=62.0, b=1.0, Δφ=deg2rad(10), Δθ=deg2rad(6))
+    )
     # The rounded seed SA[0.002693, -2.412045, 0.0, 1.208399, 0.0] no longer
     # reproduces; use the exact seed 4 from the earlier Halton sweep (lc_exp.jl).
     u0 = SA[2.356194490192345, -1.6580627893946132, 0.0, 4.500000000000002, 0.0]
