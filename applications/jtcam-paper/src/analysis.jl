@@ -73,7 +73,7 @@ function param_table(p)
         Parameter(:a, "n", "Number of lines", "", string(PMP.NB_LINES)),
         Parameter(:a, raw"m_\ell", "Line mass", raw"\kg",
             f"{PMP.NB_LINES * π * p.l * p.ρ_l * p.d_l^2 / 4:.3g}"),
-        Parameter(:C_D_l, raw"C_{D,\ell}", "Line drag coefficient", "", nothing),
+        # Parameter(:C_D_l, raw"C_{D,\ell}", "Line drag coefficient", "", nothing),  # Zero
         Parameter(:ρ_l, raw"\rho_\ell", "Line density", raw"\kg\per\cubic\meter", nothing),
         Parameter(:g, "g", "Gravity", raw"\meter\per\square\second", nothing),
         Parameter(:z0, "z_0", "Wind reference altitude", raw"\meter", nothing),
@@ -99,7 +99,7 @@ function param_table(p)
     table_str = raw"""
 \begin{table}[htb]
 \centering
-\caption{Parameters of the model: geometry of the arm, of the lines and of the eight, mass and aerodynamic coefficients of the kite and of the lines, wind profile, and generator. These are the values used throughout the paper unless stated otherwise: the analysis of Section~\ref{sec:analysis} and the initial guess of the optimization of Section~\ref{sec:optimization}. The braking coefficient \(b\) solves the fixed-point condition \(b = I\omega\) of Section~\ref{sec:analysis}, and the drag coefficient of the lines is zero, their drag being lumped into that of the kite.}
+\caption{Nominal parameters of the model.}
 \label{tab:params}
 \begin{tabular}{l l r l}
     \toprule
