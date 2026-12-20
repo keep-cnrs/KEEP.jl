@@ -1,19 +1,18 @@
 \begin{table}[htb]
 \centering
-\caption{Parameters of the model: geometry of the arm, of the lines and of the eight, mass and aerodynamic coefficients of the kite and of the lines, wind profile, and generator. These are the values used throughout the paper unless stated otherwise: the analysis of Section~\ref{sec:analysis} and the initial guess of the optimization of Section~\ref{sec:optimization}. The braking coefficient \(b\) solves the fixed-point condition \(b = I\omega\) of Section~\ref{sec:analysis}, and the drag coefficient of the lines is zero, their drag being lumped into that of the kite.}
+\caption{Parameters of the model: geometry of the arm, of the lines and of the eight, mass and aerodynamic coefficients of the kite, mass of the lines, wind profile, and generator. These are the values used throughout the paper unless stated otherwise: the analysis of Section~\ref{sec:analysis} and the initial guess of the optimization of Section~\ref{sec:optimization}. The inertia \(I\) is the smallest one, that of the arm of the prototype with its generator, and the braking coefficient \(b\) is the one that the estimate of Section~\ref{sec:1D-PTO} gives for this inertia. The drag coefficient \(C_D\) includes the drag of the lines.}
 \label{tab:params}
 \begin{tabular}{l l r l}
     \toprule
     {Symbol} & {Description} & {Value} & {Unit} \\
     \midrule
     $a$ & Arm length & $2$ & \si{\meter} \\ 
-    $b$ & Arm braking coefficient & $2888$ & \si{\newton\meter\second\per\radian} \\ 
+    $b$ & Arm braking coefficient & $3208$ & \si{\newton\meter\second\per\radian} \\ 
     $C_D$ & Kite drag coefficient & $C_L / 7$ &  \\ 
-    $C_{D,\ell}$ & Line drag coefficient & $0$ &  \\ 
     $C_L$ & Kite lift coefficient & $0.6$ &  \\ 
     $d_\ell$ & Line diameter & $0.003$ & \si{\meter} \\ 
     $g$ & Gravity & $9.81$ & \si{\meter\per\square\second} \\ 
-    $I$ & Arm inertia & $1300$ & \si{\kg\square\meter} \\ 
+    $I$ & Arm inertia & $113$ & \si{\kg\square\meter} \\ 
     $\ell$ & Line length & $31$ & \si{\meter} \\ 
     $m$ & Kite mass & $6$ & \si{\kg} \\ 
     $m_\ell$ & Line mass & $0.62$ & \si{\kg} \\ 

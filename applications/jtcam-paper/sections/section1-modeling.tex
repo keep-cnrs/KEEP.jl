@@ -155,7 +155,7 @@ and that of the kite decomposes along the generator and along the eight, which s
     \dot{\vb r} = \dot r\,\vu r + r\,\dot\tau\,\vu r'.
 \end{equation}
 Differentiating \eqref{eq:radial-quadratic} in time, \(\dot r = r\,\dot p/R\), where
-\begin{equation}
+\begin{equation} \label{eq:pdot}
     \dot p = \vu r\vdot\dot{\vb a} + \dot\tau\,\vu r'\vdot\vb a = a\,\dot\alpha\,\vu r\vdot(\vu z\times\vu a) + \dot\tau\,\vu r'\vdot\vb a.
 \end{equation}
 The second-order derivatives, needed for the accelerations, are not written out: the code computes them by \ac{ad}.
@@ -190,7 +190,7 @@ With \(\rho_a\) the density of the air, \(S\) the surface area of the kite, and 
 \begin{equation}
     L := \frac12\,\rho_a S C_L\norm{\vb w_a}^2, \qquad D := \frac12\,\rho_a S C_D\norm{\vb w_a}^2.
 \end{equation}
-The area \(S\) is the flat area of the kite. \alter{To be confirmed by A.~Nême.}
+The area \(S\) is the flat area of the kite.
 Published aerodynamic coefficients of soft kites often refer to the projected area instead \parencite{Behrel2016JH,vanderVlugt2019RE}, which is smaller; the glide ratio \(C_L/C_D\) does not depend on this choice.
 The coefficients depend on the angle of incidence in reality; we do not model this angle and take them constant.
 We assume that the chord of the kite is aligned with the apparent wind and that its leading edge is orthogonal to the lines, which determines its orientation: with \(\hat{\boldsymbol{\ell}}\) the unit vector \(\boldsymbol{\ell}/\ell\) of the lines, the unit vectors pointing to the back, to the right and to the top of the kite are
@@ -199,14 +199,11 @@ We assume that the chord of the kite is aligned with the apparent wind and that 
     \vu k_r := \frac{\hat{\boldsymbol{\ell}}\times\vu k_b}{\norm{\hat{\boldsymbol{\ell}}\times\vu k_b}}, \qquad
     \vu k_t := \vu k_b\times\vu k_r .
 \end{equation}
-The lines are subject to a drag directed along the component \(\vb w_a^\perp := \vb w_a - (\hat{\boldsymbol{\ell}}\vdot\vb w_a)\,\hat{\boldsymbol{\ell}}\) of the apparent wind orthogonal to them (cross-flow principle).
-Assuming an apparent wind proportional to the distance to \(A\), that is, neglecting the true wind and the speed of \(A\) in front of the speed of the kite, the drag of the \(n\) lines, of diameter \(d_\ell\) and drag coefficient \(C_{D,\ell}\), is a load distributed along their length.
-As the lines are a massless link between \(A\) and \(K\), the force that this load transmits to the kite is the one with the same moment about \(A\), one quarter of the drag of a cylinder of length \(\ell\) at the apparent wind of the kite \parencite{vanderVlugt2019RE}, and the aerodynamic resultant on the kite is
+The aerodynamic resultant on the kite is
 \begin{equation} \label{eq:f_aero}
-    \vb F_a := L\,\vu k_t + D\,\vu k_b + \frac18\,n\,\ell\,d_\ell\,\rho_a C_{D,\ell}\norm{\vb w_a^\perp}\,\vb w_a^\perp.
+    \vb F_a := L\,\vu k_t + D\,\vu k_b.
 \end{equation}
-In all the computations of this paper, \(C_{D,\ell} = 0\): the drag of the lines is lumped into the drag coefficient \(C_D\) of the kite, independently of the length \(\ell\), since the measured drag of a kite includes that of its lines and the two contributions are difficult to separate.
-As the drag of the lines grows linearly with \(\ell\), accounting for it separately penalizes long lines; its effect on the optimum is given in Section~\ref{sec:opt-turns}.
+The drag of the lines is lumped into the drag coefficient \(C_D\) of the kite, since the measured drag of a kite includes that of its lines and the two contributions are difficult to separate: the glide ratio \(C_L/C_D\) of Table~\ref{tab:params} is that of the kite and its lines together, measured in flight (Section~\ref{sec:PTO-model}).
 
 The lines pull the kite toward \(A\): with \(F_\ell\) the tension, the force they exert on the kite is \(\vb F_\ell := -F_\ell\,\hat{\boldsymbol{\ell}}\), and the force they exert on the arm at \(A\) is \(-\vb F_\ell\).
 The arm has moment of inertia \(I\) about \(\Delta\), and the generator exerts on it the resistive torque

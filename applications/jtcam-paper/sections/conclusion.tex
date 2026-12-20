@@ -2,14 +2,15 @@
 
 We have developed a low-fidelity model of the KEEP device, in which a kite, a point mass constrained to a prescribed figure-eight cone, pulls by rigid lines on the tip of an arm that rocks about a vertical axis and drives a generator.
 The model has four states and no algebraic constraint, its dynamics is smooth, and one period of the motion is integrated in a time of the order of a millisecond.
-A model with one-way coupling gives the order of magnitude of the power in closed form, and the energy balance of the full model bounds it from above, independently of the design of the arm and of the generator.
+A model with one-way coupling gives the order of magnitude of the power in closed form: the arm should be as light as possible, and the lines have an optimal length.
+The energy balance of the full model bounds the power from above, independently of the design of the arm and of the generator.
 For the parameters of Table~\ref{tab:params}, the equilibria are all unstable, and the motion settles on one of two attracting limit cycles, one for each direction of travel of the kite.
 
 The optimization of the line length, of the inertia of the arm, of the braking coefficient of the generator and of the half-width of the eight increases the average power by \(\PowerGain\%\) at the reference wind speed of \SI{\WindRef}{\meter\per\second}, and the optimal design follows power laws of the wind speed.
 This optimum comes with three caveats.
 First, it relies on sharp turns, made possible by the reaction of the prescribed cone, which the model does not charge for; these turns buy little power, and the design with a half-width of the eight held at \SI{\DphiRec}{\degree}, which produces \(\DphiRecGain\%\) more power than the initial design with gentler turns than the latter, is the one that we recommend.
-Second, the power depends strongly on the glide ratio of the kite, measured at \GlideRef{} by the kite team of ENSTA but closer to \GlideLow{} in published crosswind tests: with \(G = \GlideLow\), the optimum produces \(\PowerGlideLoss\%\) less power.
-Third, the tension of the lines is not constrained, and in strong winds it exceeds by far the limit that a soft kite withstands; the drag of the lines, lumped here into that of the kite, would also favor shorter lines and smaller eights.
+Second, the power depends strongly on the glide ratio of the kite, measured at about \GlideRef{} in sea trials \parencite{Behrel2017PhD} but closer to \GlideLow{} in onshore and other published crosswind tests: with \(G = \GlideLow\), the optimum produces \(\PowerGlideLoss\%\) less power.
+Third, the tension of the lines is not constrained, and in strong winds it exceeds by far the limit that a soft kite withstands.
 Along the optimized cycle, the mean wing loading is about \SI{\WingLoadingOpt}{\newton\per\square\meter} and the mean apparent wind about \SI{\AppWindOpt}{\meter\per\second} (\SI{\WingLoadingInit}{\newton\per\square\meter} and \SI{\AppWindInit}{\meter\per\second} for the initial design), whereas the flight tests of soft kites compiled by \textcite{Oehler2019WES} go up to \SI{300}{\newton\per\square\meter} and \SI{24}{\meter\per\second}.
 The model thus extrapolates the aerodynamic coefficients beyond the measured range, and the absolute values of the power should be read with this in mind.
 

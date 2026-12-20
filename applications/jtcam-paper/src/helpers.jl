@@ -420,3 +420,55 @@ function check_claims(section; fast::Bool)
     fast ? (@warn msg) : error(msg)
     return nothing
 end
+
+# --- Prototype and initial design (shared by the analysis and the optimization) ---
+"""
+Rotating parts of the KEEP prototype designed at ENSTA, which set the smallest inertia
+`I_min` of the arm about its axis (A. Nême, datasheets of the components):
+- the arm, a HepcoMotion HB25 aluminum beam of linear density `beam` (kg/m) and of the
+  length `a` of the arm, turning about one end: `beam a³ / 3`;
+- the ring gear, a steel ring of diameter `ring_D` (m) and square section of side `ring_s`
+  (m), of density `steel` (kg/m³), taken as a circle: `steel ring_s² π ring_D (ring_D/2)²`;
+- the generator, a Kollmorgen DBL8 L09300 brushless servomotor (rated speed `gen_n` rpm,
+  rated power `gen_P` W, rotor inertia `gen_J` kg m²), driven through a gear ratio
+  `gen_n / arm_n`, for a largest arm speed of `arm_n` rpm: seen from the arm, the rotor has
+  the inertia `ratio² gen_J`.
+The arm is designed for the tension `T_max = T_s S` of the PTO estimate at its tip.
+"""
+const PROTOTYPE = let a = PMP.build_para().a
+    beam, ring_D, ring_s, steel = 24.0, 1.8, 0.030, 7800.0
+    gen_J, gen_n, gen_P, arm_n = 153e-4, 2000.0, 14.7e3, 60.0
+    ratio = gen_n / arm_n
+    I_arm = beam * a^3 / 3
+    I_ring = steel * ring_s^2 * π * ring_D * (ring_D / 2)^2
+    I_gen = ratio^2 * gen_J
+    (; beam, ring_D, ring_s, steel, gen_J, gen_n, gen_P, arm_n, ratio, I_arm, I_ring, I_gen,
+        I=I_arm + I_ring + I_gen)
+end
+const PTO_TS = 1000.0                         # max wing loading T_s (N/m²) of the PTO estimate
+
+"Estimate (eq:L81_PTO_approx) of the length of the spherical eight (appendix-eight)."
+function l81_approx(p)
+    s = p.Δφ * sin(p.θ0)
+    return 4s + 8p.Δθ^2 / s * (log(2s / p.Δθ) - 5 / 6 - 2 / 15 * s^2)
+end
+
+"""
+Initial design of the paper (Table 1): the parameters of `PMP.build_para` with the smallest
+inertia, that of the prototype, and the braking coefficient that the one-way coupled
+estimate of Section 2 gives for it (case A, `b = I_c ω sqrt(1 - ε²)`, with the expansion of
+the length of the eight). `pto_estimate` of optimization.jl checks the same design.
+"""
+function initial_design(; kwargs...)
+    p = PMP.build_para(; kwargs...)
+    p.I = round(PROTOTYPE.I)
+    G = p.C_L / p.C_D
+    Vk = p.w0 * (p.l * cos(p.θ0) / p.z0)^(1 / p.n_wind) * sqrt((1 + G^2) * sin(p.θ0)^2 - 1)
+    ω = 2π * Vk / (p.l * l81_approx(p))
+    C = PTO_TS * p.S * p.a * sin(p.θ0)
+    Ic = 2C / (π * ω^2)
+    ε = p.I / Ic
+    ε <= 1 / sqrt(2) || error("initial_design: the amplitude constraint is not active (ε = $ε)")
+    p.b = Ic * ω * sqrt(1 - ε^2)
+    return p
+end

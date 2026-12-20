@@ -1,9 +1,8 @@
 \section{Analysis of the dynamics: equilibria and periodic orbits} \label{sec:analysis}
 
 This section describes the dynamics of the four-dimensional system \(\dot{\vb x} = f(\vb x)\) of Section~\ref{sec:model-eom} for one set of parameters, the one of Table~\ref{tab:params}.
-The inertia of the arm is \(I = \SI{1300}{\kilogram\meter\squared}\), the initial guess of the optimization of Section~\ref{sec:optimization}: the results of this section describe the device before optimization, which the optimized design of Section~\ref{sec:optimization} is compared with.
-At this inertia, the braking coefficient \(b\) satisfies the condition~\eqref{pto_optimality_constraint}, \(b = I\omega\), that maximizes the average power of the one-way coupled model of Section~\ref{sec:1D-PTO} for a given inertia \(I\), where \(\omega := 2\pi/t_f\) is now the angular frequency of the limit cycle of the full system with \(\dot\tau > 0\) (see Section~\ref{sec:analysis-cycles}) rather than the estimate~\eqref{eq:Omega_PTO}.
-As the period \(t_f\) depends on \(b\), this condition is a fixed-point equation, solved by iterating \(b \leftarrow 2\pi I/t_f(b)\).
+The inertia of the arm is the smallest one, \(I = I_{\min} = \SI{\PtoIMin}{\kilogram\meter\squared}\), that of the prototype (Section~\ref{sec:PTO-optimum}), and the braking coefficient \(b\) is the one given by the estimate of Section~\ref{sec:1D-PTO} for this inertia, by~\eqref{eq:opti_b_I_PTO} (case A), with the angular frequency~\eqref{eq:Omega_PTO} and the expansion~\eqref{eq:L81_PTO_approx} of the length of the eight.
+This design is the initial guess of the optimization of Section~\ref{sec:optimization}: the results of this section describe the device before optimization, which the optimized design of Section~\ref{sec:optimization} is compared with.
 % Units: the state and the parameters are in physical units (s, rad, rad/s); the code
 % (PointMassPara.build_vbpara) only rescales the parameters internally, with a, m and w0 kept physical.
 All the trajectories are integrated with the order-9 Verner method \parencite{Verner2010}, as implemented in DifferentialEquations.jl \parencite{rackauckas2017differentialequations}, with absolute and relative tolerances \(\IntTol\) unless specified otherwise.
@@ -38,7 +37,7 @@ At every equilibrium, the eigenvector of the most unstable eigenvalue moves the 
 The additional, slow, unstable eigenvalue of the upwind equilibria is, on the contrary, a mode of the arm: the lines pull the tip of an arm pointing upwind, away from the kite, toward the pivot, and a small rotation of the arm is amplified, as for an inverted pendulum, whereas they stabilize an arm pointing downwind, toward the kite.
 Indeed, with the kite frozen and the tension held at its value at rest, linearizing~\eqref{eq:ddalpha} at the fold curve with~\eqref{eq:lever-arm} gives \(I\,\delta\ddot\alpha + b\,\delta\dot\alpha = k\,\delta\alpha\), with \(k := -a F_\ell\,(r/\ell)\sin\theta\cos(\phi-\alpha)\), positive for an upwind arm (\(\alpha = \phi+\pi\)) and negative for a downwind one (\(\alpha = \phi\)).
 The largest root of \(I s^2 + b s - k = 0\) is positive in the first case and negative in the second; the other root is close to \(-b/I\).
-The two roots match two real eigenvalues of Table~\ref{tab:equilibria} within \(\PendRelErr\%\) at the four pairs of equilibria; with the small tension at rest and the large inertia of the arm, the instability of the arm is slow.
+The two roots match two real eigenvalues of Table~\ref{tab:equilibria} within \(\PendRelErr\%\) at the four pairs of equilibria; with the small tension at rest, the instability of the arm is slow.
 Symmetrically, with the arm frozen, the motion of the kite along the eight obeys \(\delta\ddot\tau = k_\tau\,\delta\tau + c_\tau\,\delta\dot\tau\), with \(k_\tau := \partial\ddot\tau/\partial\tau\) and \(c_\tau := \partial\ddot\tau/\partial\dot\tau\) at the equilibrium, and the largest root of \(s^2 - c_\tau s - k_\tau = 0\) gives the dominant eigenvalue of Table~\ref{tab:equilibria} within \(\KiteRootErr\%\).
 At every equilibrium the velocity term destabilizes the kite, \(c_\tau > 0\): its motion along the eight changes its apparent wind, hence its aerodynamic force, in phase with its velocity, so that the aerodynamic force feeds the motion, as in crosswind flight.
 It is strongest near the center of the eight, \(c_\tau\) between \(\KiteCCenterMin\) and \SI{\KiteCCenterMax}{\per\second}, against \(\KiteCTipMin\) to \SI{\KiteCTipMax}{\per\second} near a tip.
@@ -108,8 +107,8 @@ The iterates \(\vb x_{i+1} = \mathscr{P}(\vb x_i)\) converge to the fixed point 
 This rate is explained by the Floquet multipliers of the cycles, the eigenvalues of the monodromy matrix \(\partial\varphi^{t_f}/\partial\vb x\) at \(\vb x_\infty\), computed by \ac{ad} through the integrator.
 One multiplier is trivially \(1\), the derivative along the flow, which the computation recovers to within \(\FloquetTrivialErr\); the other three are the eigenvalues of the derivative of \(\mathscr{P}\).
 The largest of them is real, of modulus \(\FloquetPlus\) (\(\dot\tau > 0\)) and \(\FloquetMinus\) (\(\dot\tau < 0\)), that is \(10^{-\FloquetRatePlus}\) and \(10^{-\FloquetRateMinus}\): it sets the asymptotic rate of convergence.
-The other two form a complex pair of smaller modulus, \(10^{-\FloquetPairRatePlus}\) and \(10^{-\FloquetPairRateMinus}\); this faster, oscillating component makes the ratio of two successive distances vary from one lap to the next around the asymptotic value, and the mean rates above agree with the Floquet rates within \(\ConvRateGap\) decade per lap.
-Both cycles are therefore strongly attracting: a perturbation is damped by more than two orders of magnitude at each lap.
+The other two have a much smaller modulus, at most \(10^{-\FloquetPairRatePlus}\) and \(10^{-\FloquetPairRateMinus}\); this faster component makes the ratio of two successive distances vary from one lap to the next around the asymptotic value, and the mean rates above agree with the Floquet rates within \(\ConvRateGap\) decade per lap.
+Both cycles are therefore strongly attracting: a perturbation is damped by more than four orders of magnitude at each lap, so that the iterates reach the fixed point within the integration tolerance in a few laps.
 
 \begin{figure}[htb]
     \centering
