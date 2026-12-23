@@ -175,6 +175,7 @@ The limit cycle solver lives in `KEEP.LimitCycle`, which is included after this
 module, hence the runtime lookup.
 """
 function optimal_torque_slope(p=build_para(); sense=+, tol=1e-3, maxiter=20, rtol=1e-4)
+    @assert false "To be replaced by Optimization/pto_optim"
     vbp = build_vbpara(p)
     L, M, T = lmt(vbp)
     b = p.b

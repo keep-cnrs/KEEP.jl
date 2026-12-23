@@ -35,6 +35,18 @@ const MIN_ABS_D_TAU = 0.0
 const MAX_ABS_D_TAU = 100.0
 const CONSTRAINT_TOL_MULTIPLIER = 1.0
 
+# TODO: add calculation details
+# Inertia of generator: 153 kg cm^2 = 0.0153 kg m^2
+# Inertia of arm
+const MIN_INERTIA = 113.
+const MAX_INERTIA = 4000.
+const MIN_BRAKING = 1e-3
+const MAX_BRAKING = 1e6
+const MIN_DELTAPHI = deg2rad(10)
+const MAX_DELTAPHI = deg2rad(45)
+const MIN_LINE_LENGTH = 15
+const MAX_LINE_LENGTH = 200
+
 """
 Check verbosity of Logging
 """
@@ -43,13 +55,38 @@ function should_verbose()
 end
 
 """
-Automatically builds the lower and upper bounds
+Automatically builds the lower and upper bounds from reference values and multiplicative coefficient
 """
 function make_bounds(p, choosen_syms; multiplier=3)
     center = collect(p[choosen_syms])
     lower = center ./ multiplier
     upper = center .* multiplier
     return lower, upper
+end
+
+"""
+Use bounds defined as defaults in this file
+"""
+function default_bounds(choosen_syms)
+    bounds = Dict(
+        :I => (MIN_INERTIA, MAX_INERTIA)
+        :b => (MIN_BRAKING, MAX_BRAKING)
+        :Δφ=> (MIN_DELTAPHI, MAX_DELTAPHI)
+        :l => (MIN_LINE_LENGTH, MAX_LINE_LENGTH)
+    )
+    
+    return [bounds[s] for s in choosen_syms]
+end
+
+function pto_optim()
+    #  -     C = T_{\max}\, a \sin\theta_0 = S\, T_s\, a \sin\theta_0.
+    #  -     V_k = w_0\,\left(\frac{r\cos\theta_0}{z_0}\right)^{1/7}\sqrt{\left(1+G^2\right)\sin^2\theta_0-1},
+    #  -     L_8=4\Delta\phi\sin\theta_0+\frac{8\,\Delta\theta^2}{\Delta\phi\sin\theta_0}\Bigl[\ln\frac{2\Delta\phi\sin\theta_0}{\Delta\theta}-\frac56-\frac2{15}\Delta\phi^2\sin^2\theta_0\Bigr]+o(\Delta\theta^2).
+    #  -     \omega=\frac{2\pi V_k}{rL_8}\cdot
+    #  -     I = I_min (lower bound)
+    #  -     b = \omega\sqrt{2I_c^2 - I^2},
+    #  -     P = \frac{\pi\omega C}{4}\sqrt{1 - \frac{I^2}{2I_c^2}}
+    @assert false "Not implemented"
 end
 
 function compute_dims(p, choosen_syms)
