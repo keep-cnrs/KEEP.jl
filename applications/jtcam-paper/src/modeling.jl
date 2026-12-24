@@ -110,7 +110,7 @@ function run_modeling(; fast::Bool=false)
     quiver!([0], [0], quiver=([-dx], [dy]), c=down_col)
     annotate!(dx - 0.05, -dy - 0.25, (raw"$\dot{\tau} > 0$", ANNOTATIONFONTSIZE, :center, PALETTE[up_col]))
     annotate!(-dx + 0.05, dy + 0.25, (raw"$\dot{\tau} < 0$", ANNOTATIONFONTSIZE, :center, PALETTE[down_col]))
-    plot!(size=SIZE_HALF .* (2, 1), topmargin=1Plots.mm, leftmargin=14Plots.mm)  # full text width
+    plot!(size=SIZE_HALF .* (1.3, 0.75), topmargin=1Plots.mm, leftmargin=14Plots.mm)  # about 2/3 of the text width
     append!(files, save_figure(current(), "eight_plot"))
     #endregion
     return files

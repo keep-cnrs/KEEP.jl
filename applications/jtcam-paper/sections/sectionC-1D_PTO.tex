@@ -1,12 +1,16 @@
 \section{Estimation of power take-off} \label{sec:1D-PTO}
 
-In this section, we estimate the \ac{pto} of the KEEP device, that is the average mechanical power that the generator extracts from the rotation of the arm, with a simplified model in which the kite and the arm are \emph{decoupled}.
+In this section, we estimate the \ac{pto} of the KEEP device, that is the average mechanical power that the generator extracts from the rotation of the arm, with a simplified model in which the coupling between the kite and the arm is \emph{one-way}: the kite drives the arm, but the arm does not act on the kite.
 The motion of the kite is first determined independently of the arm, which gives the angular frequency \(\omega\) at which the lines pull the arm back and forth, and this frequency is then used to determine the inertia \(I\) and the braking coefficient \(b\) of the arm that maximize the power.
 The purpose of this model is to obtain the order of magnitude of the \ac{pto} by explicit computations, as a physical check of the full model of Section~\ref{sec:model}.
-We complete it with an upper bound on the power, which follows from the balance of energy of the full model (Section~\ref{sec:PTO-bound}).
-The simplified model ignores the dynamics of the coupled system, and only the full model is used for the optimization of Section~\ref{sec:optimization}.
+We complete it with an upper bound on the power, which follows from the energy balance of the full model (Section~\ref{sec:PTO-bound}).
+Only the full model is used for the optimization of Section~\ref{sec:optimization}.
 
-\subsection{Decoupled model} \label{sec:PTO-model}
+\subsection{One-way coupled model} \label{sec:PTO-model}
+
+In the full model of Section~\ref{sec:model}, the coupling is two-way: the kite drives the arm through the tension of the lines, the arm acts back on the kite through the same tension, and the mechanical energy that the arm receives is taken from the kite.
+Here, the kite follows the same motion whatever the arm does.
+The energy transmitted to the arm is not deducted from that of the kite, so that the mechanical energy of the system is not balanced, and the power is expected to be overestimated (Section~\ref{sec:PTO-bound}).
 
 Over a lap of the eight, the variation of the aerodynamic forces is averaged and projected onto the horizontal plane, and we model the torque that the lines exert on the arm about \(\vu z\) by the harmonic torque \(C\cos(\omega t)\), of constant amplitude \(C\).
 With the resistive torque \(-b\dot\alpha\) of the generator, Newton's second law for the arm~\eqref{eq:newton_arm} becomes
@@ -23,19 +27,19 @@ Assuming that the tension is held at its maximum, the amplitude of the torque is
 \end{equation}
 The angular frequency \(\omega\) follows from a massless model of the kite in crosswind flight \parencite{Loyd1980,Leloup2014OE}.
 The line lengths that we consider are much greater than the length \(a\) of the arm, so that the distance \(r\) from \(O\) to the kite is close to the line length; in this section, we take \(r\) constant, equal to the line length, and only use \(r\).
-We also assume that the kite flies along the eight at a constant speed \(V_k = \norm{\dot{\vb r}}\), equal to its speed at the center \((x,y,z) = (r\sin\theta_0, 0, r\cos\theta_0)\) of the eight, which is
+We also assume that the kite flies along the eight at a constant speed \(V_k := \norm{\dot{\vb r}}\), equal to its speed at the center \((x,y,z) = (r\sin\theta_0, 0, r\cos\theta_0)\) of the eight, which is
 \begin{equation} \label{eq:Vk_PTO}
     V_k = w_0\,\left(\frac{r\cos\theta_0}{z_0}\right)^{1/7}\sqrt{\left(1+G^2\right)\sin^2\theta_0-1},
 \end{equation}
-where \(G=C_L/C_D\) is the glide ratio of the kite.
-The value \(G = \GlideRef\) of Table~\ref{tab:params} comes from in situ tests of the kite team of ENSTA, unpublished, on a kite held immobile at the zenith, lines included.
+where \(G:=C_L/C_D\) is the glide ratio of the kite.
+The value \(G = \GlideRef\) of Table~\ref{tab:params}, as well as the lift coefficient \(C_L\), comes from the sea trials of \textcite[Figure~6.22]{Behrel2017PhD}, for a kite of \SI{12}{\square\meter} flying figure-eights downwind, lines included: along the eight, the measured glide ratio varies between about \num{5.6} and \num{8.1}.
 It is at the upper end of the published values for kites with an inflatable leading edge.
-\Textcite{Behrel2016JH} estimate a glide ratio of about \num{6}, lines included, for a kite of \SI{50}{\square\meter} in static flight with lines of \SI{60}{\meter}.
-In crosswind flight, \textcite{Oehler2019WES} measure about \num{5} at most and \num{4} on average during the traction phases, for a kite of \SI{25}{\square\meter} whose airborne control unit accounts for only about \SI{10}{\percent} of the drag of the wing, and they observe that turns lower the ratio further.
+In the onshore trials of the same work, where the wind was more turbulent, the average glide ratio is \num{4.7}, and \textcite{Behrel2016JH} estimate about \num{6}, lines included, for a kite of \SI{50}{\square\meter} in static flight with lines of \SI{60}{\meter}.
+In crosswind flight, \textcite{Oehler2019WES} measure about \num{5} at most and \num{4} on average during the traction phases, for a kite of \SI{25}{\square\meter}, and they observe that turns lower the ratio further.
 We therefore give the results for both \(G = \GlideRef\) and \(G = \GlideLow\) (Section~\ref{sec:opt-power}).
 According to~\eqref{eq:sphere_Model_Deriv} and~\eqref{eq:traject_Model_Deriv}, the length \(L_8\) of the eight on the unit sphere is
 \begin{equation} \label{eq:L81_PTO}
-    L_8=\int_0^{2\pi} \sqrt{\left[2 \, \Delta\theta\, \cos(2\tau)\right]^2+\sin^2(\theta_0 + \Delta\theta \sin(2\tau))\,\left[\Delta\phi\, \cos\tau\right]^2} \dd{\tau}.
+    L_8:=\int_0^{2\pi} \sqrt{\left[2 \, \Delta\theta\, \cos(2\tau)\right]^2+\sin^2(\theta_0 + \Delta\theta \sin(2\tau))\,\left[\Delta\phi\, \cos\tau\right]^2} \dd{\tau}.
 \end{equation}
 The kite runs the length \(rL_8\) in one period, hence
 \begin{equation} \label{eq:Omega_PTO}
@@ -48,12 +52,12 @@ L_8=4\Delta\phi\sin\theta_0+\frac{8\,\Delta\theta^2}{\Delta\phi\sin\theta_0}\Big
 
 The steady-state solution of~\eqref{eq:newton_arm_PTO}, centered at the downwind direction, is
 \begin{equation} \label{eq:sol_alpha_PTO}
-    \alpha(t) = -\frac{C}{\omega\sqrt{I^2\omega^2+b^2}}\,\cos(\omega t+\delta), \qquad \delta=\arctan \frac{b}{I\omega},
+    \alpha(t) = -\frac{C}{\omega\sqrt{I^2\omega^2+b^2}}\,\cos(\omega t+\delta), \qquad \delta:=\arctan \frac{b}{I\omega},
 \end{equation}
 so that the phase difference between the arm and the kite is set by the braking coefficient \(b\).
 The power produced by the device is \(\dot W = b\dot\alpha^2\), and its average \(\bar P\) over a period is
 \begin{equation} \label{eq:power_PTO}
-    \bar P = \frac{\omega}{2\pi}\int_0^{2\pi/\omega} b\,\dot\alpha^2 \dd{t} = \frac{b\,C^2}{2\left(I^2\omega^2+b^2\right)}\cdot
+    \bar P := \frac{\omega}{2\pi}\int_0^{2\pi/\omega} b\,\dot\alpha^2 \dd{t} = \frac{b\,C^2}{2\left(I^2\omega^2+b^2\right)}\cdot
 \end{equation}
 
 \subsection{Optimal braking for a given inertia} \label{sec:PTO-braking}
@@ -66,91 +70,130 @@ The problem reads
     \qquad\text{subject to}\qquad
     \frac{C}{\omega\sqrt{I^2\omega^2+b^2}} \le \frac{\pi}{2}, \qquad I \ge I_{\min}, \qquad b > 0.
 \end{equation}
-We first maximize over \(b\) for a given inertia \(I\), which we measure by the ratio
+The inertia for which the arm swings by exactly \(\pi/2\) when the generator does not brake it at all (\(b=0\)) is the \emph{critical inertia} \(I_c\), and we measure the inertia of the arm by its ratio \(\varepsilon\) to it,
 \begin{equation} \label{eq:pto-eps}
-    \varepsilon = \frac{I}{2C/(\pi\omega^2)}\cdot
+    I_c := \frac{2C}{\pi\omega^2}, \qquad \varepsilon := \frac{I}{I_c}\cdot
 \end{equation}
-The denominator is the inertia for which the arm swings by exactly \(\pi/2\) when the generator does not brake it at all (\(b=0\)); an arm with \(\varepsilon<1\) is therefore too light to stay within the operating range without braking.
-Without the amplitude constraint, the average power~\eqref{eq:power_PTO} reaches its maximum for
+An arm with \(\varepsilon<1\) is too light to stay within the operating range without braking.
+We first maximize over \(b\) for a given inertia \(I\), and distinguish two cases, according to whether the constraint on the amplitude is active at the optimum.
+
+\emph{Case A: the amplitude constraint is active}, \(\varepsilon \le 1/\sqrt2\).
+The constraint requires a coefficient \(b\) at least equal to \(I\omega\), beyond which the power~\eqref{eq:power_PTO} decreases with \(b\).
+The optimum is the smallest admissible \(b\), for which the arm swings by exactly \(\pi/2\):
+\begin{equation} \label{eq:opti_b_I_PTO}
+    b = I_c\,\omega\sqrt{1-\varepsilon^2}, \qquad
+    \bar P = \frac{\pi\omega C}{4}\sqrt{1-\varepsilon^2}.
+\end{equation}
+
+\emph{Case B: the amplitude constraint is inactive}, \(\varepsilon \ge 1/\sqrt2\).
+The power~\eqref{eq:power_PTO} reaches its unconstrained maximum for
 \begin{equation} \label{pto_optimality_constraint}
     b=I\omega, \qquad \bar P = \frac{C^2}{4I\omega} = \frac{\pi\omega C}{8\,\varepsilon}\cdot
 \end{equation}
-The amplitude is then \(C/(\sqrt2\,I\omega^2) = \pi/(2\sqrt2\,\varepsilon)\), and this solution is admissible if and only if \(\varepsilon \ge 1/\sqrt2\).
-For a lighter arm, \(\varepsilon \le 1/\sqrt2\), the amplitude constraint requires a coefficient \(b\) larger than \(I\omega\), and the power decreases with \(b\) beyond this value.
-The optimum is the smallest admissible \(b\), for which the arm swings by exactly \(\pi/2\):
-\begin{equation} \label{eq:opti_b_I_PTO}
-    b = \frac{2C}{\pi\omega}\sqrt{1-\varepsilon^2}, \qquad
-    \bar P = \frac{\pi\omega C}{4}\sqrt{1-\varepsilon^2}.
-\end{equation}
-At the threshold \(\varepsilon = 1/\sqrt2\), that is \(I = \sqrt2\,C/(\pi\omega^2)\), the two expressions of \(b\) coincide, and so do those of the power and of its derivative with respect to \(\varepsilon\), so that the optimal power, shown in Figure~\ref{fig:pto-inertia}, is a continuously differentiable function of the inertia.
+The amplitude is then \(C/(\sqrt2\,I\omega^2) = \pi/(2\sqrt2\,\varepsilon)\), which is at most \(\pi/2\) if and only if \(\varepsilon \ge 1/\sqrt2\).
+
+At the threshold between the two cases, \(\varepsilon = 1/\sqrt2\), that is \(I = I_c/\sqrt2\), the two expressions of \(b\) coincide, and so do those of the power and of its derivative with respect to \(\varepsilon\), so that the optimal power, shown in Figure~\ref{fig:pto-inertia}, is a continuously differentiable function of the inertia.
 
 \begin{figure}[htb]
     \centering
     \includegraphics{figs/pto_inertia}
-    \caption{Average power \(\bar P\) given by the decoupled model at the optimal braking coefficient, as a function of the inertia \(I\) of the arm, for the parameters of Table~\ref{tab:params}.
-    Below the threshold \(I = \sqrt2\,C/(\pi\omega^2) \simeq \SI{\PtoIThreshold}{\kilogram\meter\squared}\) (dashed vertical line), the arm swings by its maximum amplitude \(\pi/2\) and the power is given by~\eqref{eq:opti_b_I_PTO} (blue); above it, the amplitude constraint is inactive and the power is given by~\eqref{pto_optimality_constraint} (orange).
+    \caption{Average power \(\bar P\) given by the one-way coupled model at the optimal braking coefficient, as a function of the inertia \(I\) of the arm, for the parameters of Table~\ref{tab:params}.
+    Blue, case A: below the threshold \(I = I_c/\sqrt2 \simeq \SI{\PtoIThreshold}{\kilogram\meter\squared}\) (dashed vertical line), the amplitude constraint is active, the arm swings by its maximum amplitude \(\pi/2\) and the power is given by~\eqref{eq:opti_b_I_PTO}.
+    Orange, case B: above the threshold, the constraint is inactive and the power is given by~\eqref{pto_optimality_constraint}.
     The dotted curve continues the latter below the threshold, where the arm would swing by more than \(\pi/2\).
-    The power and its derivative are continuous at the threshold, and the power decreases with the inertia everywhere: in this model, the best arm is the lightest one, \(I = I_{\min} = \SI{\PtoIMin}{\kilogram\meter\squared}\) (circle).
-    Diamond: the inertia of Table~\ref{tab:params}.}
+    The power and its derivative are continuous at the threshold, and the power decreases with the inertia everywhere on the range \([I_{\min}, I_{\max}]\) of the optimization of Section~\ref{sec:optimization}: in this model, the best arm is the lightest one, \(I = I_{\min} = \SI{\PtoIMin}{\kilogram\meter\squared}\) (circle), which is the inertia of Table~\ref{tab:params}.}
     \label{fig:pto-inertia}
     % web-code: src/optimization.jl#pto_design src/optimization.jl#pto_figure
 \end{figure}
 
 \subsection{Optimal inertia and power take-off} \label{sec:PTO-optimum}
 
-In both cases, the optimal power decreases as the inertia increases.
-The optimum of~\eqref{eq:pto-problem} therefore has the smallest admissible inertia \(I = I_{\min}\), with the braking coefficient~\eqref{pto_optimality_constraint} or~\eqref{eq:opti_b_I_PTO} depending on the value of \(\varepsilon\) at \(I_{\min}\), and the power is bounded by
+In both cases A and B, the optimal power decreases as the inertia increases.
+The optimum of~\eqref{eq:pto-problem} therefore has the smallest admissible inertia \(I = I_{\min}\), with the braking coefficient~\eqref{eq:opti_b_I_PTO} in case A or~\eqref{pto_optimality_constraint} in case B, depending on the value of \(\varepsilon\) at \(I_{\min}\), and the power is bounded by
 \begin{equation} \label{eq:pto-sup}
-    \bar P_{\max} = \frac{\pi\omega C}{4},
+    \bar P_{\max} := \frac{\pi\omega C}{4},
 \end{equation}
 which is approached, but not reached, as \(I_{\min}\) tends to zero.
-The inertia \(I_{\min}\) is that of the lightest arm that withstands the maximum tension \(T_{\max}\) of the lines, together with the generator that it drives.
-% src/optimization.jl, arm_inertia_min (the same bound as the optimization of Section 4)
-We model the arm as a uniform tube of aluminum 6061-T6 (yield strength \SI{\ArmYield}{\mega\pascal}) with an outer diameter of \SI{\ArmDiameter}{\milli\meter}, loaded at its tip by a force \(T_{\max}\) orthogonal to it.
-With a safety factor of \(\ArmSafety\), its wall must be \SI{\ArmWall}{\milli\meter} thick, hence a mass of \SI{\ArmMass}{\kilogram} and an inertia of \SI{\ArmInertia}{\kilogram\meter\squared}.
-For the generator, we take the order of magnitude of a commercial permanent magnet machine, the torque motor 1FW3281 of Siemens \parencite{Siemens1FW3}, with a rated torque of \SI{\GenTorque}{\newton\meter} at \num{\GenSpeed} revolutions per minute and a rotor of inertia about \SI{\GenInertia}{\kilogram\meter\squared} (plug-on shaft).
-Driven through a gear train of ratio \num{\GenRatio}, it covers the root mean square torque and speed of the optimized arms for all the wind speeds of Section~\ref{sec:opt-wind}, and its rotor adds \(\num{\GenRatio}^2\times\SI{\GenInertia}{\kilogram\meter\squared} \simeq \SI{\GenInertiaArm}{\kilogram\meter\squared}\) to the inertia of the arm.
-We obtain \(I_{\min} = \SI{\PtoIMin}{\kilogram\meter\squared}\), which does not account for the gears, nor for the platform that the arm turns.
-For the parameters of Table~\ref{tab:params}, \(\varepsilon = \PtoEps\) at \(I_{\min}\), so that the amplitude constraint is active and the optimal design is given by~\eqref{eq:opti_b_I_PTO}.
+The inertia \(I_{\min}\) is that of the rotating parts of the prototype of KEEP built at ENSTA, whose arm is designed to withstand the tension \(T_{\max}\) at its tip.
+% src/optimization.jl, PROTOTYPE (the same bound as the optimization of Section 4)
+The arm is a HepcoMotion HB25 aluminum beam of \SI{\ProtoBeam}{\kilogram\per\meter}, of length \(a\), whose inertia about its end is \SI{\ProtoArmInertia}{\kilogram\meter\squared}.
+The ring gear that drives the generator is a steel ring of diameter \SI{\ProtoRingDiameter}{\meter} and of square section of side \SI{\ProtoRingSection}{\milli\meter}, which adds \SI{\ProtoRingInertia}{\kilogram\meter\squared}.
+The generator is a Kollmorgen DBL8 brushless servomotor, of rated power \SI{\ProtoGenPower}{\kilo\watt} at \num{\ProtoGenSpeed} revolutions per minute and rotor inertia \SI{\ProtoGenJ}{\kilogram\square\centi\meter}; driven through a gear ratio of \num{\ProtoGenRatio}, for an arm that turns at most at \num{\ProtoArmSpeed} revolutions per minute, its rotor adds \SI{\ProtoGenInertia}{\kilogram\meter\squared} to the inertia of the arm.
+We obtain \(I_{\min} = \SI{\PtoIMin}{\kilogram\meter\squared}\), which does not account for the other gears, nor for the platform that the arm turns.
+For the parameters of Table~\ref{tab:params}, \(\varepsilon = \PtoEps\) at \(I_{\min}\), so that we are in case A and the optimal design is given by~\eqref{eq:opti_b_I_PTO}.
 Its \ac{pto} per unit of surface area of the kite is
 \begin{equation} \label{eq:pto_PTO}
     \frac{\bar P}{S}=\left(\frac{\pi^2\,\sin\theta_0\,\sqrt{\left(1+G^2\right)\sin^2\theta_0-1}}{2\,L_8}\right)\,\left(\frac{T_s\,a\,w_0}{r}\right)\,\left(\frac{r\,\cos\theta_0}{z_0}\right)^{1/7}\sqrt{1-\varepsilon^2},
 \end{equation}
 which is \SI{\PtoPowerArea}{\kilo\watt\per\square\meter} for the parameters of Table~\ref{tab:params}, that is a total power \(\bar P = \SI{\PtoKitePower}{\kilo\watt}\) for the kite of surface area \(S = \SI{\KiteArea}{\square\meter}\) (Table~\ref{tab:pto}).
 The powers given in the rest of the paper are total powers, unless they are explicitly given per unit of surface area.
-The estimate~\eqref{eq:L81_PTO_approx} gives \(L_8 \simeq \PtoLEightApprox\), which is \PtoLEightErr\,\% below the integral~\eqref{eq:L81_PTO}, and the design and its power change by less than \(1\%\) depending on which expression is used.
+The length \(L_8\) is given by its expansion~\eqref{eq:L81_PTO_approx}, \(L_8 \simeq \PtoLEightApprox\), which is \PtoLEightErr\,\% below the integral~\eqref{eq:L81_PTO}; the design and its power change by less than \(1\%\) depending on which expression is used.
 When \(\varepsilon\) is small, the \ac{pto}~\eqref{eq:pto_PTO} varies almost linearly with the glide ratio \(G\) of the kite, with the length \(a\) of the arm and with the wind speed \(w_0\); without the limit \(T_s\) on the tension, the dependence on the wind speed would be cubic, since the aerodynamic pressures, and therefore the wing loading, are quadratic.
-It also increases as the lines get shorter, even though the wind speed at the height of the kite decreases.
-The inertia of the kite is not taken into account in this estimate; it could alter the angular frequency \(\omega\), and lead to an optimal value for the line length.
+
+The estimate also has an optimal line length.
+The amplitude \(C\) of the torque does not depend on \(r\), whereas \(\omega\) is proportional to \(r^{-6/7}\) by~\eqref{eq:Vk_PTO} and~\eqref{eq:Omega_PTO}, and \(\varepsilon\) to \(\omega^2\).
+For short lines, \(\omega\) and \(\varepsilon\) are large, we are in case B, and the power \(\pi\omega C/(8\varepsilon)\) of~\eqref{pto_optimality_constraint}, proportional to \(1/\omega\), tends to zero with \(r\); for long lines, \(\omega\) tends to zero, and so does the power~\eqref{eq:opti_b_I_PTO}.
+In case A, the derivative of \(\omega\sqrt{1-\varepsilon^2}\) with respect to \(\omega\) is \((1-3\varepsilon^2)/\sqrt{1-\varepsilon^2}\), so that the power is largest for \(\varepsilon = 1/\sqrt3\), which is indeed in case A.
+At \(I = I_{\min}\), this gives the line length \(r^* = \SI{\PtoLengthOpt}{\meter}\), at which \(\omega^2 = 2C/(\sqrt3\,\pi I_{\min})\) and the power is \SI{\PtoPowerLengthOpt}{\kilo\watt}.
+This length is below the lower bound of the line length in the optimization of Section~\ref{sec:optimization} (Table~\ref{tab:opt_descr}): the estimate favors short lines, flown at a high frequency, whereas it neglects the inertia of the kite, which opposes fast motions.
 As the kite is given its speed at the center of the eight over the whole lap, and the tension is kept at its maximum whatever the motion of the arm, the estimate is larger than the power of the full model, with which it is compared in Section~\ref{sec:opt-power}.
 
 \input{tables/table6}
 % web-code: src/optimization.jl#opt_setup src/optimization.jl#pto_design src/optimization.jl#opt_tables
 
-\subsection{Upper bound from the balance of energy} \label{sec:PTO-bound}
+\subsection{Upper bound from energy balance} \label{sec:PTO-bound}
 
-In the decoupled model, the arm does not react on the kite, so that the power extracted by the generator is not taken from the kite: the model does not conserve energy, and an overestimate is expected.
-The full model of Section~\ref{sec:model} does, and its balance of energy gives an upper bound on the power.
-The lines, whose length is constant, and the cone, whose reaction is normal to the velocity of the kite, do no net work.
-By~\eqref{eq:newton_kite} and~\eqref{eq:newton_arm}, the sum of the kinetic energies of the kite and of the arm and of the potential energy of the weight~\eqref{eq:f_grav} therefore has the derivative \(\vb F_a\vdot\dot{\vb r} - b\dot\alpha^2\).
-This sum takes the same value at both ends of a periodic orbit, hence \(\bar P\) is the average of \(\vb F_a\vdot\dot{\vb r}\) over a period.
-Without drag of the lines, the aerodynamic force has norm \(\frac12\rho_a S C_R\norm{\vb w_a}^2\), where \(C_R = \sqrt{C_L^2+C_D^2}\), and its component along the apparent wind is the drag \(D\).
-Since \(\dot{\vb r} = \vb w - \vb w_a\),
+For the parameters of Table~\ref{tab:params}, the estimate above is about \SI{\PtoKitePower}{\kilo\watt}.
+We now show that the full model of Section~\ref{sec:model} cannot produce more than about \SI{\EnergyBound}{\kilo\watt} for the same parameters, whatever the inertia of the arm, the braking coefficient and the width of the eight.
+The estimate is above this bound and therefore cannot be reached, as expected from a model that does not balance the mechanical energy.
+The bound is the realistic reference for the power of the optimized design, which is \SI{\PowerOpt}{\kilo\watt} (Section~\ref{sec:opt-power}).
+
+Consider the mechanical energy of the system, the sum of the kinetic energies of the kite and of the arm and of the potential energy of the weight~\eqref{eq:f_grav},
+\begin{equation}
+    E := \frac12\,m\norm{\dot{\vb r}}^2 + \frac12\,I\dot\alpha^2 + \qty(m+\frac{m_\ell}{2})\,g\,z.
+\end{equation}
+Taking the inner product of Newton's second law~\eqref{eq:newton_kite} for the kite with \(\dot{\vb r}\), multiplying the equation~\eqref{eq:newton_arm} of the arm by \(\dot\alpha\) and adding the two, the power of the weight cancels with the derivative of the potential energy, and
+\begin{equation} \label{eq:energy-rate}
+    \dot E = \qty(\vb F_a + \vb F_\ell + \vb F_c)\vdot\dot{\vb r} + a F_\ell\,\dot\alpha\,\hat{\boldsymbol{\ell}}\vdot(\vu z\times\vu a) + T(\dot\alpha)\,\dot\alpha.
+\end{equation}
+Two of these contributions vanish.
+The reaction \(\vb F_c\) of the cone is normal to the velocity of the kite, so that \(\vb F_c\vdot\dot{\vb r} = 0\).
+The lines, whose length is constant, do no net work: as \(\vb F_\ell = -F_\ell\,\hat{\boldsymbol{\ell}}\) and \(\dot{\vb a} = a\,\dot\alpha\,\vu z\times\vu a\), the power that they take from the kite is the power that they give to the arm,
+\begin{equation}
+    \vb F_\ell\vdot\dot{\vb r} + a F_\ell\,\dot\alpha\,\hat{\boldsymbol{\ell}}\vdot(\vu z\times\vu a)
+    = -F_\ell\,\hat{\boldsymbol{\ell}}\vdot(\dot{\vb r}-\dot{\vb a})
+    = -\frac{F_\ell}{2\ell}\,\dv{t}\norm{\vb r-\vb a}^2 = 0.
+\end{equation}
+With \(T(\dot\alpha) = -b\dot\alpha\), the energy balance~\eqref{eq:energy-rate} reduces to
+\begin{equation} \label{eq:energy-balance}
+    \dot E = \vb F_a\vdot\dot{\vb r} - b\,\dot\alpha^2.
+\end{equation}
+The aerodynamic force brings energy to the system, and the generator extracts it.
+On a periodic orbit, \(E\) takes the same value at both ends of the period \(t_f\), and the integral of~\eqref{eq:energy-balance} gives
+\begin{equation} \label{eq:energy-mean}
+    \bar P = \frac{1}{t_f}\int_0^{t_f} b\,\dot\alpha^2\dd{t} = \frac{1}{t_f}\int_0^{t_f} \vb F_a\vdot\dot{\vb r}\dd{t}.
+\end{equation}
+
+It remains to bound the power \(\vb F_a\vdot\dot{\vb r}\) of the aerodynamic force.
+Without drag of the lines, \(\vb F_a = L\,\vu k_t + D\,\vu k_b\) by~\eqref{eq:f_aero}, where \(\vu k_b\) is the direction of the apparent wind \(\vb w_a\) and \(\vu k_t\) is orthogonal to it.
+Hence \(\vb F_a\vdot\vb w_a = D\norm{\vb w_a}\), and \(\norm{\vb F_a} = \frac12\rho_a S C_R\norm{\vb w_a}^2\) with \(C_R := \sqrt{C_L^2+C_D^2}\).
+Since \(\dot{\vb r} = \vb w - \vb w_a\), the Cauchy--Schwarz inequality gives
 \begin{equation}
     \vb F_a\vdot\dot{\vb r} = \vb F_a\vdot\vb w - D\norm{\vb w_a}
-    \le \frac12\,\rho_a S \norm{\vb w_a}^2\qty(C_R\norm{\vb w} - C_D\norm{\vb w_a}),
+    \le \frac12\,\rho_a S \norm{\vb w_a}^2\qty(C_R\norm{\vb w} - C_D\norm{\vb w_a}).
 \end{equation}
-and the right-hand side is largest for \(\norm{\vb w_a} = 2\,C_R\norm{\vb w}/(3\,C_D)\).
-With \(w_{\max}\) the wind speed at the highest altitude \((\ell+a)\cos(\theta_0-\Delta\theta)\) that the kite can reach, we obtain
+As a function of \(\norm{\vb w_a}\), the right-hand side is largest for \(\norm{\vb w_a} = 2\,C_R\norm{\vb w}/(3\,C_D)\), where it is equal to \(\frac{2}{27}\,\rho_a S\,C_R^3\norm{\vb w}^3/C_D^2\).
+The wind speed is itself at most \(w_{\max}\), its value at the highest altitude \((\ell+a)\cos(\theta_0-\Delta\theta)\) that the kite can reach, since its distance \(r\) to \(O\) is at most \(\ell+a\) (Section~\ref{sec:model-geometry}), and~\eqref{eq:energy-mean} yields
 \begin{equation} \label{eq:energy-bound}
     \bar P \le \frac{2}{27}\,\rho_a S\,\frac{C_R^3}{C_D^2}\,w_{\max}^3.
 \end{equation}
-For a large glide ratio, \(C_R^3/C_D^2\) is close to \(C_L G^2\), and the bound is the maximum power obtained by \textcite{Loyd1980} for a kite that pulls its lines.
-It holds for every periodic motion of the full model, whatever the inertia of the arm, the braking coefficient and the width of the eight.
-For the parameters of Table~\ref{tab:params}, it is about \SI{\EnergyBound}{\kilo\watt}.
-The estimate of Table~\ref{tab:pto} is about twice as large: it has the right order of magnitude, but the bound is the realistic limit of the power that the device can produce.
 % src/optimization.jl, energy_bound
+This bound holds for every periodic motion of the full model, and involves neither \(I\), nor \(b\), nor \(\Delta\phi\).
+For a large glide ratio, \(C_R^3/C_D^2\) is close to \(C_L G^2\), and the bound is the maximum power obtained by \textcite{Loyd1980} for a kite that pulls its lines.
+It does not account for the design of KEEP, the rocking arm, nor for the maximum tension \(T_{\max}\) of the lines, and it gives no guidance for the choice of \(I\), \(b\), \(\Delta\phi\) and \(\ell\).
+It even increases with the length of the lines, since \(w_{\max}\) grows like \((\ell+a)^{1/7}\), whereas the estimate of Section~\ref{sec:PTO-optimum} tends to zero for long lines: the smaller of the two gives the relevant order of magnitude.
 
-Two conclusions emerge from this simplified analysis.
-The arm should be as light as its strength and the generator allow, here \(I_{\min} = \SI{\PtoIMin}{\kilogram\meter\squared}\), and the generator should brake just enough to keep the swing of the arm within \(\pm\pi/2\) of the downwind direction.
-The power then grows with the glide ratio of the kite, the length of the arm and the wind speed, but its level has to be computed with the full model, which accounts for the inertia of the kite and for the reaction of the arm, and which cannot exceed~\eqref{eq:energy-bound}; this is the purpose of Section~\ref{sec:optimization}.
+Three conclusions emerge from this simplified analysis.
+The arm should be as light as its strength and the generator allow, here \(I_{\min} = \SI{\PtoIMin}{\kilogram\meter\squared}\) for the prototype, and the generator should brake just enough to keep the swing of the arm within \(\pm\pi/2\) of the downwind direction.
+The lines have an optimal length, which balances the frequency of the eight against the wind speed at the height of the kite.
+The power then grows with the glide ratio of the kite, the length of the arm and the wind speed, but its level has to be computed with the full model, which accounts for the inertia of the kite and for the reaction of the arm, and which cannot exceed~\eqref{eq:energy-bound}; this is the purpose of Section~\ref{sec:optimization}, whose initial guess is the design of the estimate, \(I = I_{\min}\) with the braking coefficient~\eqref{eq:opti_b_I_PTO}.

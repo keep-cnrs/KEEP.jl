@@ -312,7 +312,6 @@ const API = [
         "KEEP.LimitCycle.all_limit_cycles", "KEEP.LimitCycle.average_power"],
     "KEEP.SteadyState" => ["KEEP.SteadyState.all_steady_states"],
     "KEEP.Optimization" => ["KEEP.Optimization.optimize"],
-    "KEEP.PointMassPara" => ["KEEP.PointMassPara.optimal_torque_slope"],
 ]
 
 function write_api()

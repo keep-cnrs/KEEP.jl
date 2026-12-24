@@ -1,12 +1,12 @@
 \section{Estimate of the eight length} \label{app8}
 
-Let \(\mu=2\Delta\theta\) and \(\nu=\Delta\phi\sin\theta_0\), and let \(\widetilde L_8\) be the quantity obtained by replacing \(\sin^2(\theta_0+\Delta\theta\sin2\tau)\) by \(\sin^2\theta_0\) in the length~\eqref{eq:L81_PTO} of the eight,
+Let \(\mu:=2\Delta\theta\) and \(\nu:=\Delta\phi\sin\theta_0\), and let \(\widetilde L_8\) be the quantity obtained by replacing \(\sin^2(\theta_0+\Delta\theta\sin2\tau)\) by \(\sin^2\theta_0\) in the length~\eqref{eq:L81_PTO} of the eight,
 \[
-    \widetilde L_8=\int_0^{2\pi}\sqrt{\mu^2\cos^22\tau+\nu^2\cos^2\tau}\,\dd\tau .
+    \widetilde L_8:=\int_0^{2\pi}\sqrt{\mu^2\cos^22\tau+\nu^2\cos^2\tau}\,\dd\tau .
 \]
 To estimate the error of this approximation, put
 \[
-    \Lambda(\mu,\vartheta)=\int_0^{2\pi}\sqrt{\mu^2\cos^22\tau+\Delta\phi^2\cos^2\tau\,\sin^2(\theta_0+\vartheta\sin2\tau)}\,\dd\tau,
+    \Lambda(\mu,\vartheta):=\int_0^{2\pi}\sqrt{\mu^2\cos^22\tau+\Delta\phi^2\cos^2\tau\,\sin^2(\theta_0+\vartheta\sin2\tau)}\,\dd\tau,
 \]
 so that \(L_8=\Lambda(2\Delta\theta,\Delta\theta)\) and \(\widetilde L_8=\Lambda(2\Delta\theta,0)\).
 By the symmetry \(\tau\mapsto\pi-\tau\), \(\partial_\vartheta\Lambda(\mu,0)=0\) for every \(\mu\), and Taylor's formula in \(\vartheta\) gives \(L_8-\widetilde L_8=\int_0^{\Delta\theta}(\Delta\theta-\vartheta)\,\Lambda_{\vartheta\vartheta}(2\Delta\theta,\vartheta)\,\dd\vartheta\).
@@ -15,20 +15,20 @@ The second derivative \(\Lambda_{\vartheta\vartheta}\) is continuous at \((0,0)\
     L_8=\widetilde L_8-\frac{16}{15}\,\nu\,\Delta\theta^2+o(\Delta\theta^2).
 \end{equation}
 It remains to compute \(\widetilde L_8\), which is a complete elliptic integral.
-Set \(\gamma=\mu^2/(\mu^2+\nu^2)\in(0,1)\) and \(X=\sin^2\tau\).
+Set \(\gamma:=\mu^2/(\mu^2+\nu^2)\in(0,1)\) and \(X:=\sin^2\tau\).
 By the symmetries of the integrand,
 \[
-    \widetilde L_8=4\mu\int_0^1\frac{H(X)\,\dd X}{\Psi},\qquad \Psi^2=X(1-X)\,H(X),\qquad H(X)=X^2-\frac{1+3\gamma}{4\gamma}X+\frac1{4\gamma}\cdot
+    \widetilde L_8=4\mu\int_0^1\frac{H(X)\,\dd X}{\Psi},\qquad \Psi^2:=X(1-X)\,H(X),\qquad H(X):=X^2-\frac{1+3\gamma}{4\gamma}X+\frac1{4\gamma}\cdot
 \]
-For \(\gamma\ne1/9\), the curve \(\Psi^2=X(1-X)H(X)\) has genus one, and the change of variables \(x=(1/X-\tfrac13(2+3\gamma))/(16\gamma)\), \(y=\Psi/(16\gamma X^2)\) puts it in the Weierstrass form \(y^2=4x^3-g_2x-g_3\), with
+For \(\gamma\ne1/9\), the curve \(\Psi^2=X(1-X)H(X)\) has genus one, and the change of variables \(x:=(1/X-\tfrac13(2+3\gamma))/(16\gamma)\), \(y:=\Psi/(16\gamma X^2)\) puts it in the Weierstrass form \(y^2=4x^3-g_2x-g_3\), with
 \[
-    g_2=\frac{9\gamma^2-9\gamma+1}{192\,\gamma^2},\qquad g_3=\frac{(3\gamma-1)(18\gamma^2-21\gamma+2)}{27648\,\gamma^3}\cdot
+    g_2:=\frac{9\gamma^2-9\gamma+1}{192\,\gamma^2},\qquad g_3:=\frac{(3\gamma-1)(18\gamma^2-21\gamma+2)}{27648\,\gamma^3}\cdot
 \]
-The points \(X=1\) and \(X=\infty\) become \(x=e_r=(1-3\gamma)/(48\gamma)\) and \(x=x_\infty=-(2+3\gamma)/(48\gamma)\).
+The points \(X=1\) and \(X=\infty\) become \(x=e_r:=(1-3\gamma)/(48\gamma)\) and \(x=x_\infty:=-(2+3\gamma)/(48\gamma)\).
 Let \(\wp\) and \(\zeta\) be the Weierstrass functions of \((g_2,g_3)\) (the notation is local to this appendix), and let
 \[
-    \omega_1=\int_{e_r}^{\infty}\frac{\dd x}{\sqrt{4x^3-g_2x-g_3}},\qquad \eta_1=\zeta(\omega_1),\qquad
-    \mathfrak a=-i\int_{-\infty}^{x_\infty}\frac{\dd x}{\sqrt{g_3+g_2x-4x^3}},
+    \omega_1:=\int_{e_r}^{\infty}\frac{\dd x}{\sqrt{4x^3-g_2x-g_3}},\qquad \eta_1:=\zeta(\omega_1),\qquad
+    \mathfrak a:=-i\int_{-\infty}^{x_\infty}\frac{\dd x}{\sqrt{g_3+g_2x-4x^3}},
 \]
 so that \(\wp(\omega_1)=e_r\) and \(\wp(\mathfrak a)=x_\infty\).
 With \(x=\wp(u)\), \(\dd X/\Psi=\dd u\) and \(X\in[0,1]\) corresponds to \(u\in[0,\omega_1]\).

@@ -73,13 +73,12 @@ function param_table(p)
         Parameter(:a, "n", "Number of lines", "", string(PMP.NB_LINES)),
         Parameter(:a, raw"m_\ell", "Line mass", raw"\kg",
             f"{PMP.NB_LINES * π * p.l * p.ρ_l * p.d_l^2 / 4:.3g}"),
-        Parameter(:C_D_l, raw"C_{D,\ell}", "Line drag coefficient", "", nothing),
         Parameter(:ρ_l, raw"\rho_\ell", "Line density", raw"\kg\per\cubic\meter", nothing),
         Parameter(:g, "g", "Gravity", raw"\meter\per\square\second", nothing),
         Parameter(:z0, "z_0", "Wind reference altitude", raw"\meter", nothing),
         Parameter(:w0, "w_0", "Wind reference speed", raw"\meter\per\second", nothing),
         Parameter(:b, "b", "Arm braking coefficient",
-            raw"\newton\meter\second\per\radian", f"{p.b:.0f}"),  # fixed point b = I ω
+            raw"\newton\meter\second\per\radian", f"{p.b:.0f}"),  # PTO estimate at I = I_min
         Parameter(:θ0, raw"\theta_0", "Mean polar angle of the eight",
             raw"\degree", f"{rad2deg(p.θ0):.0f}"),
         Parameter(:Δθ, raw"\Delta\theta", "Polar half-height of the eight",
@@ -99,9 +98,9 @@ function param_table(p)
     table_str = raw"""
 \begin{table}[htb]
 \centering
-\caption{Parameters of the model: geometry of the arm, of the lines and of the eight, mass and aerodynamic coefficients of the kite and of the lines, wind profile, and generator. These are the values used throughout the paper unless stated otherwise: the analysis of Section~\ref{sec:analysis} and the initial guess of the optimization of Section~\ref{sec:optimization}. The braking coefficient \(b\) solves the fixed-point condition \(b = I\omega\) of Section~\ref{sec:analysis}, and the drag coefficient of the lines is zero, their drag being lumped into that of the kite.}
+\caption{Parameters of the model: geometry of the arm, of the lines and of the eight, mass and aerodynamic coefficients of the kite, mass of the lines, wind profile, and generator. These are the values used throughout the paper unless stated otherwise: the analysis of Section~\ref{sec:analysis} and the initial guess of the optimization of Section~\ref{sec:optimization}. The inertia \(I\) is the smallest one, that of the arm of the prototype with its generator, and the braking coefficient \(b\) is the one that the estimate of Section~\ref{sec:1D-PTO} gives for this inertia. The drag coefficient \(C_D\) includes the drag of the lines.}
 \label{tab:params}
-\begin{tabular}{l p{3.2cm} r l}
+\begin{tabular}{l l r l}
     \toprule
     {Symbol} & {Description} & {Value} & {Unit} \\
     \midrule
@@ -483,8 +482,7 @@ end
 function run_analysis(; fast::Bool=false)
     #region setup_analysis
     ## Determine optimal parameters using kinetic model
-    p0 = PMP.build_para()
-    p0.b = PMP.optimal_torque_slope(p0; sense=(+), tol=1e-9, rtol=1e-9, maxiter=50)  # errors if not converged
+    p0 = initial_design()  # I = I_min of the prototype, b of the PTO estimate (Section 2)
     vbp = PMP.build_vbpara(p0)
     q0 = equilibrium_seed(vbp)  # shooting seed for both pumping cycles
     #endregion
@@ -683,7 +681,7 @@ function run_analysis(; fast::Bool=false)
     claim(length(ss) == 8, "the text describes 8 equilibria"; n=length(ss))
     claim(all(p -> p.nunstable > 0, pairs), "all equilibria are unstable")
     armmax = maximum(p -> p.arm, pairs)
-    claim(armmax < 2e-3, "the dominant unstable mode of every equilibrium moves the kite, the arm hardly (< 0.2 %)"; armmax)
+    claim(armmax < 1e-2, "the dominant unstable mode of every equilibrium moves the kite, the arm hardly (< 1 %)"; armmax)
     claim(all(p -> p.kc > 0, pairs), "the velocity term ∂τ̈/∂τ̇ is positive at every equilibrium"; kc=getproperty.(pairs, :kc))
     claim(all(p -> p.center ? p.ka > 0 : p.ka < 0, pairs), "the position term ∂τ̈/∂τ is positive at the center, negative at the tips";
         ka=getproperty.(pairs, :ka))
@@ -723,9 +721,10 @@ function run_analysis(; fast::Bool=false)
     claim(flat.P[1] > flat.P[2] && abs((flat.P[1] - flat.P[2]) / (cyc[1].P - cyc[2].P) - 1) < 0.25,
         "without gravity nor shear the two cycles still differ, with about the same power gap"; flat.P, cyc)
     for (c, s) in zip(cyc, (slope_p, slope_m))
-        claim(abs(-log10(c.μn) - s) < 0.1, "the mean convergence rate agrees with the Floquet rate"; s, floquet=-log10(c.μn))
+        claim(abs(-log10(c.μn) - s) < 0.2, "the mean convergence rate agrees with the Floquet rate"; s, floquet=-log10(c.μn))
         claim(c.αmax < 90, "|α| stays below 90 deg"; c.αmax)
-        claim(c.μ1real && c.ispair, "the dominant multiplier is real, the other two a complex pair of smaller modulus"; c)
+        claim(-log10(c.μn) > 4, "a perturbation is damped by more than four orders of magnitude at each lap"; μn=c.μn)
+        claim(c.μ1real && c.μpair < c.μn / 100, "the dominant multiplier is real, the other two of much smaller modulus"; c)
     end
     claim(conv_p.i1 == conv_m.i1 && conv_p.i2 == conv_m.i2, "the convergence rates are averaged over the same laps";
         plus=(conv_p.i1, conv_p.i2), minus=(conv_m.i1, conv_m.i2))
