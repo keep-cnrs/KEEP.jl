@@ -961,7 +961,7 @@ function pto_table(p)
         "\\begin{table}[htb]", "\\centering",
         "\\caption{Power take-off estimate of Section~\\ref{sec:1D-PTO} for the parameters of Table~\\ref{tab:params}, " *
         "with the maximum wing loading \\(T_s = \\SI{$(round(Int, PTO_TS))}{\\newton\\per\\square\\meter}\\) and the smallest inertia \\(I_{\\min}\\) of Table~\\ref{tab:opt_descr}. " *
-        "The length \\(L_8\\) of the eight is computed from the integral~\\eqref{eq:L81_PTO} (first column of values) or from its expansion~\\eqref{eq:L81_PTO_approx} (second one): the results differ by less than 1\\%, so that the expansion is enough. " *
+        "The length \\(L_8\\) of the eight is computed from the integral~\\eqref{eq:L81_PTO} (first column of values) or from its expansion~\\eqref{eq:L81_PTO_approx} (second one): the results differ by less than \\(1\\%\\), so that the expansion is enough. " *
         "Top: the optimal design, which has the smallest admissible inertia and a braking coefficient set by the amplitude constraint \\(\\abs{\\alpha} \\le \\pi/2\\) (case A). " *
         "Middle: the quantities that determine it. " *
         "Bottom: its average power, in total for the kite of surface area \\(S = \\SI{$(round(Int, p.S))}{\\square\\meter}\\) and per unit of surface area, and the supremum of the power, for an arm without inertia.}",
@@ -1071,7 +1071,7 @@ function numbers_tex(; p_start, p_ref, opt_iter, winds, sweep, dtheta, dtheta_op
         where = ibest == 1 ? "is largest at the lower end of the range, \\(" : "peaks, among the sampled angles, at \\("
         "the continuation reaches the whole range, and the re-optimized power " * where *
         f"{ang[ibest]:.1f}" * "^\\circ\\), " *
-        f"{100 * (Popt[ibest] - 1):.1f}" * "\\,\\% above its nominal value"
+        "\\(" * f"{100 * (Popt[ibest] - 1):.1f}" * "\\%\\) above its nominal value"
     end
     r1(x) = f"{x:.1f}"
     r2(x) = f"{x:.2f}"

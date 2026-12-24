@@ -223,14 +223,14 @@ Such turns are at or beyond what a kite can fly: the optimum is a result of the 
 
 The optimum of Table~\ref{tab:opt_results} owes part of its power to turns that the model does not penalize.
 The kite is a point mass on a prescribed cone, whose reaction \(\vb F_c\) (Section~\ref{sec:model-eom}) provides, at no cost, the force that makes it turn.
-Along the optimized cycle, the norm of this reaction is \SI{\ConeMeanOpt}{\kilo\newton} on average and reaches \SI{\ConeMaxOpt}{\kilo\newton}, that is on average \ConeRatioOpt\,\% of the norm of the aerodynamic force, against \ConeRatioInit\,\% for the initial design.
+Along the optimized cycle, the norm of this reaction is \SI{\ConeMeanOpt}{\kilo\newton} on average and reaches \SI{\ConeMaxOpt}{\kilo\newton}, that is on average \(\ConeRatioOpt\%\) of the norm of the aerodynamic force, against \(\ConeRatioInit\%\) for the initial design.
 In flight, the force of a turn comes from the aerodynamic force, by steering, and it costs traction; with constant aerodynamic coefficients, the model does not account either for the deformation of the wing in sharp turns.
 
 To measure what these turns buy, Table~\ref{tab:dphi} holds the half-width \(\Delta\phi\) of the eight at several values and optimizes \((\ell, I, b)\) at each.
-Once the other parameters follow, the power is almost flat in \(\Delta\phi\): at \(\Delta\phi = \SI{20}{\degree}\), it is only \DphiTwentyLoss\,\% below that of the optimum, with a maximum acceleration of \(\DphiTwentyAccG\,g\) against \(\AccMaxOptG\,g\).
+Once the other parameters follow, the power is almost flat in \(\Delta\phi\): at \(\Delta\phi = \SI{20}{\degree}\), it is only \(\DphiTwentyLoss\%\) below that of the optimum, with a maximum acceleration of \(\DphiTwentyAccG\,g\) against \(\AccMaxOptG\,g\).
 The argument that kept \(\Delta\theta\) out of the design parameters (Section~\ref{sec:opt-wind}) applies to \(\Delta\phi\) as well, with larger factors.
 We therefore recommend the design with \(\Delta\phi\) held at \SI{\DphiRec}{\degree}.
-It produces \SI{\PowerDphiRec}{\kilo\watt}, that is \(\DphiRecGain\%\) more than the initial design and \DphiRecLoss\,\% less than the optimum, with a maximum acceleration of \(\DphiRecAccG\,g\), below the \(\AccMaxInitG\,g\) of the initial design, a smallest radius of curvature of \SI{\DphiRecRadius}{\meter}, and a reaction of the cone of \ConeRatioRec\,\% of the aerodynamic force on average.
+It produces \SI{\PowerDphiRec}{\kilo\watt}, that is \(\DphiRecGain\%\) more than the initial design and \(\DphiRecLoss\%\) less than the optimum, with a maximum acceleration of \(\DphiRecAccG\,g\), below the \(\AccMaxInitG\,g\) of the initial design, a smallest radius of curvature of \SI{\DphiRecRadius}{\meter}, and a reaction of the cone of \(\ConeRatioRec\%\) of the aerodynamic force on average.
 The optimum over \(\Theta\) remains the reference of the model, and the recommended design is the one that we expect a kite to fly; a constraint on the turns in the optimization itself is left for future work.
 
 \input{tables/table7}
