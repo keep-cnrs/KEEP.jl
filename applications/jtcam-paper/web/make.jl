@@ -311,6 +311,8 @@ const API = [
     "KEEP.LimitCycle" => ["KEEP.LimitCycle.compute_limit_cycle", "KEEP.LimitCycle.refine_shooting",
         "KEEP.LimitCycle.all_limit_cycles", "KEEP.LimitCycle.average_power"],
     "KEEP.SteadyState" => ["KEEP.SteadyState.all_steady_states"],
+    # TODO(confidence=5): replace KEEP.PointMassPara.optimal_torque_slope with
+    # KEEP.Optimization.pto_optim and KEEP.Optimization.default_bounds
     "KEEP.Optimization" => ["KEEP.Optimization.optimize"],
     "KEEP.PointMassPara" => ["KEEP.PointMassPara.optimal_torque_slope"],
 ]

@@ -59,6 +59,8 @@ We develop a low-fidelity model of this device, in which the kite is a point mas
 A simplified model with one-way coupling, in which the kite drives the arm but the arm does not act on the kite, gives the order of magnitude of the power in closed form, and the energy balance of the full model bounds it from above.
 The dynamics has unstable equilibria and two attracting limit cycles, one for each direction of travel of the kite.
 The line length, the inertia of the arm, the braking coefficient of the generator and the width of the figure-eight are then optimized for the average power by single shooting.
+% TODO(confidence=5): digits before % in math mode (\(\PowerGain\%\)) use the math font, not the
+% body font (Alain, PR #101, p. 29): replace \(\Macro\%\) by \Macro\,\% in main.tex and sections/
 At a wind speed of \SI{\WindRef}{\meter\per\second}, for a kite of \SI{\KiteArea}{\square\meter} with a glide ratio of \GlideRef, the optimum produces \(\PowerGain\%\) more power than the initial design, but relies on turns that are sharper than a kite can fly; a design with gentle turns keeps most of this gain (\(+\DphiRecGain\%\)), and the power depends strongly on the glide ratio.
 All the results are reproducible with the open-source Julia package KEEP.jl.
 \end{abstract}

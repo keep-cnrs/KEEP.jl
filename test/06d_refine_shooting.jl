@@ -4,7 +4,8 @@ using Logging: NullLogger, with_logger
 
 import KEEP.PointMass4 as PM4
 using KEEP.LimitCycle
-using KEEP.PointMassPara: build_para, build_vbpara, optimal_torque_slope
+using KEEP.PointMassPara: build_para, build_vbpara
+using KEEP.Optimization: pto_optim, pto_optim!, default_bounds
 
 "Replicate the settling step of `compute_limit_cycle` (no refinement)."
 function settled_shooting(u0, vbp; tol)
@@ -68,13 +69,25 @@ end
     @test maximum(abs, endpoint_residuals(lc; sense=sense)) < 10tol
 end
 
-@testset "optimal_torque_slope: error message on non-convergence" begin
-    err = try
-        optimal_torque_slope(build_para(); maxiter=1, rtol=0.0)
-        nothing
-    catch e
-        e
-    end
-    @test err isa ErrorException
-    @test occursin("in 1 iterations (rtol = 0.0)", err.msg)
+@testset "pto_optim: closed-form PTO design" begin
+    p = build_para()
+    d = pto_optim(p)
+    @test d.active
+    @test d.I == 113.0
+    # amplitude constraint is active: b = ω √(2 I_c² - I²) and |α| = π/2
+    @test d.b ≈ d.ω * sqrt(2d.Ic^2 - d.I^2)
+    @test d.P ≈ π * d.ω * d.C / 4 * sqrt(1 - d.I^2 / (2d.Ic^2))
+    @test d.C / (d.ω * sqrt(d.I^2 * d.ω^2 + d.b^2)) ≈ π / 2
+
+    # Case B (inactive constraint) for a heavy arm
+    heavy = pto_optim(p; Imin=2d.Ic)
+    @test !heavy.active
+    @test heavy.b ≈ heavy.I * heavy.ω
+    @test heavy.P ≈ heavy.C^2 / (4heavy.I * heavy.ω)
+
+    q, d2 = pto_optim!(copy(p))
+    @test q.I == d2.I && q.b == d2.b
+    lo, up = default_bounds([:l, :I, :b, :Δφ])
+    @test lo == [15.0, 113.0, 1e-3, deg2rad(10)]
+    @test up == [200.0, 4000.0, 1e6, deg2rad(45)]
 end

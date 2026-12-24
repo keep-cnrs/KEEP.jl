@@ -4,6 +4,8 @@
 # half-width) at the reference wind speed, then at each wind speed, and the
 # sensitivity to the half-height of the eight Δθ (held fixed in the optimization).
 #
+# TODO(confidence=5): the initial design is now KEEP.Optimization.pto_optim (PTO case A),
+# not the kinetic criterion b = I ω (`PMP.optimal_torque_slope`, one limit cycle per iteration)
 # The reference is the default parameters with the torque slope set by the
 # kinetic criterion b = I ω (`PMP.optimal_torque_slope`, one limit cycle per
 # iteration), not the default torque slope. The optimizations are limited by an
@@ -48,6 +50,9 @@ const GLIDE_LOW = 5                           # glide ratio of the sensitivity s
 const DPHI_REC = 30.0                         # half-width (deg) of the design recommended with gentler turns
 const SENSE = +
 const SYMS = [:l, :I, :b, :Δφ]  # ℓ, I, b and the half-width
+# TODO(confidence=5): align L_BOUNDS, GENERATOR, B_BOUNDS, ARM_SIZING, I_BOUNDS, DPHI_BOUNDS
+# with KEEP.Optimization.default_bounds: I ∈ [113, 4000] kg m², b ∈ [1e-3, 1e6] N m s/rad,
+# Δφ ∈ [10°, 45°], ℓ ∈ [15, 200] m (prototype inertia, wide b bound)
 const L_BOUNDS = (15.0, 200.0)               # line length ℓ (m)
 """
 Generator and gear train that the bounds of `I` and `b` are built on (orders of magnitude,
@@ -100,6 +105,8 @@ const DTHETA_RANGE = (2.0, 20.0)              # Δθ sweep, in degrees
 # Starting designs (ℓ, I, b, Δφ) of the multi-start of the reference optimization (ℓ in m,
 # I in kg m², b in N m s/deg or :fixedpoint for b = Iω, Δφ in deg): the paper's start,
 # then designs spread over the box (shorter or longer lines, lighter or heavier arm).
+# TODO(confidence=5): drop `:fixedpoint` and use KEEP.Optimization.pto_optim; Ipopt does not
+# converge from (ℓ = 31, I = 113, b ≈ 3208, Δφ = 50°), so include a Δφ = 20° start (Alain, PR #101)
 const MULTISTARTS = [(31.0, 1300.0, :fixedpoint, 50.0), (31.0, 100.0, 5.0, 20.0),
     (18.0, 100.0, 8.0, 14.0), (20.0, 200.0, 10.0, 30.0), (40.0, 3000.0, 100.0, 70.0),
     (50.0, 1300.0, 50.0, 50.0), (80.0, 500.0, 30.0, 40.0), (25.0, 3500.0, 130.0, 25.0)]
@@ -337,6 +344,8 @@ function multistart(p_ref, lower, upper; iters=MAX_ITER, starts=MULTISTARTS)
         p.l, p.I, p.Δφ = l, I, deg2rad(dphi)
         start = (l, I, b, dphi)
         r = try
+            # TODO(confidence=5): replace PMP.optimal_torque_slope with OPT.pto_optim; also note
+            # b in MULTISTARTS is in N m s/deg while the solver expects N m s/rad
             p.b = b === :fixedpoint ? PMP.optimal_torque_slope(p; tol=1e-9, rtol=1e-9, maxiter=50) : b * rad2deg(1)
             opt_step(p, SYMS, lower, upper; iters, strict=false)
         catch e
@@ -865,6 +874,8 @@ eight, angular frequency ω, then the optimal design `pto_optimum` (`pto` is its
 unit kite area, `pto0` the supremum as `Imin → 0`, `Iseq` the threshold between the two
 regimes and `Wseq` the power per unit area there).
 """
+# TODO(confidence=5): replace the kite/arm calculation by KEEP.Optimization.pto_optim(p);
+# add the optimal line length r* (ε = 1/√3) and use r = l, not l + a sin θ0 (Alain, PR #101)
 function pto_estimate(p; Ts=PTO_TS, Imin=I_BOUNDS[1], n=100_000, approx=false)
     G = p.C_L / p.C_D
     Vk = p.w0 * (p.l * cos(p.θ0) / p.z0)^(1 / p.n_wind) * sqrt((1 + G^2) * sin(p.θ0)^2 - 1)
@@ -895,6 +906,7 @@ end
 Power of the one-way coupled model at the optimal braking, as a function of the (smallest
 admissible) inertia of the arm: constraint active (blue), inactive (orange), with the
 smallest inertia of the arm (circle) and that of the initial guess `p` (diamond)."""
+# TODO(confidence=5): axis on [I_min, I_max], circle at I_min = 113, no diamond (Alain, PR #101)
 function plot_pto_inertia(p)
     (; C, ω, I, Iref, Iseq) = pto_estimate(p)
     P(x) = pto_optimum(x; C, ω).P / 1000
@@ -937,6 +949,8 @@ Table `tab:pto` (file table6): the power take-off estimate of section "Estimatio
 take-off" for the parameters `p` of Table 1, with the length of the eight from its
 integral (eq:L81_PTO) and from its estimate (eq:L81_PTO_approx).
 """
+# TODO(confidence=5): drop the P̄/S row, keep one L_8 column (expansion only), add r* and
+# the energy bound rows (Alain, PR #101)
 function pto_table(p)
     cols = (pto_estimate(p), pto_estimate(p; approx=true))
     claim(all(c -> c.active, cols), "PTO: the amplitude constraint is active at I = I_min")
@@ -1079,6 +1093,8 @@ function numbers_tex(; p_start, p_ref, opt_iter, winds, sweep, dtheta, dtheta_op
     end
     pto = pto_estimate(p_start)
     cc = curvature_check(p_ref)
+    # TODO(confidence=5): remove the Siemens/aluminum-tube arm checks (arm_inertia_min, GENERATOR,
+    # Ineed) and update the macros below for the prototype I_min = 113 kg m² (PR #101)
     # inertia of the lines (modeling section): one third of their mass, then all of it
     lines3, lines1 = (maximum(abs, line_inertia_effect.((p_start, p_ref), k)) for k in (1 / 3, 1.0))
     claim(lines3 < 1 && lines1 < 5, "the inertia of the lines hardly changes the power"; lines3, lines1)
@@ -1172,6 +1188,7 @@ function numbers_tex(; p_start, p_ref, opt_iter, winds, sweep, dtheta, dtheta_op
     # flight regime, against the published envelope of soft kites (conclusion): 300 N/m², 24 m/s
     claim(all(c -> c.loading > 300 && c.wa > 24, (cone0, cone1)), "the mean wing loading and apparent wind exceed the published envelope for both designs"; cone0, cone1)
     r2s(x) = string(Int(round(x; sigdigits=2)))
+    # TODO(confidence=5): remove line_drag_study and the LineDrag* macros (line drag lumped into C_D, PR #101)
     # drag of the lines (sensitivity)
     claim(ldrag.best !== nothing, "the optimization with the drag of the lines converges")
     lb = something(ldrag.best, (; p=(; l=NaN, Δφ=NaN), rep=nanrep))
@@ -1463,6 +1480,9 @@ function run_optimization(; fast::Bool=false)
     files = String[]
 
     #region opt_setup
+    # TODO(confidence=5): p_start from OPT.pto_optim!(p_start) and lower/upper from
+    # OPT.default_bounds(SYMS); Ipopt must start at Δφ = 20° while Table 1 keeps Δφ = 50°
+    # (Ipopt does not converge from Δφ = 50°; Alain, PR #101, p. 23 & 25)
     p_start = PMP.build_para(w0=WIND_REF)
     p_start.b = PMP.optimal_torque_slope(p_start; tol=1e-9, rtol=1e-9, maxiter=50)  # b = I ω
     lower = [first(L_BOUNDS), first(I_BOUNDS), first(B_BOUNDS), first(DPHI_BOUNDS)]
@@ -1547,6 +1567,7 @@ function run_optimization(; fast::Bool=false)
     sols = map((p_start, p_ref)) do p
         LC.compute_limit_cycle(PMP.build_vbpara(p); sense=SENSE, tol=TOL, save_everystep=true)
     end
+    # TODO(confidence=4): initial guess is now the PTO design (I = 113, b ≈ 3208), not I = 1300, b = Iω
     # initial guess (I = 1300, b = Iω; not the PTO optimum of section C) and the same
     # system optimized for average power
     fig_ts = plot_time_series_grid(sols; titles=("Initial guess", "Dynamic optimum"))

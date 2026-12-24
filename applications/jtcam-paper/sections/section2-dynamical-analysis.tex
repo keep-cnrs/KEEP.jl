@@ -1,7 +1,10 @@
 \section{Analysis of the dynamics: equilibria and periodic orbits} \label{sec:analysis}
 
 This section describes the dynamics of the four-dimensional system \(\dot{\vb x} = f(\vb x)\) of Section~\ref{sec:model-eom} for one set of parameters, the one of Table~\ref{tab:params}.
+% TODO(confidence=5): I = I_min = 113 kg m² and b from PTO case A (eq:opti_b_I_PTO) with the
+% expansion of L_8, not I = 1300 and the b = Iω fixed point (PR #101); regenerate Section 3
 The inertia of the arm is \(I = \SI{1300}{\kilogram\meter\squared}\), the initial guess of the optimization of Section~\ref{sec:optimization}: the results of this section describe the device before optimization, which the optimized design of Section~\ref{sec:optimization} is compared with.
+% TODO(confidence=5): drop the fixed-point paragraph b ← 2π I/t_f(b); b now comes from pto_optim
 At this inertia, the braking coefficient \(b\) satisfies the condition~\eqref{pto_optimality_constraint}, \(b = I\omega\), that maximizes the average power of the one-way coupled model of Section~\ref{sec:1D-PTO} for a given inertia \(I\), where \(\omega := 2\pi/t_f\) is now the angular frequency of the limit cycle of the full system with \(\dot\tau > 0\) (see Section~\ref{sec:analysis-cycles}) rather than the estimate~\eqref{eq:Omega_PTO}.
 As the period \(t_f\) depends on \(b\), this condition is a fixed-point equation, solved by iterating \(b \leftarrow 2\pi I/t_f(b)\).
 % Units: the state and the parameters are in physical units (s, rad, rad/s); the code

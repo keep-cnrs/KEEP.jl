@@ -20,7 +20,7 @@ import KEEP: DEFAULT_TOLERANCE, TAU0
 import KEEP.PointMass4 as PM4
 using KEEP.LimitCycle: compute_limit_cycle
 
-export make_bounds, compute_dims, optimize
+export make_bounds, default_bounds, compute_dims, optimize, pto_optim, pto_optim!
 
 
 const MIN_TF = 1e-3
@@ -35,9 +35,12 @@ const MIN_ABS_D_TAU = 0.0
 const MAX_ABS_D_TAU = 100.0
 const CONSTRAINT_TOL_MULTIPLIER = 1.0
 
-# TODO: add calculation details
-# Inertia of generator: 153 kg cm^2 = 0.0153 kg m^2
-# Inertia of arm
+# Minimum inertia of the rotating apparatus of the KEEP prototype (kg m²):
+# HepcoMotion HDS2 beam (24 kg/m over 2 m about one end) ~ 64, steel ring gear
+# (Ø 1.8 m, 30 mm square section) ~ 32, Kollmorgen DBL8 generator rotor
+# (153 kg cm² × 33.3² gear ratio) ~ 17; total ~ 113.
+# Maximum inertia: 1 t added at the tip of the 2 m arm (4000 kg m²).
+const PTO_TS = 1000.0  # maximum wing loading T_s (N/m²) of the PTO estimate
 const MIN_INERTIA = 113.
 const MAX_INERTIA = 4000.
 const MIN_BRAKING = 1e-3
@@ -65,28 +68,72 @@ function make_bounds(p, choosen_syms; multiplier=3)
 end
 
 """
-Use bounds defined as defaults in this file
+    default_bounds(choosen_syms)
+
+Lower and upper bounds for `choosen_syms` from the default constants of this file,
+as a pair `(lower, upper)` of vectors in physical units, as expected by [`optimize`](@ref).
 """
 function default_bounds(choosen_syms)
     bounds = Dict(
-        :I => (MIN_INERTIA, MAX_INERTIA)
-        :b => (MIN_BRAKING, MAX_BRAKING)
-        :Δφ=> (MIN_DELTAPHI, MAX_DELTAPHI)
-        :l => (MIN_LINE_LENGTH, MAX_LINE_LENGTH)
+        :I => (MIN_INERTIA, MAX_INERTIA),
+        :b => (MIN_BRAKING, MAX_BRAKING),
+        :Δφ => (MIN_DELTAPHI, MAX_DELTAPHI),
+        :l => (MIN_LINE_LENGTH, MAX_LINE_LENGTH),
     )
-    
-    return [bounds[s] for s in choosen_syms]
+    pairs = [bounds[s] for s in choosen_syms]
+    return [Float64(first(p)) for p in pairs], [Float64(last(p)) for p in pairs]
 end
 
-function pto_optim()
-    #  -     C = T_{\max}\, a \sin\theta_0 = S\, T_s\, a \sin\theta_0.
-    #  -     V_k = w_0\,\left(\frac{r\cos\theta_0}{z_0}\right)^{1/7}\sqrt{\left(1+G^2\right)\sin^2\theta_0-1},
-    #  -     L_8=4\Delta\phi\sin\theta_0+\frac{8\,\Delta\theta^2}{\Delta\phi\sin\theta_0}\Bigl[\ln\frac{2\Delta\phi\sin\theta_0}{\Delta\theta}-\frac56-\frac2{15}\Delta\phi^2\sin^2\theta_0\Bigr]+o(\Delta\theta^2).
-    #  -     \omega=\frac{2\pi V_k}{rL_8}\cdot
-    #  -     I = I_min (lower bound)
-    #  -     b = \omega\sqrt{2I_c^2 - I^2},
-    #  -     P = \frac{\pi\omega C}{4}\sqrt{1 - \frac{I^2}{2I_c^2}}
-    @assert false "Not implemented"
+"""
+    pto_optim(p = build_para(); Ts = PTO_TS, Imin = MIN_INERTIA, r = p.l)
+
+Closed-form optimum `(I, b)` of the one-way coupled power take-off estimate
+(Alain Nême's model), used as a starting design for [`optimize`](@ref).
+
+The kite motion is prescribed independently of the arm: at the center of the eight,
+with `G = C_L / C_D` and `r ≈ l`,
+
+    C   = T_max a sin θ0 = S Ts a sin θ0,
+    V_k = w0 (r cos θ0 / z0)^(1/n_wind) sqrt((1 + G²) sin²θ0 - 1),
+    L_8 = 4 s + (8 Δθ² / s) [ln(2 s / Δθ) - 5/6 - (2/15) s²],  s = Δφ sin θ0,
+    ω   = 2π V_k / (r L_8).
+
+The arm then solves `I α̈ = C cos(ωt) - b α̇` with |α| ≤ π/2. The critical inertia
+is `I_c = √2 C / (π ω²)`. Since the optimal power `P(I, b*(I))` decreases with `I`
+in both regimes, the optimum is at `I = Imin`, with
+ - case A (`I ≤ I_c`, amplitude constraint active): `b = ω √(2 I_c² - I²)`,
+   `P = (π ω C / 4) √(1 - I² / (2 I_c²))`;
+ - case B (`I ≥ I_c`, constraint inactive): `b = I ω`, `P = C² / (4 I ω)`.
+
+Returns a named tuple `(; I, b, P, C, ω, Vk, L_8, Ic, ε, active)` in physical units.
+"""
+function pto_optim(p=build_para(); Ts=PTO_TS, Imin=MIN_INERTIA, r=p.l)
+    Ts > 0 && Imin > 0 && r > 0 || error("pto_optim: Ts, Imin and r must be positive")
+    G = p.C_L / p.C_D
+    Vk = p.w0 * (r * cos(p.θ0) / p.z0)^(1 / p.n_wind) *
+         sqrt((1 + G^2) * sin(p.θ0)^2 - 1)
+    s = p.Δφ * sin(p.θ0)
+    2s > p.Δθ || error("pto_optim: the expansion of L_8 requires 2 Δφ sin θ0 > Δθ")
+    L_8 = 4s + 8p.Δθ^2 / s * (log(2s / p.Δθ) - 5 / 6 - 2 / 15 * s^2)
+    ω = 2π * Vk / (r * L_8)
+    C = Ts * p.S * p.a * sin(p.θ0)
+    Ic = sqrt(2) * C / (π * ω^2)
+    I = Imin
+    active = I <= Ic
+    b = active ? ω * sqrt(2Ic^2 - I^2) : I * ω
+    P = active ? π * ω * C / 4 * sqrt(1 - I^2 / (2Ic^2)) : C^2 / (4I * ω)
+    return (; I, b, P, C, ω, Vk, L_8, Ic, ε=I / Ic, active)
+end
+
+"""
+    pto_optim!(p; kwargs...)
+
+Set `p.I` and `p.b` to the optimum of [`pto_optim`](@ref) and return `(p, design)`.
+"""
+function pto_optim!(p; kwargs...)
+    design = pto_optim(p; kwargs...)
+    p.I, p.b = design.I, design.b
+    return p, design
 end
 
 function compute_dims(p, choosen_syms)

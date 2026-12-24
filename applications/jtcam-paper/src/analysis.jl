@@ -78,8 +78,9 @@ function param_table(p)
         Parameter(:g, "g", "Gravity", raw"\meter\per\square\second", nothing),
         Parameter(:z0, "z_0", "Wind reference altitude", raw"\meter", nothing),
         Parameter(:w0, "w_0", "Wind reference speed", raw"\meter\per\second", nothing),
+        # TODO(confidence=5): b now comes from KEEP.Optimization.pto_optim (case A), not the fixed point b = I ω
         Parameter(:b, "b", "Arm braking coefficient",
-            raw"\newton\meter\second\per\radian", f"{p.b:.0f}"),  # fixed point b = I ω
+            raw"\newton\meter\second\per\radian", f"{p.b:.0f}"),
         Parameter(:θ0, raw"\theta_0", "Mean polar angle of the eight",
             raw"\degree", f"{rad2deg(p.θ0):.0f}"),
         Parameter(:Δθ, raw"\Delta\theta", "Polar half-height of the eight",
@@ -482,7 +483,9 @@ end
 
 function run_analysis(; fast::Bool=false)
     #region setup_analysis
-    ## Determine optimal parameters using kinetic model
+    ## Determine optimal parameters using the PTO estimate
+    # TODO(confidence=5): replace PMP.optimal_torque_slope with OPT.pto_optim!(p0) (I = 113, b = 3208 N m s/rad);
+    # this regenerates Table 1, numbers_analysis.tex and all figures of the analysis section
     p0 = PMP.build_para()
     p0.b = PMP.optimal_torque_slope(p0; sense=(+), tol=1e-9, rtol=1e-9, maxiter=50)  # errors if not converged
     vbp = PMP.build_vbpara(p0)

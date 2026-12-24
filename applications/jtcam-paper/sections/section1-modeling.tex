@@ -158,6 +158,7 @@ Differentiating \eqref{eq:radial-quadratic} in time, \(\dot r = r\,\dot p/R\), w
 \begin{equation}
     \dot p = \vu r\vdot\dot{\vb a} + \dot\tau\,\vu r'\vdot\vb a = a\,\dot\alpha\,\vu r\vdot(\vu z\times\vu a) + \dot\tau\,\vu r'\vdot\vb a.
 \end{equation}
+% TODO(confidence=5): number this equation and cite it in Appendix A for ∂p/∂α and rτ (PR #101)
 The second-order derivatives, needed for the accelerations, are not written out: the code computes them by \ac{ad}.
 
 \subsection{Forces} \label{sec:model-forces}
@@ -199,6 +200,8 @@ We assume that the chord of the kite is aligned with the apparent wind and that 
     \vu k_r := \frac{\hat{\boldsymbol{\ell}}\times\vu k_b}{\norm{\hat{\boldsymbol{\ell}}\times\vu k_b}}, \qquad
     \vu k_t := \vu k_b\times\vu k_r .
 \end{equation}
+% TODO(confidence=5): remove the line-drag paragraph, the C_D_l term in eq:f_aero and the
+% table 1 row; C_D and G are those of kite + lines (Alain, PR #101)
 The lines are subject to a drag directed along the component \(\vb w_a^\perp := \vb w_a - (\hat{\boldsymbol{\ell}}\vdot\vb w_a)\,\hat{\boldsymbol{\ell}}\) of the apparent wind orthogonal to them (cross-flow principle).
 Assuming an apparent wind proportional to the distance to \(A\), that is, neglecting the true wind and the speed of \(A\) in front of the speed of the kite, the drag of the \(n\) lines, of diameter \(d_\ell\) and drag coefficient \(C_{D,\ell}\), is a load distributed along their length.
 As the lines are a massless link between \(A\) and \(K\), the force that this load transmits to the kite is the one with the same moment about \(A\), one quarter of the drag of a cylinder of length \(\ell\) at the apparent wind of the kite \parencite{vanderVlugt2019RE}, and the aerodynamic resultant on the kite is

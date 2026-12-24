@@ -5,7 +5,6 @@ module PointMassPara
 using ComponentArrays
 
 export build_para, build_vbpara, lmt, normalize_vbpara, vbpara_set_params, get_char_time
-export optimal_torque_slope
 export VBPara, Para
 export NB_LINES
 
@@ -152,41 +151,6 @@ The length of this approximated path is l * (2Δφ + 4Δθ), and we assume its s
 """
 function get_char_time(p)
     return p.l / p.w0 * (2p.Δφ + 4p.Δθ)
-end
-
-"""
-    optimal_torque_slope(p = build_para(); sense = +, tol = 1e-3, maxiter = 20, rtol = 1e-4)
-
-Torque slope `b` that satisfies the kinetic criterion `b = I ω`, with `ω` the
-angular frequency of the limit cycle (`ω = 2π/period`, period in seconds from a
-simulation). The period depends on `b`, so the value is a fixed point: solve the
-cycle, set `b = I 2π/period`, solve again until `b` stops moving (relative change
-at most `rtol`). Returns `b` in the units of `p.b` and prints nothing; throws an
-error if no limit cycle is found or if the fixed point is not reached within
-`maxiter` iterations.
-
-```julia
-p0 = build_para()
-p0.b = optimal_torque_slope(p0)
-vbp = build_vbpara(p0)
-```
-
-The limit cycle solver lives in `KEEP.LimitCycle`, which is included after this
-module, hence the runtime lookup.
-"""
-function optimal_torque_slope(p=build_para(); sense=+, tol=1e-3, maxiter=20, rtol=1e-4)
-    @assert false "To be replaced with Optimization/pto_optim"
-    vbp = build_vbpara(p)
-    L, M, T = lmt(vbp)
-    b = p.b
-    for _ in 1:maxiter
-        lc = parentmodule(@__MODULE__).LimitCycle.compute_limit_cycle(vbp; sense, tol)
-        lc === nothing && error("optimal_torque_slope: no limit cycle at b = $(vbp.b * M * L^2 / T)")
-        b = p.I * 2π / lc.t[end]
-        abs(vbp.b * M * L^2 / T - b) <= rtol * b && return b
-        vbp.b = b * T / (M * L^2)  # physical b -> normalized
-    end
-    error("optimal_torque_slope: the fixed point b = I ω(b) did not converge in $maxiter iterations (rtol = $rtol)")
 end
 
 @doc raw"""

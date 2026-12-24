@@ -50,6 +50,8 @@ In the search for parameters that provide more power, the solver thus also deter
 The problem is solved in dimensionless variables, with box constraints on \(\Theta\) (Table~\ref{tab:opt_descr}) and wide bounds on the other unknowns (\(\abs{\alpha_0} \le \pi\); \(\dot\alpha_0\), \(\dot\tau_0\), \(t_f\) and \(\bar P\) bounded, the last three positive), which only exclude degenerate solutions.
 The box on \(\Theta\) excludes designs that clearly cannot be built or flown.
 With lines shorter than \SI{15}{\meter}, the kite would fly too close to the ground, and very long lines would require too large an operating area.
+% TODO(confidence=5): bounds from KEEP.Optimization.default_bounds: I_min = 113 kg m² (prototype),
+% I_max = 4000, b ∈ [1e-3, 1e6] wide, Δφ ≤ 45°; remove the arm-strength check of Section opt-wind
 The lower bound of \(I\) is the inertia \(I_{\min}\) of an arm that withstands the tension \(T_{\max}\) of the lines, with its generator (Section~\ref{sec:PTO-optimum}); as the tension is not constrained and may exceed \(T_{\max}\), the strength of the optimized arms is checked a posteriori (Section~\ref{sec:opt-wind}).
 Its upper bound corresponds to an additional mass of \SI{\ExtraMass}{\kilogram} at the tip of the arm.
 The coefficient \(b\) is set electronically by the control of the generator, which can reduce its torque to zero, and the upper bound of \(b\) is the value for which the generator of Section~\ref{sec:PTO-optimum} reaches its rated torque when the arm turns at \SI{1}{\radian\per\second}.
@@ -59,6 +61,8 @@ The optimum lies strictly inside the box, as long as the drag of the lines is lu
 
 \paragraph{Numerical method.}
 We reuse the limit cycles of Section~\ref{sec:analysis-cycles} to provide the solver with an initial guess that satisfies the constraints.
+% TODO(confidence=5): initial guess from PTO case A (I = 113, b ≈ 3208), and Ipopt starts at
+% Δφ = 20° since Δφ = 50° does not converge (Alain, PR #101, p. 23 & 25)
 The initial parameters \(\Theta_0\) are those of Table~\ref{tab:params}, with a braking coefficient that satisfies \(b = I\omega\).
 For \(\Theta_0\), we compute the limit cycle by settling and Newton's method, from the state \((\alpha, \tau, \dot\alpha, \dot\tau) = (0, 0, 0, \SI{\DtauInit}{\radian\per\second})\), with the arm downwind and the kite at the center of the eight, rather than from an equilibrium (both lead to the same cycle), and we extract from it \(\alpha_0, \dot \alpha_0, \dot \tau_0, t_f\) and \(\bar P\); this results in a feasible point.
 The same seed is used for all the cycles of this section.
@@ -73,6 +77,8 @@ The result of the optimization is presented in Table~\ref{tab:opt_results}.
 Ipopt solves the problem in \IpoptIter{} iterations; as for any interior point method, the solution is a local optimum, and the solve depends on its start.
 In a multi-start from \MultiStartCount{} designs spread over the box (the initial guess, and designs with shorter or longer lines, a lighter or heavier arm, a narrower or wider eight), \MultiStartText.
 The optimum of Table~\ref{tab:opt_results} is thus the best first-order point found, and the sweeps below start each solve from a neighboring optimum rather than from a fixed design.
+% TODO(confidence=4): figure citations not in increasing order (Alain, PR #101, p. 24 & 25):
+% fig:time_series is defined before fig:opt-landscape in this section
 Figure~\ref{fig:opt-landscape} shows the average power along one-dimensional slices through the optimum, each parameter varying while the others are held.
 The optimized cycle remains attracting, but less strongly: the largest modulus of its non-trivial Floquet multipliers is \(\FloquetOpt\), against \(\FloquetInit\) for the initial guess.
 
@@ -115,6 +121,8 @@ The power depends strongly on the glide ratio \(G = \GlideRef\) of the kite: wit
 \subsection{Optimal design as a function of wind speed} \label{sec:opt-wind}
 
 We repeat the procedure for a range of reference wind speeds \(w_0\), each solve starting from the design optimized at \SI{\WindRef}{\meter\per\second} and from the optimum at the neighboring wind speed, the best of these starts being kept.
+% TODO(confidence=5): cite the wind-sweep figures in increasing order (power, tension, params)
+% (Alain, PR #101, p. 24 & 25)
 For each integer wind speed from \SIrange{\SweepWindMin}{\SweepWindMax}{\meter\per\second}, we find the set of parameters (Figure~\ref{fig:parameterized_optimization_params}) that maximizes power (Figure~\ref{fig:parameterized_optimization_power}) and show the corresponding minimum and maximum line tension over the limit cycle (Figure~\ref{fig:parameterized_optimization_tension}).
 For comparison, we also compute the power and line tension extrema using the set of parameters obtained in Section~\ref{sec:opt-power}, optimized for a wind speed of \SI{\WindRef}{\meter\per\second}.
 Over this whole range, this fixed set of parameters yields at most \(\SweepMaxLoss\%\) less power than the actual optimum, with a maximum line tension at most \(\SweepMaxTensionIncrease\%\) higher.
@@ -124,6 +132,9 @@ Least-squares power laws along the optimized sweep show that the average power g
 The maximum line tension defines the strength requirements for the kite fabric and lines.
 The optimization has no tension constraint: the maximum tension of the optimum, \SI{\TensionMaxOpt}{\kilo\newton} (Table~\ref{tab:opt_results}), already exceeds the limit \(T_{\max} = \SI{\PtoFs}{\kilo\newton}\) on which the estimate of Section~\ref{sec:1D-PTO} and the lower bound of \(I\) are built, and along the sweep the maximum tension exceeds it from \SI{\SweepTsWind}{\meter\per\second} on, up to \SI{\SweepTmaxHigh}{\kilo\newton} (re-optimized design) and \SI{\SweepTmaxHighFixed}{\kilo\newton} (fixed design) at \SI{\SweepWindMax}{\meter\per\second}.
 At the reference wind speed, the optimum is thus only slightly past this limit, but in stronger winds it is far above it: depending on the actual strength of its fabric and on the wind speed, the kite would have to be taken down.
+% TODO(confidence=5): state that in strong winds the rear lines are piloted to lower C_L and G
+% and limit T_max; no need to lower the kite or reinforce the arm (Alain, PR #101, p. 26)
+% TODO(confidence=4): remove the arm-strength check built on the Siemens motor/aluminum tube
 The arm is less of an issue, since the inertia of the optimized designs is at least \SI{\SweepInertiaMin}{\kilogram\meter\squared}, above the \SI{\ArmSweepInertia}{\kilogram\meter\squared} of the lightest arm that withstands the largest tension of the sweep, generator included.
 We keep the problem without tension constraint: a constraint \(F_\ell \le T_{\max}\) would change the optimum, and the power laws above are those of the unconstrained problem.
 Furthermore, the minimum line tension remains above \SI{\SweepMinTension}{\kilo\newton} over the whole sweep, confirming a posteriori the modeling assumption that the lines are always taut and never push on the arm.
