@@ -34,8 +34,10 @@ const ARG_AUX = let a = findfirst(startswith("--aux="), ARGS)
 end
 
 commit() = get(ENV, "GITHUB_SHA", readchomp(`git -C $REPO rev-parse HEAD`))
-blob_url(file, lines=nothing) = "https://$GITHUB/blob/$(commit())/$RELROOT/$file" *
-                                 (lines === nothing ? "" : "#L$(first(lines))-L$(last(lines))")
+function blob_url(file, lines=nothing)
+    return "https://$GITHUB/blob/$(commit())/$RELROOT/$file" *
+           (lines === nothing ? "" : "#L$(first(lines))-L$(last(lines))")
+end
 
 # ------------------------------------------------------------------ 1. LaTeX build, main.aux
 
@@ -44,7 +46,7 @@ function latex_build()
     dir = mktempdir()
     @info "web: compiling main.tex for main.aux (latexmk)"
     cd(ROOT) do
-        run(`latexmk -pdf -interaction=nonstopmode -silent -outdir=$dir main.tex`)
+        return run(`latexmk -pdf -interaction=nonstopmode -silent -outdir=$dir main.tex`)
     end
     return dir
 end
@@ -57,9 +59,17 @@ function parse_aux(path)
         m === nothing && continue
         lab, num = m.captures
         endswith(lab, "@cref") && continue
-        k = match(r"\{(Doc-Start|section|subsection|subsubsection|appendix|equation|figure|table)[^}]*\}\{[^}]*\}\}\s*$", line)
+        k = match(
+            r"\{(Doc-Start|section|subsection|subsubsection|appendix|equation|figure|table)[^}]*\}\{[^}]*\}\}\s*$",
+            line,
+        )
         kind = k === nothing ? "other" : k.captures[1]
-        kind = kind in ("section", "subsection", "subsubsection", "appendix", "Doc-Start") ? "section" : kind
+        kind =
+            if kind in ("section", "subsection", "subsubsection", "appendix", "Doc-Start")
+                "section"
+            else
+                kind
+            end
         # An unnumbered labelled equation (showonlyrefs, no \eqref) keeps the anchor
         # equation.<n> but carries the number of the enclosing section ("2", "1.1"):
         # it is a real equation number only when it is the anchor's own number.
@@ -81,9 +91,11 @@ function region(file, name)
     i === nothing && error("web-code: no `#region $name` in $file")
     j = findnext(l -> strip(l) == "#endregion", lines, i + 1)
     j === nothing && error("web-code: `#region $name` of $file has no `#endregion`")
-    body = lines[i+1:j-1]
-    ind = minimum((length(l) - length(lstrip(l)) for l in body if !isempty(strip(l))); init=0)
-    return join((l[min(ind, length(l))+1:end] for l in body), "\n"), (i + 1):(j - 1)
+    body = lines[(i + 1):(j - 1)]
+    ind = minimum(
+        (length(l) - length(lstrip(l)) for l in body if !isempty(strip(l))); init=0
+    )
+    return join((l[(min(ind, length(l)) + 1):end] for l in body), "\n"), (i + 1):(j - 1)
 end
 
 slug(file) = replace(file, r"[/.]" => "-")
@@ -130,9 +142,22 @@ function scan_tex()
         items = get!(webcode, last_label, Any[])
         for spec in split(strip(m.captures[1]))
             file, name = occursin('#', spec) ? split(spec, '#'; limit=2) : (spec, "")
-            code, lines = name == "" ? (rstrip(read(joinpath(ROOT, file), String)), nothing) : region(file, name)
-            push!(items, Dict("file" => file, "region" => name, "code" => code, "lang" => lang(file),
-                "url" => blob_url(file, lines), "page" => code_page(file)))
+            code, lines = if name == ""
+                (rstrip(read(joinpath(ROOT, file), String)), nothing)
+            else
+                region(file, name)
+            end
+            push!(
+                items,
+                Dict(
+                    "file" => file,
+                    "region" => name,
+                    "code" => code,
+                    "lang" => lang(file),
+                    "url" => blob_url(file, lines),
+                    "page" => code_page(file),
+                ),
+            )
         end
     end
     return webcode, standalone
@@ -145,14 +170,16 @@ function tikz_figure(name)
     dir = mktempdir()
     cp(joinpath(ROOT, "$name.tex"), joinpath(dir, "fig.tex"))
     cd(dir) do
-        run(pipeline(`pdflatex -interaction=nonstopmode fig.tex`; stdout=devnull))
+        return run(pipeline(`pdflatex -interaction=nonstopmode fig.tex`; stdout=devnull))
     end
     out = joinpath(SRC, name)
     if Sys.which("pdftocairo") !== nothing
         run(`pdftocairo -svg $(joinpath(dir, "fig.pdf")) $out.svg`)
         return "$name.svg"
     elseif haskey(ENV, "JTCAM_GS")  # local fallback: ghostscript
-        run(`$(ENV["JTCAM_GS"]) -q -dSAFER -dBATCH -dNOPAUSE -sDEVICE=pngalpha -r200 -sOutputFile=$out.png $(joinpath(dir, "fig.pdf"))`)
+        run(
+            `$(ENV["JTCAM_GS"]) -q -dSAFER -dBATCH -dNOPAUSE -sDEVICE=pngalpha -r200 -sOutputFile=$out.png $(joinpath(dir, "fig.pdf"))`,
+        )
         return "$name.png"
     end
     @warn "web: no pdftocairo (nor JTCAM_GS): TikZ figure $name not converted"
@@ -168,7 +195,8 @@ that pandoc cannot read, such as the siunitx `S` columns). The sources are not m
 function pandoc_tree()
     dir = mktempdir()
     for f in readdir(ROOT)
-        (endswith(f, ".tex") || endswith(f, ".sty") || endswith(f, ".bib")) && cp(joinpath(ROOT, f), joinpath(dir, f))
+        (endswith(f, ".tex") || endswith(f, ".sty") || endswith(f, ".bib")) &&
+            cp(joinpath(ROOT, f), joinpath(dir, f))
     end
     for sub in ("sections", "tables")
         mkpath(joinpath(dir, sub))
@@ -203,14 +231,19 @@ const BIB_FIXES = [
 # glossaries' \ac{key} (and \acp, \Ac, \acs, \acl, ...) -> a link "acronym:<cmd>:<key>", that
 # web/filters/paper.lua replaces by the long or the short form (pandoc prints the bare key)
 const TEX_FIXES = [
-    r"\\begin\{tabular\}\{([^}]*)\}" => s -> replace(s, r"(?<=\{)[^}]*(?=\}$)" => c -> replace(c, 'S' => 'r')),
-    r"\\(ac|acp|Ac|Acp|acs|acsp|acl|aclp|acf|acfp)\{([^}]+)\}" => s"\\href{acronym:\1:\2}{\2}",
+    r"\\begin\{tabular\}\{([^}]*)\}" =>
+        s -> replace(s, r"(?<=\{)[^}]*(?=\}$)" => c -> replace(c, 'S' => 'r')),
+    r"\\(ac|acp|Ac|Acp|acs|acsp|acl|aclp|acf|acfp)\{([^}]+)\}" =>
+        s"\\href{acronym:\1:\2}{\2}",
 ]
 
 "Acronyms of myacronyms.sty: key => (short, long)."
 function acronyms()
     d = Dict{String,Any}()
-    for m in eachmatch(r"\\newacronym\{([^}]+)\}\{([^}]+)\}\{([^}]+)\}", read(joinpath(ROOT, "myacronyms.sty"), String))
+    for m in eachmatch(
+        r"\\newacronym\{([^}]+)\}\{([^}]+)\}\{([^}]+)\}",
+        read(joinpath(ROOT, "myacronyms.sty"), String),
+    )
         d[m.captures[1]] = Dict("short" => m.captures[2], "long" => m.captures[3])
     end
     return d
@@ -220,9 +253,11 @@ end
 function run_pandoc(datafile)
     dir = pandoc_tree()
     cd(dir) do
-        run(`$(pandoc()) web-macros.tex main.tex -f latex -t html --math-method=mathjax -o $(devnull)
+        return run(
+            `$(pandoc()) web-macros.tex main.tex -f latex -t html --math-method=mathjax -o $(devnull)
              --citeproc --bibliography=refs.bib -M link-citations=true
-             -M webdata=$datafile -M outdir=$SRC --lua-filter=$(joinpath(WEB, "filters", "paper.lua"))`)
+             -M webdata=$datafile -M outdir=$SRC --lua-filter=$(joinpath(WEB, "filters", "paper.lua"))`,
+        )
     end
 end
 
@@ -232,7 +267,10 @@ end
 function front_matter()
     tex = read(joinpath(ROOT, "main.tex"), String)
     title = match(r"\\title\{([^}]*)\}", tex).captures[1]
-    authors = [replace(m.captures[1], r"\\orcid\{[^}]*\}" => "") for m in eachmatch(r"\\author\[[^\]]*\]\{(.*)\}", tex)]
+    authors = [
+        replace(m.captures[1], r"\\orcid\{[^}]*\}" => "") for
+        m in eachmatch(r"\\author\[[^\]]*\]\{(.*)\}", tex)
+    ]
     kw = match(r"\\keywords\{([^}]*)\}", tex)
     return (; title, authors, keywords=kw === nothing ? "" : kw.captures[1])
 end
@@ -242,74 +280,98 @@ function write_index(pages, fm)
     println(io, "# $(fm.title)\n")
     println(io, "*", join(fm.authors, ", "), "*\n")
     isempty(fm.keywords) || println(io, "**Keywords:** ", fm.keywords, "\n")
-    println(io, """
-    This is the web version of the paper, built from the same sources as the [PDF](assets/main.pdf):
-    the text of `main.tex` and the results of `main.jl` (every figure, table and number quoted
-    in the text). Under each figure and table, *Code that produced this* shows the Julia code
-    that computed it; the [code pages](code/main-jl.md) give the full sources and
-    [Reproducing the results](reproduce.md) the commands to rerun them.
+    println(
+        io,
+        """
+This is the web version of the paper, built from the same sources as the [PDF](assets/main.pdf):
+the text of `main.tex` and the results of `main.jl` (every figure, table and number quoted
+in the text). Under each figure and table, *Code that produced this* shows the Julia code
+that computed it; the [code pages](code/main-jl.md) give the full sources and
+[Reproducing the results](reproduce.md) the commands to rerun them.
 
-    Built from commit [`$(commit()[1:7])`](https://$GITHUB/tree/$(commit())/$RELROOT).
+Built from commit [`$(commit()[1:7])`](https://$GITHUB/tree/$(commit())/$RELROOT).
 
-    ## Contents
-    """)
+## Contents
+""",
+    )
     for p in pages
         println(io, "- [$(p["title"])]($(p["file"]))")
     end
-    write(joinpath(SRC, "index.md"), String(take!(io)))
+    return write(joinpath(SRC, "index.md"), String(take!(io)))
 end
 
-const CODE_FILES = ["main.jl", "src/helpers.jl", "src/modeling.jl",
-    "src/analysis.jl", "src/optimization.jl", "figs/configuration.tex", "figs/cone_eight.tex"]
+const CODE_FILES = [
+    "main.jl",
+    "src/helpers.jl",
+    "src/modeling.jl",
+    "src/analysis.jl",
+    "src/optimization.jl",
+    "figs/configuration.tex",
+    "figs/cone_eight.tex",
+]
 
 function write_code_pages()
     mkpath(joinpath(SRC, "code"))
     for f in CODE_FILES
         src = rstrip(read(joinpath(ROOT, f), String))
-        write(joinpath(SRC, code_page(f)), """
-        # `$f`
+        write(
+            joinpath(SRC, code_page(f)),
+            """
+# `$f`
 
-        [View on GitHub]($(blob_url(f))) (commit `$(commit()[1:7])`).
+[View on GitHub]($(blob_url(f))) (commit `$(commit()[1:7])`).
 
-        ```$(lang(f))
-        $src
-        ```
-        """)
+```$(lang(f))
+$src
+```
+""",
+        )
     end
 end
 
 function write_reproduce()
     proj = rstrip(read(joinpath(ROOT, "Project.toml"), String))
-    write(joinpath(SRC, "reproduce.md"), """
-    # Reproducing the results
+    return write(
+        joinpath(SRC, "reproduce.md"),
+        """
+# Reproducing the results
 
-    Every figure (`figs/*.png`, `figs/*.pdf`), table (`tables/table*.tex`) and number quoted in
-    the text (`tables/numbers_*.tex`) is written by `main.jl`. From
-    the root of the [KEEP.jl repository](https://$GITHUB), at commit `$(commit())`:
+Every figure (`figs/*.png`, `figs/*.pdf`), table (`tables/table*.tex`) and number quoted in
+the text (`tables/numbers_*.tex`) is written by `main.jl`. From
+the root of the [KEEP.jl repository](https://$GITHUB), at commit `$(commit())`:
 
-    ```sh
-    git checkout $(commit())
-    julia --project=$RELROOT -e 'import Pkg; Pkg.instantiate()'
-    julia --project=$RELROOT $RELROOT/main.jl            # all sections, about 15 min
-    julia --project=$RELROOT $RELROOT/main.jl analysis   # one section: modeling, analysis, optimization
-    ```
+```sh
+git checkout $(commit())
+julia --project=$RELROOT -e 'import Pkg; Pkg.instantiate()'
+julia --project=$RELROOT $RELROOT/main.jl            # all sections, about 15 min
+julia --project=$RELROOT $RELROOT/main.jl analysis   # one section: modeling, analysis, optimization
+```
 
-    Julia $(VERSION) built this site. The package versions are pinned by
-    [`Manifest.toml`]($(blob_url("Manifest.toml"))); the environment is
+Julia $(VERSION) built this site. The package versions are pinned by
+[`Manifest.toml`]($(blob_url("Manifest.toml"))); the environment is
 
-    ```toml
-    $proj
-    ```
+```toml
+$proj
+```
 
-    The paper itself: `latexmk -pdf main.tex` in `$RELROOT` (biber and `makeglossaries` needed).
-    """)
+The paper itself: `latexmk -pdf main.tex` in `$RELROOT` (biber and `makeglossaries` needed).
+""",
+    )
 end
 
 const API = [
-    "KEEP.PointMass4" => ["KEEP.PointMass4.dynamics", "KEEP.PointMass4._accelerations_tension",
-        "KEEP.PointMass4.compute_line_tension", "KEEP.PointMass4.jacobian"],
-    "KEEP.LimitCycle" => ["KEEP.LimitCycle.compute_limit_cycle", "KEEP.LimitCycle.refine_shooting",
-        "KEEP.LimitCycle.all_limit_cycles", "KEEP.LimitCycle.average_power"],
+    "KEEP.PointMass4" => [
+        "KEEP.PointMass4.dynamics",
+        "KEEP.PointMass4._accelerations_tension",
+        "KEEP.PointMass4.compute_line_tension",
+        "KEEP.PointMass4.jacobian",
+    ],
+    "KEEP.LimitCycle" => [
+        "KEEP.LimitCycle.compute_limit_cycle",
+        "KEEP.LimitCycle.refine_shooting",
+        "KEEP.LimitCycle.all_limit_cycles",
+        "KEEP.LimitCycle.average_power",
+    ],
     "KEEP.SteadyState" => ["KEEP.SteadyState.all_steady_states"],
     "KEEP.Optimization" => ["KEEP.Optimization.optimize"],
     "KEEP.PointMassPara" => ["KEEP.PointMassPara.optimal_torque_slope"],
@@ -318,13 +380,16 @@ const API = [
 function write_api()
     io = IOBuffer()
     println(io, "# KEEP functions used by the paper\n")
-    println(io, "The docstrings of the main functions of [KEEP.jl](https://$GITHUB) called by `main.jl`.\n")
+    println(
+        io,
+        "The docstrings of the main functions of [KEEP.jl](https://$GITHUB) called by `main.jl`.\n",
+    )
     for (mod, fs) in API
         println(io, "## `$mod`\n\n```@docs")
         foreach(f -> println(io, f), fs)
         println(io, "```\n")
     end
-    write(joinpath(SRC, "api.md"), String(take!(io)))
+    return write(joinpath(SRC, "api.md"), String(take!(io)))
 end
 
 # ------------------------------------------------------------------ main
@@ -350,8 +415,17 @@ function build()
     end
 
     datafile = joinpath(mktempdir(), "webdata.json")
-    write(datafile, JSON.json(Dict("labels" => labels, "webcode" => webcode, "standalone" => standalone,
-        "acronyms" => acronyms())))
+    write(
+        datafile,
+        JSON.json(
+            Dict(
+                "labels" => labels,
+                "webcode" => webcode,
+                "standalone" => standalone,
+                "acronyms" => acronyms(),
+            ),
+        ),
+    )
     @info "web: pandoc ($(length(labels)) labels, code for $(length(webcode)) figures and tables)"
     run_pandoc(datafile)
 
@@ -365,11 +439,14 @@ function build()
     write_api()
 
     is_app(p) = p["appendix"]
-    main_pages = [p["title"] => p["file"] for p in pages if !is_app(p) && p["file"] != "references.md"]
+    main_pages = [
+        p["title"] => p["file"] for p in pages if !is_app(p) && p["file"] != "references.md"
+    ]
     app_pages = [p["title"] => p["file"] for p in pages if is_app(p)]
     has_refs = any(p -> p["file"] == "references.md", pages)
 
-    mathengine = Documenter.MathJax3(Dict(
+    mathengine = Documenter.MathJax3(
+        Dict(
             :loader => Dict("load" => ["[tex]/physics", "[tex]/mathtools"]),
             :tex => Dict(
                 "inlineMath" => [["\\(", "\\)"]],
@@ -378,25 +455,39 @@ function build()
                 "tags" => "none",
                 "packages" => Dict("[+]" => ["physics", "mathtools"]),
             ),
-        ), true)
+        ),
+        true,
+    )
 
     makedocs(;
-        root=WEB, source="src", build="build",
+        root=WEB,
+        source="src",
+        build="build",
         sitename="Rocking arm model for kite power generation",
-        modules=[KEEP], checkdocs=:none, warnonly=true, remotes=nothing,
+        modules=[KEEP],
+        checkdocs=:none,
+        warnonly=true,
+        remotes=nothing,
         format=Documenter.HTML(;
-            prettyurls=false, mathengine, size_threshold=nothing, size_threshold_warn=nothing,
-            repolink="https://$GITHUB", assets=["assets/paper.css"],
-            edit_link=nothing, inventory_version="0",
+            prettyurls=false,
+            mathengine,
+            size_threshold=nothing,
+            size_threshold_warn=nothing,
+            repolink="https://$GITHUB",
+            assets=["assets/paper.css"],
+            edit_link=nothing,
+            inventory_version="0",
         ),
         pages=[
             "Home" => "index.md",
             main_pages...,
             "Appendices" => app_pages,
             (has_refs ? ["References" => "references.md"] : [])...,
-            "Code" => ["Reproducing the results" => "reproduce.md",
+            "Code" => [
+                "Reproducing the results" => "reproduce.md",
                 [f => code_page(f) for f in CODE_FILES]...,
-                "KEEP functions" => "api.md"],
+                "KEEP functions" => "api.md",
+            ],
         ],
     )
     unversioned(joinpath(WEB, "build"))
@@ -419,8 +510,14 @@ function unversioned(dir)
         p = joinpath(root, f)
         s = read(p, String)
         s2 = replace(s, r"<script src=\"(\.\./)*(siteinfo|versions)\.js\"></script>" => "")
-        s2 = replace(s2, r"<link class=\"docs-theme-link\"[^>]*data-theme-name=\"(?!documenter-light\")[^\"]*\"[^>]*/?>" => "")
-        s2 = replace(s2, r"<p><label class=\"label\">Theme</label><div class=\"select\"><select id=\"documenter-themepicker\">.*?</select></div></p>"s => "")
+        s2 = replace(
+            s2,
+            r"<link class=\"docs-theme-link\"[^>]*data-theme-name=\"(?!documenter-light\")[^\"]*\"[^>]*/?>" => "",
+        )
+        s2 = replace(
+            s2,
+            r"<p><label class=\"label\">Theme</label><div class=\"select\"><select id=\"documenter-themepicker\">.*?</select></div></p>"s => "",
+        )
         s2 == s || write(p, s2)
     end
 end
@@ -429,8 +526,13 @@ build()
 
 if ARGS_DEPLOY
     deploydocs(;
-        root=WEB, target="build", repo="$GITHUB.git", branch="gh-pages",
-        dirname="jtcam", versions=nothing, push_preview=false,
+        root=WEB,
+        target="build",
+        repo="$GITHUB.git",
+        branch="gh-pages",
+        dirname="jtcam",
+        versions=nothing,
+        push_preview=false,
         devbranch=get(ENV, "JTCAM_WEB_DEVBRANCH", "main"),
     )
 end

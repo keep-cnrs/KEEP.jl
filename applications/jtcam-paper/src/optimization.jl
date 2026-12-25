@@ -27,10 +27,9 @@ using SplitApplyCombine: invert
 using Logging: with_logger, NullLogger
 using LinearAlgebra: norm, eigvals, dot, cross
 using KEEP.PointMass4: SA
-import ForwardDiff
+using ForwardDiff: ForwardDiff
 
 include(joinpath(@__DIR__, "helpers.jl"))
-
 
 ## Settings
 const TOL = 1e-5
@@ -77,7 +76,8 @@ taken uniform, so that `I = m a² / 3`. The turntable and the generator are not 
 function arm_inertia_min(Tmax; a, SF=2.0, σy=276e6, ρ=2700.0, D=0.25)
     W = SF * Tmax * a / σy                  # section modulus (m³)
     d4 = D^4 - 32D * W / π                  # W = π (D⁴ - d⁴) / (32 D)
-    d4 > 0 || error("arm_inertia_min: a solid bar of diameter $D m does not withstand $Tmax N")
+    d4 > 0 ||
+        error("arm_inertia_min: a solid bar of diameter $D m does not withstand $Tmax N")
     d = d4^(1 / 4)                          # inner diameter (m)
     m = ρ * π / 4 * (D^2 - d^2) * a
     return (; I=m * a^2 / 3, m, wall=(D - d) / 2, W, Tmax, SF, σy, D)
@@ -100,27 +100,36 @@ const DTHETA_RANGE = (2.0, 20.0)              # Δθ sweep, in degrees
 # Starting designs (ℓ, I, b, Δφ) of the multi-start of the reference optimization (ℓ in m,
 # I in kg m², b in N m s/deg or :fixedpoint for b = Iω, Δφ in deg): the paper's start,
 # then designs spread over the box (shorter or longer lines, lighter or heavier arm).
-const MULTISTARTS = [(31.0, 1300.0, :fixedpoint, 50.0), (31.0, 100.0, 5.0, 20.0),
-    (18.0, 100.0, 8.0, 14.0), (20.0, 200.0, 10.0, 30.0), (40.0, 3000.0, 100.0, 70.0),
-    (50.0, 1300.0, 50.0, 50.0), (80.0, 500.0, 30.0, 40.0), (25.0, 3500.0, 130.0, 25.0)]
+const MULTISTARTS = [
+    (31.0, 1300.0, :fixedpoint, 50.0),
+    (31.0, 100.0, 5.0, 20.0),
+    (18.0, 100.0, 8.0, 14.0),
+    (20.0, 200.0, 10.0, 30.0),
+    (40.0, 3000.0, 100.0, 70.0),
+    (50.0, 1300.0, 50.0, 50.0),
+    (80.0, 500.0, 30.0, 40.0),
+    (25.0, 3500.0, 130.0, 25.0),
+]
 
 # Marks shared by the wind sweep, the landscape and the Δθ plots: the floor of
 # the landscape's y axis, the translucent band that marks the reference
 # condition (the same as at the reference wind speed) and the thin line of the
 # horizontal floor. Built here and passed to the plot functions.
-const GUIDES = (; ymin=0.9, line=(; c=:black, lw=5, alpha=0.3),
-    floor=(; c=:black, lw=1, alpha=1))
+const GUIDES = (;
+    ymin=0.9, line=(; c=:black, lw=5, alpha=0.3), floor=(; c=:black, lw=1, alpha=1)
+)
 
 # Parameter names, units and scales from the stored value to the displayed one: an angle
 # is shown in degrees, and b in N m s/rad, the unit of the formulas.
-const TEX = Dict(:l => (raw"$\ell$", raw"\si{\meter}", identity),
+const TEX = Dict(
+    :l => (raw"$\ell$", raw"\si{\meter}", identity),
     :I => (raw"$I$", raw"\si{\kilogram\meter\squared}", identity),
     :b => (raw"$b$", raw"\si{\newton\meter\second\per\radian}", identity),
-    :Δφ => (raw"$\Delta\phi$", raw"\si{\degree}", rad2deg))
+    :Δφ => (raw"$\Delta\phi$", raw"\si{\degree}", rad2deg),
+)
 
 # Parameter names and units for the axis titles and the legends
-const LABELS = Dict(:l => "ℓ", :I => "I", :b => "b",
-    :Δθ => "Δθ", :Δφ => "Δφ")
+const LABELS = Dict(:l => "ℓ", :I => "I", :b => "b", :Δθ => "Δθ", :Δφ => "Δφ")
 
 ## Helpers
 ## Helpers
@@ -139,9 +148,14 @@ function cycle_stats(sol; n=2001)
     acceleration = norm.(PM4.kite_acceleration.(us, Ref(p)))
     position(q) = PM4.compute_OK(PM4.compute_Rτ(q, p), p)
     speed = [norm(PM4.jacobian(position, u[SA[1, 2]]) * u[SA[3, 4]]) for u in us]
-    return (; P=sol.u[end][5] / sol.t[end],
-        Tmin=minimum(tension), Tmax=maximum(tension),
-        vmax=maximum(speed), amax=maximum(acceleration), period=sol.t[end])
+    return (;
+        P=sol.u[end][5] / sol.t[end],
+        Tmin=minimum(tension),
+        Tmax=maximum(tension),
+        vmax=maximum(speed),
+        amax=maximum(acceleration),
+        period=sol.t[end],
+    )
 end
 
 # Limit cycle, optimization, and limit cycle of the optimized system, for one
@@ -150,8 +164,9 @@ end
 # continuation can start from a neighbor's optimum `p0` without moving the
 # reference curve. `guess` is Ipopt's initial guess (see `warm_guess`), which
 # lets a retry start from the neighboring cycle states instead of cold.
-function compute_results(param, value; syms, p0, p_fixed=p0, lower, upper, sense, tol,
-    iters=MAX_ITER, guess=(;))
+function compute_results(
+    param, value; syms, p0, p_fixed=p0, lower, upper, sense, tol, iters=MAX_ITER, guess=(;)
+)
     p_fixed = copy(p_fixed)
     p_fixed[param] = value
 
@@ -164,8 +179,17 @@ function compute_results(param, value; syms, p0, p_fixed=p0, lower, upper, sense
     p0 = copy(p0)
     p0[param] = value
     solution, stats, _ = with_logger(NullLogger()) do
-        OPT.optimize(p0, syms, lower, upper; sense, tol, max_iter=iters,
-            max_wall_time=WALL_SAFETY, initial_guess=guess)
+        return OPT.optimize(
+            p0,
+            syms,
+            lower,
+            upper;
+            sense,
+            tol,
+            max_iter=iters,
+            max_wall_time=WALL_SAFETY,
+            initial_guess=guess,
+        )
     end
     p_opt = copy(p0)
     p_opt[syms] .= solution.params[syms]  # physical units
@@ -177,7 +201,8 @@ function compute_results(param, value; syms, p0, p_fixed=p0, lower, upper, sense
     lc = try
         LC.compute_limit_cycle(vbp; sense=sense, save_everystep=true, tol=tol)
     catch e
-        @warn "no limit cycle at the optimized parameters: start discarded" param value status = stats.status exception = e
+        @warn "no limit cycle at the optimized parameters: start discarded" param value status =
+            stats.status exception = e
         return nothing
     end
     stats_opt = cycle_stats(lc)
@@ -203,7 +228,9 @@ every wind speed.
 Returns the statistics with and without re-optimization and the optimized
 parameters.
 """
-function wind_sweep(syms, p_ref, winds, lower, upper, i_ref; rtol=1e-3, iters=SWEEP_MAX_ITER, strict=true)
+function wind_sweep(
+    syms, p_ref, winds, lower, upper, i_ref; rtol=1e-3, iters=SWEEP_MAX_ITER, strict=true
+)
     n = length(winds)
     no_opt = Vector{Any}(undef, n)
     opt = Vector{Any}(undef, n)
@@ -225,9 +252,19 @@ function wind_sweep(syms, p_ref, winds, lower, upper, i_ref; rtol=1e-3, iters=SW
     function attempt(w, cands)
         best = nothing
         for (p0, guess) in cands
-            r = compute_results(:w0, w;
-                syms, p0, p_fixed=p_ref, lower, upper, sense=SENSE, tol=TOL,
-                iters=iters, guess=guess)
+            r = compute_results(
+                :w0,
+                w;
+                syms,
+                p0,
+                p_fixed=p_ref,
+                lower,
+                upper,
+                sense=SENSE,
+                tol=TOL,
+                iters=iters,
+                guess=guess,
+            )
             r === nothing && continue  # no cycle at the optimized parameters
             (!strict || r[4].status == :first_order) || continue  # strict=false: smoke tests keep unconverged points
             (best === nothing || r[2].P > best[2].P) && (best = r)
@@ -246,7 +283,12 @@ function wind_sweep(syms, p_ref, winds, lower, upper, i_ref; rtol=1e-3, iters=SW
             wmid = (winds[i] + winds[j]) / 2
             @info "    no start converges: continuation through $(wmid) m/s"
             mid = attempt(wmid, starts(i))
-            mid === nothing || (best = attempt(winds[i], ((from_theta(mid[3]), warm_guess(mid[5])), (p_ref, warm_guess(mid[5])))))
+            mid === nothing || (
+                best = attempt(
+                    winds[i],
+                    ((from_theta(mid[3]), warm_guess(mid[5])), (p_ref, warm_guess(mid[5]))),
+                )
+            )
         end
         best === nothing && return (ok[i] = false)
         no_opt[i], opt[i], theta[i], sols[i] = best[1], best[2], best[3], best[5]
@@ -258,7 +300,7 @@ function wind_sweep(syms, p_ref, winds, lower, upper, i_ref; rtol=1e-3, iters=SW
         @info "  wind sweep $(i)/$(n): $(winds[i]) m/s"
         solve!(i)
     end
-    for i in (i_ref+1):n
+    for i in (i_ref + 1):n
         @info "  wind sweep $(i)/$(n): $(winds[i]) m/s"
         solve!(i)
     end
@@ -289,8 +331,16 @@ One optimization step, limited to `iters` Ipopt iterations.
 """
 function opt_step(p, syms, lower, upper; iters=MAX_ITER, strict=false)
     solution, stats, _ = with_logger(NullLogger()) do
-        OPT.optimize(p, syms, lower, upper; sense=SENSE, tol=TOL, max_iter=iters,
-            max_wall_time=WALL_SAFETY)
+        return OPT.optimize(
+            p,
+            syms,
+            lower,
+            upper;
+            sense=SENSE,
+            tol=TOL,
+            max_iter=iters,
+            max_wall_time=WALL_SAFETY,
+        )
     end
     if stats.status != :first_order
         msg = "opt_step($(join(syms, ", "))) did not converge: $(stats.status) after $(stats.iter) iterations"
@@ -310,12 +360,17 @@ error after one period.
 function orbit_floquet(p, s)
     vbp = PMP.build_vbpara(p)
     y0 = [s.α0, 0.0, s.dα0, s.dτ0]
-    flow = y -> PM4.integrate(PM4.build_u(y[1], y[2], y[3], y[4], zero(y[1])), s.tf, vbp).u[end][1:4]
+    flow =
+        y ->
+            PM4.integrate(PM4.build_u(y[1], y[2], y[3], y[4], zero(y[1])), s.tf, vbp).u[end][1:4]
     μ = eigvals(ForwardDiff.jacobian(flow, y0))
     itriv = argmin(abs.(μ .- 1))
     sol = PM4.integrate(PM4.build_u(y0..., 0.0), s.tf, vbp; save_everystep=true)
-    return (; μ=maximum(abs, μ[setdiff(eachindex(μ), itriv)]), αmax=maximum(u -> abs(u[1]), sol.u),
-        closure=norm(flow(y0) .- y0 .- [0, 2π, 0, 0]))
+    return (;
+        μ=maximum(abs, μ[setdiff(eachindex(μ), itriv)]),
+        αmax=maximum(u -> abs(u[1]), sol.u),
+        closure=norm(flow(y0) .- y0 .- [0, 2π, 0, 0]),
+    )
 end
 
 """
@@ -330,27 +385,41 @@ obtained by settling at its design, with its Floquet multiplier (`:unstable` if 
 function multistart(p_ref, lower, upper; iters=MAX_ITER, starts=MULTISTARTS)
     Pref = cycle_report(p_ref).P
     map(starts) do (l, I, b, dphi)
-        p = PMP.build_para(w0=WIND_REF)
+        p = PMP.build_para(; w0=WIND_REF)
         p.l, p.I, p.Δφ = l, I, deg2rad(dphi)
         start = (l, I, b, dphi)
         r = try
-            p.b = b === :fixedpoint ? PMP.optimal_torque_slope(p; tol=1e-9, rtol=1e-9, maxiter=50) : b * rad2deg(1)
+            p.b = if b === :fixedpoint
+                PMP.optimal_torque_slope(p; tol=1e-9, rtol=1e-9, maxiter=50)
+            else
+                b * rad2deg(1)
+            end
             opt_step(p, SYMS, lower, upper; iters, strict=false)
         catch e
-            @warn "multi-start from (ℓ, I, b, Δφ) = ($l, $I, $b, $dphi): solve failed" exception = e
+            @warn "multi-start from (ℓ, I, b, Δφ) = ($l, $I, $b, $dphi): solve failed" exception =
+                e
             nothing
         end
         r === nothing && return (; start, kind=:fail, P=NaN, p=nothing, fq=nothing)
         r.status == :first_order || return (; start, kind=:fail, P=NaN, p=r.p, fq=nothing)
-        Pc = try cycle_report(r.p).P catch; NaN end
+        Pc = try
+            cycle_report(r.p).P
+        catch
+            NaN
+        end
         if !(isfinite(Pc) && abs(Pc - r.P) < 1e-3 * abs(Pc))
             # the solver's orbit is not the cycle reached by settling at this design
-            fq = try orbit_floquet(r.p, r.sol) catch; nothing end
+            fq = try
+                orbit_floquet(r.p, r.sol)
+            catch
+                nothing
+            end
             fq === nothing && return (; start, kind=:fail, P=NaN, p=r.p, fq)
             return (; start, kind=fq.μ > 1 ? :unstable : :otherorbit, P=r.P, p=r.p, fq)
         end
-        same = abs(Pc - Pref) < 1e-4 * Pc &&
-               all(isapprox.(collect(r.p[SYMS]), collect(p_ref[SYMS]); rtol=1e-3))
+        same =
+            abs(Pc - Pref) < 1e-4 * Pc &&
+            all(isapprox.(collect(r.p[SYMS]), collect(p_ref[SYMS]); rtol=1e-3))
         return (; start, kind=same ? :ref : :other, P=Pc, p=r.p, fq=nothing)
     end
 end
@@ -362,16 +431,27 @@ design `p_start`; the best converged solve whose power is that of its recomputed
 Each row has the design, its cycle (`cycle_report`) and the smallest radius of curvature of the
 trajectory of the kite (`curvature_check`); `nothing` if no solve converged.
 """
-function dphi_study(p_ref, p_start, lower, upper; dphis=(50.0, 40.0, 30.0, 25.0, 20.0), iters=MAX_ITER)
+function dphi_study(
+    p_ref, p_start, lower, upper; dphis=(50.0, 40.0, 30.0, 25.0, 20.0), iters=MAX_ITER
+)
     syms = [:l, :I, :b]
     lo, up = lower[1:3], upper[1:3]
     map(dphis) do d
         best = nothing
         for p0 in (p_ref, p_start)
-            q = copy(p0); q.Δφ = deg2rad(d)
-            r = try opt_step(q, syms, lo, up; iters, strict=false) catch; nothing end
+            q = copy(p0)
+            q.Δφ = deg2rad(d)
+            r = try
+                opt_step(q, syms, lo, up; iters, strict=false)
+            catch
+                nothing
+            end
             (r === nothing || r.status != :first_order) && continue
-            rep = try cycle_report(r.p) catch; nothing end
+            rep = try
+                cycle_report(r.p)
+            catch
+                nothing
+            end
             (rep === nothing || !(abs(rep.P - r.P) < 1e-3 * rep.P)) && continue
             (best === nothing || rep.P > best.rep.P) && (best = (; p=r.p, rep))
         end
@@ -391,23 +471,32 @@ function cone_reaction(p; n=4000)
     vbp = PMP.build_vbpara(p)
     lc = LC.compute_limit_cycle(vbp; sense=SENSE, tol=TOL, save_everystep=true)
     L, M, T = PMP.lmt(vbp)
-    rows = map(range(0, lc.t[end], n + 1)[1:end-1]) do t
+    rows = map(range(0, lc.t[end], n + 1)[1:(end - 1)]) do t
         u = lc(t)
         k = PM4._kinematics(u[1], u[2], vbp)
         F_a, F_g, _, Rdot = PM4._forces(k, SA[u[3], u[4]], vbp)
         Fl = PM4.compute_line_tension(u, vbp)
         lhat = (k.R * k.rhat - k.A * k.ahat) / k.ELL
-        wind = SA[abs(k.R * k.rhat[3] / (vbp.z0 * L))^(1 / vbp.n_wind), 0, 0] * L / T
+        wind = SA[abs(k.R * k.rhat[3] / (vbp.z0 * L)) ^ (1 / vbp.n_wind), 0, 0] * L / T
         wa = norm(wind - Rdot * k.rhat - k.R * u[4] * k.rhatp)
         Fc = M * PM4.kite_acceleration(u, vbp) - F_a - F_g + Fl * lhat
         tang = sqrt(dot(Fc, k.rhat)^2 + dot(Fc, k.rhatp)^2 / k.nrhatp2)
-        (; Fc=norm(Fc), Fa=norm(F_a), Fl, wa, tang)
+        return (; Fc=norm(Fc), Fa=norm(F_a), Fl, wa, tang)
     end
     mean(f) = sum(f, rows) / length(rows)
     tang = maximum(r -> r.tang, rows)
-    claim(tang < 1e-6 * maximum(r -> r.Fc, rows), "the reaction of the cone is normal to the cone"; tang)
-    return (; mean=mean(r -> r.Fc), max=maximum(r -> r.Fc, rows), Fa=mean(r -> r.Fa),
-        loading=mean(r -> r.Fl) / p.S, wa=mean(r -> r.wa))
+    claim(
+        tang < 1e-6 * maximum(r -> r.Fc, rows),
+        "the reaction of the cone is normal to the cone";
+        tang,
+    )
+    return (;
+        mean=mean(r -> r.Fc),
+        max=maximum(r -> r.Fc, rows),
+        Fa=mean(r -> r.Fa),
+        loading=mean(r -> r.Fl) / p.S,
+        wa=mean(r -> r.wa),
+    )
 end
 
 """
@@ -421,19 +510,36 @@ the initial design and of the optimum `p_ref` held fixed, the design re-optimize
 """
 function line_drag_study(p_ref, p_start, lower, upper; cdl=1.0, iters=MAX_ITER)
     Lcal = p_start.l
-    calibrated(p) = (q = copy(p); q.C_D_l = cdl;
-        q.C_D = p_start.C_D - cdl * PMP.NB_LINES * p.d_l * Lcal / (4 * p.S); q)
+    calibrated(p) = (
+        q=copy(p);
+        q.C_D_l=cdl;
+        q.C_D=p_start.C_D - cdl * PMP.NB_LINES * p.d_l * Lcal / (4 * p.S);
+        q
+    )
     best = nothing
     for p0 in (p_ref, p_start)
-        r = try opt_step(calibrated(p0), SYMS, lower, upper; iters, strict=false) catch; nothing end
+        r = try
+            opt_step(calibrated(p0), SYMS, lower, upper; iters, strict=false)
+        catch
+            nothing
+        end
         (r === nothing || r.status != :first_order) && continue
-        rep = try cycle_report(r.p) catch; nothing end
+        rep = try
+            cycle_report(r.p)
+        catch
+            nothing
+        end
         (rep === nothing || !(abs(rep.P - r.P) < 1e-3 * rep.P)) && continue
         (best === nothing || rep.P > best.rep.P) && (best = (; p=r.p, rep))
     end
     q0 = calibrated(p_start)
-    return (; P0=cycle_report(q0).P, Pref=cycle_report(calibrated(p_ref)).P, best,
-        Gkite=q0.C_L / q0.C_D, cdl)
+    return (;
+        P0=cycle_report(q0).P,
+        Pref=cycle_report(calibrated(p_ref)).P,
+        best,
+        Gkite=q0.C_L / q0.C_D,
+        cdl,
+    )
 end
 
 """
@@ -451,8 +557,17 @@ function trust_solve(q, syms, g, lower, upper; iters=DTHETA_MAX_ITER, ρ=TRUST, 
         lo, up = max.(lower, θ ./ (1 + ρ)), min.(upper, θ .* (1 + ρ))
         r = try
             solution, st, _ = with_logger(NullLogger()) do
-                OPT.optimize(q, syms, lo, up; sense=SENSE, tol=TOL,
-                    max_iter=iters, max_wall_time=WALL_SAFETY, initial_guess=g)
+                return OPT.optimize(
+                    q,
+                    syms,
+                    lo,
+                    up;
+                    sense=SENSE,
+                    tol=TOL,
+                    max_iter=iters,
+                    max_wall_time=WALL_SAFETY,
+                    initial_guess=g,
+                )
             end
             p = copy(q)
             p[syms] .= solution.params[syms]
@@ -462,8 +577,12 @@ function trust_solve(q, syms, g, lower, upper; iters=DTHETA_MAX_ITER, ρ=TRUST, 
         end
         r.ok || return r
         x = collect(r.p[syms])
-        on_trust = any(i -> (isapprox(x[i], lo[i]; rtol=1e-6) && lo[i] > lower[i]) ||
-                            (isapprox(x[i], up[i]; rtol=1e-6) && up[i] < upper[i]), eachindex(x))
+        on_trust = any(
+            i ->
+                (isapprox(x[i], lo[i]; rtol=1e-6) && lo[i] > lower[i]) ||
+                (isapprox(x[i], up[i]; rtol=1e-6) && up[i] < upper[i]),
+            eachindex(x),
+        )
         on_trust || return r
         q, g = r.p, warm_guess(r.sol)
     end
@@ -477,14 +596,25 @@ continuation in the glide ratio from the optimum `p_ref`, in warm-started steps 
 49409767076). Returns the design `p`, its power `P` recomputed on the limit cycle (`NaN` if
 the continuation is lost), and `Pfixed`, the power of `p_ref` at the same glide ratio.
 """
-function glide_study(p_ref, lower, upper; G=GLIDE_LOW, step=0.5, min_step=0.05, iters=DTHETA_MAX_ITER)
-    with_glide(p, g) = (q = copy(p); q.C_D = q.C_L / g; q)
-    power(p) = try cycle_report(p).P catch; NaN end
+function glide_study(
+    p_ref, lower, upper; G=GLIDE_LOW, step=0.5, min_step=0.05, iters=DTHETA_MAX_ITER
+)
+    with_glide(p, g) = (q=copy(p); q.C_D=q.C_L / g; q)
+    power(p) =
+        try
+            cycle_report(p).P
+        catch
+            NaN
+        end
     Pfixed = power(with_glide(p_ref, G))
-    cur, g, h = trust_solve(p_ref, SYMS, (;), lower, upper; iters), p_ref.C_L / p_ref.C_D, step
+    cur, g, h = trust_solve(p_ref, SYMS, (;), lower, upper; iters),
+    p_ref.C_L / p_ref.C_D,
+    step
     while cur.ok && g - G > 1e-9
         next = g - h <= G + 1e-9 ? float(G) : g - h
-        r = trust_solve(with_glide(cur.p, next), SYMS, warm_guess(cur.sol), lower, upper; iters)
+        r = trust_solve(
+            with_glide(cur.p, next), SYMS, warm_guess(cur.sol), lower, upper; iters
+        )
         if r.ok
             cur, g, h = r, next, min(step, 2h)
         else
@@ -494,7 +624,7 @@ function glide_study(p_ref, lower, upper; G=GLIDE_LOW, step=0.5, min_step=0.05, 
     end
     P = cur.ok && g - G <= 1e-9 ? power(cur.p) : NaN
     isfinite(P) && abs(P - cur.P) < 1e-3 * P ||
-        (@warn "glide ratio continuation lost at G = $g" P cur.P; P = NaN)
+        (@warn "glide ratio continuation lost at G = $g" P cur.P; P=NaN)
     return (; p=cur.p, P, Pfixed)
 end
 
@@ -515,9 +645,8 @@ function dtheta_study(p, angles_deg; n=2001, u0=nothing)
         else
             u0
         end
-        sol = LC.compute_limit_cycle(seed, v;
-            tol=TOL, save_everystep=true, tf=100.0)
-        (; Δθ=a, cycle_stats(sol; n)...)
+        sol = LC.compute_limit_cycle(seed, v; tol=TOL, save_everystep=true, tf=100.0)
+        return (; Δθ=a, cycle_stats(sol; n)...)
     end
 end
 
@@ -536,9 +665,19 @@ nominal is always feasible, so a converged point below the fixed-`Θ` value is
 flagged (another branch). Statistics come from `dtheta_study` at the solved
 point, i.e. from the same dτ > 0 cycle as the fixed curve.
 """
-function dtheta_opt_sweep(p_ref, syms, angles_deg, lower, upper; nominal,
-    step=DTHETA_STEP, min_step=DTHETA_MIN_STEP, iters=DTHETA_MAX_ITER, rtol=1e-3)
-    at_angle(p, a) = (q = copy(p); q.Δθ = deg2rad(a); q)
+function dtheta_opt_sweep(
+    p_ref,
+    syms,
+    angles_deg,
+    lower,
+    upper;
+    nominal,
+    step=DTHETA_STEP,
+    min_step=DTHETA_MIN_STEP,
+    iters=DTHETA_MAX_ITER,
+    rtol=1e-3,
+)
+    at_angle(p, a) = (q=copy(p); q.Δθ=deg2rad(a); q)
     attempt(a, p0, g) = trust_solve(at_angle(p0, a), syms, g, lower, upper; iters)
     # the cycle of the solved point, settled from the solver's own initial state (a
     # fixed u0 can settle on another cycle of the re-optimized system)
@@ -555,7 +694,8 @@ function dtheta_opt_sweep(p_ref, syms, angles_deg, lower, upper; nominal,
     end
     # the nominal point itself: p_ref is the optimum there, solve once for its cycle states
     start = attempt(nominal, p_ref, (;))
-    start.ok || @warn "Δθ continuation: the nominal re-optimization at $(nominal)° does not converge"
+    start.ok ||
+        @warn "Δθ continuation: the nominal re-optimization at $(nominal)° does not converge"
     stats = Vector{Any}(undef, length(angles_deg))
     lost_at = Dict(-1 => NaN, +1 => NaN)  # where the continuation is lost, per side
     for side in (-1, +1)
@@ -572,17 +712,26 @@ function dtheta_opt_sweep(p_ref, syms, angles_deg, lower, upper; nominal,
                     cur, a, h = r, next, min(step, 2h)
                 else
                     h /= 2
-                    h < min_step && (lost = true; lost_at[side] = next;
-                        @warn "Δθ continuation lost at $(round(next; digits=3))° (from $(a)°)")
+                    h < min_step && (
+                        lost=true;
+                        lost_at[side]=next;
+                        @warn "Δθ continuation lost at $(round(next; digits=3))° (from $(a)°)"
+                    )
                 end
             end
-            stats[i] = lost ? failed(target) : try
+            stats[i] = if lost
+                failed(target)
+            else
+                try
                 record(target, cur)
             catch e  # no closed cycle at the solved point: a gap, not a crash
-                @warn "Δθ = $(target)°: no limit cycle at the re-optimized parameters" exception = e
+                @warn "Δθ = $(target)°: no limit cycle at the re-optimized parameters" exception =
+                    e
                 failed(target)
             end
-            @info "  Δθ = $(target)°: " * (lost ? "failed" : "P = $(round(stats[i].P / 1000; digits=3)) kW")
+            end
+            @info "  Δθ = $(target)°: " *
+                (lost ? "failed" : "P = $(round(stats[i].P / 1000; digits=3)) kW")
         end
     end
     return (; stats, lost_below=lost_at[-1], lost_above=lost_at[+1])
@@ -598,7 +747,7 @@ plots at `(1, 1)`. `lower` and `upper` are the box constraints of `syms`
 (physical units), returned as normalized factors so the caller can mark them.
 """
 function landscape(p, syms; lower, upper, window=0.1, npoints=21, tol=TOL)
-    xs = range(1 - window, 1 + window, length=npoints)
+    xs = range(1 - window, 1 + window; length=npoints)
     power(sym, x) = begin
         q = copy(p)
         q[sym] = x * p[sym]
@@ -611,10 +760,14 @@ function landscape(p, syms; lower, upper, window=0.1, npoints=21, tol=TOL)
     end
     vals = [power(sym, x) for sym in syms, x in xs]
     k0 = findmin(abs.(xs .- 1))[2]  # the optimum, where the landscape is normalized
-    return (; xs=collect(xs), syms=collect(syms), window,
+    return (;
+        xs=collect(xs),
+        syms=collect(syms),
+        window,
         ys=[row ./ row[k0] for row in eachrow(vals)],
         center=collect(p[syms]),  # the optimum in physical units, for the x axis
-        box=[(lo / p[sym], up / p[sym]) for (sym, lo, up) in zip(syms, lower, upper)])
+        box=[(lo / p[sym], up / p[sym]) for (sym, lo, up) in zip(syms, lower, upper)],
+    )
 end
 
 ## Tables
@@ -630,8 +783,9 @@ end
 
 "Limit-cycle statistics of one parameter set, plus the norm of its endpoint residual."
 function cycle_report(p)
-    sol = LC.compute_limit_cycle(PMP.build_vbpara(p); sense=SENSE, tol=TOL,
-        save_everystep=true)
+    sol = LC.compute_limit_cycle(
+        PMP.build_vbpara(p); sense=SENSE, tol=TOL, save_everystep=true
+    )
     return (; cycle_stats(sol)..., residual=norm(LC.endpoint_residuals(sol; sense=SENSE)))
 end
 
@@ -644,7 +798,9 @@ the lines `(1 - 2k) m_ℓ`, half of which is in the weight. The model of the pap
 `k = 1/3` is a rigid uniform line turning about the tip of the arm."""
 function line_inertia_effect(p, k)
     ml = PMP.NB_LINES * π * p.l * p.ρ_l * p.d_l^2 / 4
-    q = copy(p); q.m = p.m + k * ml; q.ρ_l = (1 - 2k) * p.ρ_l
+    q = copy(p)
+    q.m = p.m + k * ml
+    q.ρ_l = (1 - 2k) * p.ρ_l
     return 100 * (cycle_report(q).P / cycle_report(p).P - 1)
 end
 
@@ -652,8 +808,11 @@ end
 function latex_sci(x)
     x == 0 && return raw"$0$"
     e = floor(Int, log10(abs(x)))
-    return raw"$" * string(round(x / exp10(e); digits=1)) * raw"\times10^{" *
-        string(e) * raw"}$"
+    return raw"$" *
+           string(round(x / exp10(e); digits=1)) *
+           raw"\times10^{" *
+           string(e) *
+           raw"}$"
 end
 
 """
@@ -666,70 +825,128 @@ function latex_tables(p_init, p_opt, lower, upper)
     s0, s1 = cycle_report(p_init), cycle_report(p_opt)
     # claims of the two captions
     x = collect(p_opt[SYMS])
-    claim(all(lower .* (1 + 1e-3) .< x .< upper .* (1 - 1e-3)), "the optimum is interior to the box (Table 4)"; x)
-    claim(p_opt.l < p_init.l && p_opt.I < p_init.I / 2 && p_opt.b < p_init.b && p_opt.Δφ < p_init.Δφ,
-        "the optimum has shorter lines, a much lighter arm, a smaller b and a narrower eight (Table 5)")
-    claim(s1.period < s0.period && s1.P > s0.P && s1.Tmax > s0.Tmax,
-        "the optimized cycle is faster, produces more power, with a higher line tension (Table 5)")
+    claim(
+        all(lower .* (1 + 1e-3) .< x .< upper .* (1 - 1e-3)),
+        "the optimum is interior to the box (Table 4)";
+        x,
+    )
+    claim(
+        p_opt.l < p_init.l &&
+            p_opt.I < p_init.I / 2 &&
+            p_opt.b < p_init.b &&
+            p_opt.Δφ < p_init.Δφ,
+        "the optimum has shorter lines, a much lighter arm, a smaller b and a narrower eight (Table 5)",
+    )
+    claim(
+        s1.period < s0.period && s1.P > s0.P && s1.Tmax > s0.Tmax,
+        "the optimized cycle is faster, produces more power, with a higher line tension (Table 5)",
+    )
     data = [
         let (sym, unit, scale) = TEX[k]
-            OptVar(sym, unit, scale(lower[i]), scale(upper[i]),
-                scale(p_init[k]), scale(p_opt[k]))
+            OptVar(
+                sym,
+                unit,
+                scale(lower[i]),
+                scale(upper[i]),
+                scale(p_init[k]),
+                scale(p_opt[k]),
+            )
         end for (i, k) in enumerate(SYMS)
     ]
 
     num(x) = f"{x:.1f}"
-    bounds_rows = [f"    {v.sym} ({v.unit}) & {num(v.low)} & {num(v.up)} \\\\ " for v in data]
-    results_rows = [f"    {v.sym} ({v.unit}) & {v.guess:.1f} & {v.sol:.1f} \\\\ " for v in data]
+    bounds_rows = [
+        f"    {v.sym} ({v.unit}) & {num(v.low)} & {num(v.up)} \\\\ " for v in data
+    ]
+    results_rows = [
+        f"    {v.sym} ({v.unit}) & {v.guess:.1f} & {v.sol:.1f} \\\\ " for v in data
+    ]
     push!(results_rows, raw"    \midrule")
-    push!(results_rows, f"    Average power (\\si{{\\kilo\\watt}}) & {s0.P / 1000:.2f} & {s1.P / 1000:.2f} \\\\ ")
-    push!(results_rows, f"    Period (\\si{{\\second}}) & {s0.period:.2f} & {s1.period:.2f} \\\\ ")
-    push!(results_rows, f"    Min line tension (\\si{{\\kilo\\newton}}) & {s0.Tmin / 1000:.2f} & {s1.Tmin / 1000:.2f} \\\\ ")
-    push!(results_rows, f"    Max line tension (\\si{{\\kilo\\newton}}) & {s0.Tmax / 1000:.2f} & {s1.Tmax / 1000:.2f} \\\\ ")
-    push!(results_rows, f"    Max kite speed (\\si{{\\meter\\per\\second}}) & {s0.vmax:.1f} & {s1.vmax:.1f} \\\\ ")
-    push!(results_rows, f"    Max kite acceleration (\\si{{\\meter\\per\\square\\second}}) & {s0.amax:.0f} & {s1.amax:.0f} \\\\ ")
-    claim(s1.vmax > s0.vmax && s1.amax > s0.amax, "the kite of the optimum is faster and turns harder (Table 5)"; s0, s1)
+    push!(
+        results_rows,
+        f"    Average power (\\si{{\\kilo\\watt}}) & {s0.P / 1000:.2f} & {s1.P / 1000:.2f} \\\\ ",
+    )
+    push!(
+        results_rows,
+        f"    Period (\\si{{\\second}}) & {s0.period:.2f} & {s1.period:.2f} \\\\ ",
+    )
+    push!(
+        results_rows,
+        f"    Min line tension (\\si{{\\kilo\\newton}}) & {s0.Tmin / 1000:.2f} & {s1.Tmin / 1000:.2f} \\\\ ",
+    )
+    push!(
+        results_rows,
+        f"    Max line tension (\\si{{\\kilo\\newton}}) & {s0.Tmax / 1000:.2f} & {s1.Tmax / 1000:.2f} \\\\ ",
+    )
+    push!(
+        results_rows,
+        f"    Max kite speed (\\si{{\\meter\\per\\second}}) & {s0.vmax:.1f} & {s1.vmax:.1f} \\\\ ",
+    )
+    push!(
+        results_rows,
+        f"    Max kite acceleration (\\si{{\\meter\\per\\square\\second}}) & {s0.amax:.0f} & {s1.amax:.0f} \\\\ ",
+    )
+    claim(
+        s1.vmax > s0.vmax && s1.amax > s0.amax,
+        "the kite of the optimum is faster and turns harder (Table 5)";
+        s0,
+        s1,
+    )
     # the residual is rounding noise after Newton's method (it changes from one host to
     # the next): print a bound, checked
-    claim(max(s0.residual, s1.residual) < RESIDUAL_BOUND, "the residuals of Table 5 are below the printed bound";
-        r0=s0.residual, r1=s1.residual)
+    claim(
+        max(s0.residual, s1.residual) < RESIDUAL_BOUND,
+        "the residuals of Table 5 are below the printed bound";
+        r0=s0.residual,
+        r1=s1.residual,
+    )
     resb = raw"{$<10^{" * string(round(Int, log10(RESIDUAL_BOUND))) * raw"}$}"
     push!(results_rows, "    Residual of periodicity & " * resb * " & " * resb * " \\\\ ")
 
-    table_descr = join([
-        raw"\begin{table}[htb]",
-        raw"\centering",
-        raw"\caption{Design parameters \(\Theta = (\ell, I, b, \Delta\phi)\) of the optimization of Section~\ref{sec:opt-power} and their box constraints. " *
-            raw"The half-height of the eight is held fixed, \(\Delta\theta = \SI{" * string(round(rad2deg(p_init.Δθ); digits=2)) * raw"}{\degree}\), as are the other parameters of Table~\ref{tab:params}. " *
+    table_descr = join(
+        [
+            raw"\begin{table}[htb]",
+            raw"\centering",
+            raw"\caption{Design parameters \(\Theta = (\ell, I, b, \Delta\phi)\) of the optimization of Section~\ref{sec:opt-power} and their box constraints. " *
+            raw"The half-height of the eight is held fixed, \(\Delta\theta = \SI{" *
+            string(round(rad2deg(p_init.Δθ); digits=2)) *
+            raw"}{\degree}\), as are the other parameters of Table~\ref{tab:params}. " *
             raw"The bounds exclude designs that clearly cannot be built or flown, for the reasons given in the text; those of \(I\) and \(b\) come from the size of the arm and from a commercial generator. Without drag of the lines, the optimum is interior (Table~\ref{tab:opt_results}).}",
-        raw"\begin{tabular}{l S S}",
-        raw"    \toprule",
-        "    {Symbol (unit)} & {Lower bound} & {Upper bound} \\\\",
-        raw"    \midrule",
-        bounds_rows...,
-        raw"    \bottomrule",
-        raw"\end{tabular}",
-        raw"\label{tab:opt_descr}",
-        raw"\end{table}",
-    ], "\n")
+            raw"\begin{tabular}{l S S}",
+            raw"    \toprule",
+            "    {Symbol (unit)} & {Lower bound} & {Upper bound} \\\\",
+            raw"    \midrule",
+            bounds_rows...,
+            raw"    \bottomrule",
+            raw"\end{tabular}",
+            raw"\label{tab:opt_descr}",
+            raw"\end{table}",
+        ],
+        "\n",
+    )
 
-    table_opt = join([
-        raw"\begin{table}[htb]",
-        raw"\centering",
-        raw"\caption{Optimization at the reference wind speed \(w_0 = \SI{" * string(round(Int, WIND_REF)) * raw"}{\meter\per\second}\): design parameters \(\Theta\) (top) and characteristics of the limit cycle with \(\dot\tau > 0\) (bottom), " *
+    table_opt = join(
+        [
+            raw"\begin{table}[htb]",
+            raw"\centering",
+            raw"\caption{Optimization at the reference wind speed \(w_0 = \SI{" *
+            string(round(Int, WIND_REF)) *
+            raw"}{\meter\per\second}\): design parameters \(\Theta\) (top) and characteristics of the limit cycle with \(\dot\tau > 0\) (bottom), " *
             raw"for the initial guess (the parameters of Table~\ref{tab:params}) and for the dynamic optimum found by Ipopt. " *
             raw"The optimum has shorter lines, a much lighter arm, a smaller braking coefficient and a narrower eight; its cycle is faster and produces more power, with a higher line tension and a larger acceleration of the kite. " *
             raw"The last row is the norm of the residual of the periodicity conditions~\eqref{eq:cycle-bvp} on the recomputed cycle.}",
-        raw"\begin{tabular}{l S S}",
-        raw"    \toprule",
-        "    {Symbol (unit)} & {Initial guess} & {Dynamic optimum} \\\\",
-        raw"    \midrule",
-        results_rows...,
-        raw"    \bottomrule",
-        raw"\end{tabular}",
-        raw"\label{tab:opt_results}",
-        raw"\end{table}",
-    ], "\n")
+            raw"\begin{tabular}{l S S}",
+            raw"    \toprule",
+            "    {Symbol (unit)} & {Initial guess} & {Dynamic optimum} \\\\",
+            raw"    \midrule",
+            results_rows...,
+            raw"    \bottomrule",
+            raw"\end{tabular}",
+            raw"\label{tab:opt_results}",
+            raw"\end{table}",
+        ],
+        "\n",
+    )
 
     return table_descr, table_opt
 end
@@ -745,11 +962,13 @@ function curvature_stats(p; n=200_000)
     function κg(τ)
         θ = θ0 + Δθ * sin(2τ)
         v = sqrt(4Δθ^2 * cos(2τ)^2 + Δφ^2 * sin(θ)^2 * cos(τ)^2)
-        return (2Δθ * Δφ * sin(θ) * sin(τ) * (2 + cos(2τ)) +
-                Δφ * cos(θ) * cos(τ) * (8Δθ^2 * cos(2τ)^2 + Δφ^2 * sin(θ)^2 * cos(τ)^2)) / v^3
+        return (
+            2Δθ * Δφ * sin(θ) * sin(τ) * (2 + cos(2τ)) +
+            Δφ * cos(θ) * cos(τ) * (8Δθ^2 * cos(2τ)^2 + Δφ^2 * sin(θ)^2 * cos(τ)^2)
+        ) / v^3
     end
     K(τ) = sqrt(1 + κg(τ)^2)
-    τs = range(0, 2π, n + 1)[1:end-1]
+    τs = range(0, 2π, n + 1)[1:(end - 1)]
     Ks = K.(τs)
     i = argmax(Ks)
     # κ(τ + π) = κ(τ) (κ_g changes sign): report the maximizer modulo π, independent of
@@ -766,7 +985,9 @@ function floquet(p)
     vbp = PMP.build_vbpara(p)
     lc = LC.compute_limit_cycle(vbp; sense=SENSE, save_everystep=true)
     T = lc.t[end]
-    flow = y -> PM4.integrate(PM4.build_u(y[1], y[2], y[3], y[4], zero(y[1])), T, vbp).u[end][1:4]
+    flow =
+        y ->
+            PM4.integrate(PM4.build_u(y[1], y[2], y[3], y[4], zero(y[1])), T, vbp).u[end][1:4]
     μ = eigvals(ForwardDiff.jacobian(flow, collect(lc.u[1][1:4])))
     itriv = argmin(abs.(μ .- 1))
     return (; μ=maximum(abs, μ[setdiff(eachindex(μ), itriv)]), err=abs(μ[itriv] - 1))
@@ -784,10 +1005,12 @@ the cycle, `rbox` and `rpt` the radii guaranteed by the bound (both ≤ `rmin`, 
 function curvature_check(p; n=4000)
     vbp = PMP.build_vbpara(p)
     lc = LC.compute_limit_cycle(vbp; sense=SENSE, tol=TOL, save_everystep=true)
-    vel(u) = (k = PM4._kinematics(u[1], u[2], vbp);
-              (k.R_α * u[3] + k.R_τ * u[4]) * k.rhat + k.R * u[4] * k.rhatp)
+    vel(u) = (
+        k=PM4._kinematics(u[1], u[2], vbp);
+        (k.R_α * u[3] + k.R_τ * u[4]) * k.rhat + k.R * u[4] * k.rhatp
+    )
     cross3(x, y) = (x[2]y[3] - x[3]y[2], x[3]y[1] - x[1]y[3], x[1]y[2] - x[2]y[1])
-    rows = map(range(0, lc.t[end], n + 1)[1:end-1]) do t
+    rows = map(range(0, lc.t[end], n + 1)[1:(end - 1)]) do t
         u = collect(lc(t)[1:4])
         du = PM4.dynamics(u, vbp)[1:4]
         v = vel(u)
@@ -795,7 +1018,7 @@ function curvature_check(p; n=4000)
         κ = norm(collect(cross3(v, acc))) / norm(v)^3
         α1 = u[3] / u[4]                                   # α' = α̇/τ̇
         α2 = (du[3] * u[4] - u[3] * du[4]) / u[4]^3          # α'' = (α̈τ̇ - α̇τ̈)/τ̇³
-        (; κ, α1, α2)
+        return (; κ, α1, α2)
     end
     κmax = maximum(r -> r.κ, rows)
     A1, A2 = maximum(r -> abs(r.α1), rows), maximum(r -> abs(r.α2), rows)
@@ -817,7 +1040,9 @@ function curvature_check(p; n=4000)
     end
     κbox = κbound(first(L_BOUNDS), DPHI_BOUNDS...)   # the box of the optimization
     κpt = κbound(p.l, p.Δφ, p.Δφ)                     # the design point itself
-    claim(κmax <= min(κbox, κpt), "curvature: the a posteriori bound holds"; κmax, κbox, κpt)
+    claim(
+        κmax <= min(κbox, κpt), "curvature: the a posteriori bound holds"; κmax, κbox, κpt
+    )
     return (; rmin=1 / κmax, rbox=1 / κbox, rpt=1 / κpt, A1, A2)
 end
 
@@ -851,8 +1076,13 @@ end
 Optimum of the decoupled model for an arm of inertia at least `Imin`: the power decreases
 with the inertia in both regimes, so that the joint optimum over `(I, b)` is at `I = Imin`,
 with the braking coefficient of the regime `Imin` is in."""
-pto_optimum(Imin; C, ω) =
-    Imin / pto_iref(; C, ω) < 1 / sqrt(2) ? pto_optimum_active(Imin; C, ω) : pto_optimum_inactive(Imin; C, ω)
+function pto_optimum(Imin; C, ω)
+    return if Imin / pto_iref(; C, ω) < 1 / sqrt(2)
+        pto_optimum_active(Imin; C, ω)
+    else
+        pto_optimum_inactive(Imin; C, ω)
+    end
+end
 
 """
 Power take-off estimate of section "Estimation of power take-off" (Alain Nême's decoupled
@@ -865,10 +1095,15 @@ regimes and `Wseq` the power per unit area there).
 function pto_estimate(p; Ts=PTO_TS, Imin=I_BOUNDS[1], n=100_000, approx=false)
     G = p.C_L / p.C_D
     Vk = p.w0 * (p.l * cos(p.θ0) / p.z0)^(1 / p.n_wind) * sqrt((1 + G^2) * sin(p.θ0)^2 - 1)
-    τs = range(0, 2π, n + 1)[1:end-1]
-    L81 = approx ? l81_approx(p) :
-          2π / n * sum(τ -> sqrt((2p.Δθ * cos(2τ))^2 +
-                                 sin(p.θ0 + p.Δθ * sin(2τ))^2 * (p.Δφ * cos(τ))^2), τs)
+    τs = range(0, 2π, n + 1)[1:(end - 1)]
+    L81 = if approx
+        l81_approx(p)
+    else
+        2π / n * sum(
+        τ -> sqrt((2p.Δθ * cos(2τ))^2 + sin(p.θ0 + p.Δθ * sin(2τ))^2 * (p.Δφ * cos(τ))^2),
+        τs,
+    )
+    end
     ω = 2π * Vk / (p.l * L81)
     C = Ts * p.S * p.a * sin(p.θ0)
     Iref = pto_iref(; C, ω)
@@ -878,12 +1113,35 @@ function pto_estimate(p; Ts=PTO_TS, Imin=I_BOUNDS[1], n=100_000, approx=false)
     for I0 in (Imin, 0.6Iref, 0.8Iref, 1.2Iref)
         o = pto_optimum(I0; C, ω)
         feasible(I, b) = pto_amplitude(I, b; C, ω) <= π / 2 * (1 + 1e-12)
-        grid = maximum((pto_power(I, b; C, ω) for I in I0 .* (1:0.05:4), b in Iref * ω .* range(1e-3, 5, 1001) if feasible(I, b)); init=0.0)
-        feasible(o.I, o.b) && grid <= o.P * (1 + 1e-9) && isapprox(pto_power(o.I, o.b; C, ω), o.P; rtol=1e-9) ||
-            error("PTO estimate: the closed-form design is not the optimum of the decoupled model at I ≥ $I0")
+        grid = maximum(
+            (
+                pto_power(I, b; C, ω) for
+                I in I0 .* (1:0.05:4), b in Iref * ω .* range(1e-3, 5, 1001) if
+                feasible(I, b)
+            );
+            init=0.0,
+        )
+        feasible(o.I, o.b) &&
+        grid <= o.P * (1 + 1e-9) &&
+        isapprox(pto_power(o.I, o.b; C, ω), o.P; rtol=1e-9) || error(
+            "PTO estimate: the closed-form design is not the optimum of the decoupled model at I ≥ $I0",
+        )
     end
-    return (; opt.I, opt.b, ε=opt.I / Iref, opt.active, Iref, pto=opt.P / p.S, pto0=π * C * ω / 4 / p.S,
-        Iseq=Iref / sqrt(2), L81, ω, C, Vk, Wseq=π * C * ω / (4sqrt(2)) / p.S)
+    return (;
+        opt.I,
+        opt.b,
+        ε=opt.I / Iref,
+        opt.active,
+        Iref,
+        pto=opt.P / p.S,
+        pto0=π * C * ω / 4 / p.S,
+        Iseq=Iref / sqrt(2),
+        L81,
+        ω,
+        C,
+        Vk,
+        Wseq=π * C * ω / (4sqrt(2)) / p.S,
+    )
 end
 #endregion
 
@@ -896,8 +1154,18 @@ function plot_pto_inertia(p)
     (; C, ω, I, Iref, Iseq) = pto_estimate(p)
     P(x) = pto_optimum(x; C, ω).P / 1000
     xmax = 2Iref
-    plt = plot(; xlabel="I (kg m²)", ylabel="Power (kW)", xlims=(0, xmax), ylims=(0, 1.08 * P(0.0)), legend=false, widen=false,
-        size=plot_size(1, 2), leftmargin=10Plots.mm, bottommargin=6Plots.mm, rightmargin=4Plots.mm)
+    plt = plot(;
+        xlabel="I (kg m²)",
+        ylabel="Power (kW)",
+        xlims=(0, xmax),
+        ylims=(0, 1.08 * P(0.0)),
+        legend=false,
+        widen=false,
+        size=plot_size(1, 2),
+        leftmargin=10Plots.mm,
+        bottommargin=6Plots.mm,
+        rightmargin=4Plots.mm,
+    )
     # b = Iω below the threshold: more power, but the arm would swing by more than π/2
     xs = range(C / (4ω * 1.08 * 1000P(0.0)) * C, Iseq, 100)
     plot!(plt, xs, [pto_optimum_inactive(x; C, ω).P / 1000 for x in xs]; c=2, ls=:dot)
@@ -918,7 +1186,8 @@ the apparent wind). `w` is the wind at the highest altitude `(l + a) cos(θ0 - �
 kite can reach. The drag of the lines, zero in the paper, is not covered.
 """
 function energy_bound(p)
-    iszero(p.C_D_l) || error("energy_bound: the drag of the lines is not taken into account")
+    iszero(p.C_D_l) ||
+        error("energy_bound: the drag of the lines is not taken into account")
     w = p.w0 * ((p.l + p.a) * cos(p.θ0 - p.Δθ) / p.z0)^(1 / p.n_wind)
     return 2 / 27 * p.ρ_a * p.S * hypot(p.C_L, p.C_D)^3 / p.C_D^2 * w^3
 end
@@ -940,14 +1209,16 @@ function pto_table(p)
     row(name, f) = "    " * name * " & " * join((f(c) for c in cols), " & ") * " \\\\"
     lines = [
         "% Generated by main.jl (optimization section): power take-off estimate.",
-        "\\begin{table}[htb]", "\\centering",
+        "\\begin{table}[htb]",
+        "\\centering",
         "\\caption{Power take-off estimate of Section~\\ref{sec:1D-PTO} for the parameters of Table~\\ref{tab:params}, " *
         "with the maximum wing loading \\(T_s = \\SI{$(round(Int, PTO_TS))}{\\newton\\per\\square\\meter}\\) and the smallest inertia \\(I_{\\min}\\) of Table~\\ref{tab:opt_descr}. " *
         "The length \\(L_8\\) of the eight is computed from the integral~\\eqref{eq:L81_PTO} (left) or from its estimate~\\eqref{eq:L81_PTO_approx} (right): the results differ by less than 1\\%, so that the estimate is enough. " *
         "Top: angular frequency \\(\\omega\\) of the kite, amplitude \\(C\\) of the torque of the lines, and optimal design, which has the smallest admissible inertia and a braking coefficient \\(b\\) set by the amplitude constraint \\(\\abs{\\alpha} \\le \\pi/2\\); its power is given per unit of surface area of the kite, \\(\\bar P/S\\), and in total, \\(\\bar P\\). " *
         "Bottom: the inertia above which this constraint is no longer active, where the power is \\(\\sqrt2\\) times smaller than its supremum \\(\\bar P_{\\max}\\).}",
         "\\label{tab:pto}",
-        "\\begin{tabular}{l S S}", "    \\toprule",
+        "\\begin{tabular}{l S S}",
+        "    \\toprule",
         "    & {\\(L_8\\) from~\\eqref{eq:L81_PTO}} & {\\(L_8\\) from~\\eqref{eq:L81_PTO_approx}} \\\\",
         "    \\midrule",
         row("\\(\\omega\\) (\\si{\\radian\\per\\second})", c -> f"{c.ω:.3f}"),
@@ -955,17 +1226,38 @@ function pto_table(p)
         row("\\(\\varepsilon\\)", c -> f"{c.ε:.3f}"),
         row("\\(I = I_{\\min}\\) (\\si{\\kilogram\\meter\\squared})", c -> f"{c.I:.0f}"),
         row("\\(b\\) (\\si{\\newton\\meter\\second\\per\\radian})", c -> f"{c.b:.0f}"),
-        row("\\(\\bar P/S\\) (\\si{\\kilo\\watt\\per\\square\\meter})", c -> f"{c.pto / 1000:.2f}"),
-        row("\\(\\bar P\\) for \\(S = \\SI{$(round(Int, p.S))}{\\square\\meter}\\) (\\si{\\kilo\\watt})", c -> f"{c.pto * p.S / 1000:.1f}"),
-        row("\\(\\bar P_{\\max}/S\\) (\\si{\\kilo\\watt\\per\\square\\meter})", c -> f"{c.pto0 / 1000:.2f}"),
+        row(
+            "\\(\\bar P/S\\) (\\si{\\kilo\\watt\\per\\square\\meter})",
+            c -> f"{c.pto / 1000:.2f}",
+        ),
+        row(
+            "\\(\\bar P\\) for \\(S = \\SI{$(round(Int, p.S))}{\\square\\meter}\\) (\\si{\\kilo\\watt})",
+            c -> f"{c.pto * p.S / 1000:.1f}",
+        ),
+        row(
+            "\\(\\bar P_{\\max}/S\\) (\\si{\\kilo\\watt\\per\\square\\meter})",
+            c -> f"{c.pto0 / 1000:.2f}",
+        ),
         "    \\midrule",
         row("Threshold: \\(I\\) (\\si{\\kilogram\\meter\\squared})", c -> f"{c.Iseq:.0f}"),
-        row("Threshold: \\(\\bar P/S\\) (\\si{\\kilo\\watt\\per\\square\\meter})", c -> f"{c.Wseq / 1000:.2f}"),
-        "    \\bottomrule", "\\end{tabular}", "\\end{table}",
+        row(
+            "Threshold: \\(\\bar P/S\\) (\\si{\\kilo\\watt\\per\\square\\meter})",
+            c -> f"{c.Wseq / 1000:.2f}",
+        ),
+        "    \\bottomrule",
+        "\\end{tabular}",
+        "\\end{table}",
     ]
     # the text claims the two expressions of L change the results by less than 1 %
-    claim(all(f -> abs(f(cols[1]) - f(cols[2])) < 0.01 * abs(f(cols[1])), (c -> c.ω, c -> c.b, c -> c.pto, c -> c.Iseq)),
-        "the two expressions of L change the PTO estimate by less than 1 %"; c1=cols[1], c2=cols[2])
+    claim(
+        all(
+            f -> abs(f(cols[1]) - f(cols[2])) < 0.01 * abs(f(cols[1])),
+            (c -> c.ω, c -> c.b, c -> c.pto, c -> c.Iseq),
+        ),
+        "the two expressions of L change the PTO estimate by less than 1 %";
+        c1=cols[1],
+        c2=cols[2],
+    )
     return join(lines, "\n")
 end
 
@@ -977,12 +1269,29 @@ radius of curvature of its trajectory.
 """
 function dphi_table(dphi, p_ref, p_start; rec=DPHI_REC)
     g = 9.81
-    row(name, p, rep, rmin) = "    " * name * " & " * join([f"{p.l:.1f}", f"{p.I:.0f}", f"{p.b:.0f}",
-        f"{rep.P / 1000:.2f}", f"{rep.period:.2f}", f"{rep.Tmax / 1000:.2f}", f"{rep.amax / g:.0f}", f"{rmin:.2f}"], " & ") * " \\\\"
+    row(name, p, rep, rmin) =
+        "    " *
+        name *
+        " & " *
+        join(
+            [
+                f"{p.l:.1f}",
+                f"{p.I:.0f}",
+                f"{p.b:.0f}",
+                f"{rep.P / 1000:.2f}",
+                f"{rep.period:.2f}",
+                f"{rep.Tmax / 1000:.2f}",
+                f"{rep.amax / g:.0f}",
+                f"{rmin:.2f}",
+            ],
+            " & ",
+        ) *
+        " \\\\"
     rows = [row(f"{d.dphi:.0f}", d.p, d.rep, d.rmin) for d in dphi if d.p !== nothing]
     lines = [
         "% Generated by main.jl (optimization section): power against the half-width of the eight.",
-        "\\begin{table}[htb]", "\\centering",
+        "\\begin{table}[htb]",
+        "\\centering",
         "\\caption{Power against the sharpness of the turns, at the reference wind speed \\(w_0 = \\SI{$(round(Int, WIND_REF))}{\\meter\\per\\second}\\): " *
         "the half-width \\(\\Delta\\phi\\) of the eight is held at each value of the first column and \\((\\ell, I, b)\\) are optimized in the box of Table~\\ref{tab:opt_descr}. " *
         "The last two rows are the optimum over \\(\\Theta\\) and the initial design (Table~\\ref{tab:opt_results}). " *
@@ -990,13 +1299,29 @@ function dphi_table(dphi, p_ref, p_start; rec=DPHI_REC)
         "Once \\((\\ell, I, b)\\) follow, the power hardly depends on \\(\\Delta\\phi\\) below \\(\\Delta\\phi = \\SI{$(round(Int, rec))}{\\degree}\\), while the acceleration grows quickly: the last percent of power are bought with sharper turns.}",
         "\\label{tab:dphi}",
         "\\small\\setlength{\\tabcolsep}{4pt}",
-        "\\begin{tabular}{l S S S S S S S S}", "    \\toprule",
+        "\\begin{tabular}{l S S S S S S S S}",
+        "    \\toprule",
         "    {\\(\\Delta\\phi\\)} & {\\(\\ell\\)} & {\\(I\\)} & {\\(b\\)} & {\\(\\bar P\\)} & {Period} & {\\(\\max F_\\ell\\)} & {Max acc.} & {Min radius} \\\\",
         "    {(\\si{\\degree})} & {(\\si{\\meter})} & {(\\si{\\kilogram\\meter\\squared})} & {(\\si{\\newton\\meter\\second\\per\\radian})} & {(\\si{\\kilo\\watt})} & {(\\si{\\second})} & {(\\si{\\kilo\\newton})} & {(\\(g\\))} & {(\\si{\\meter})} \\\\",
-        "    \\midrule", rows..., "    \\midrule",
-        row(f"{rad2deg(p_ref.Δφ):.1f}" * " (optimum)", p_ref, cycle_report(p_ref), curvature_check(p_ref).rmin),
-        row(f"{rad2deg(p_start.Δφ):.0f}" * " (initial)", p_start, cycle_report(p_start), curvature_check(p_start).rmin),
-        "    \\bottomrule", "\\end{tabular}", "\\end{table}"]
+        "    \\midrule",
+        rows...,
+        "    \\midrule",
+        row(
+            f"{rad2deg(p_ref.Δφ):.1f}" * " (optimum)",
+            p_ref,
+            cycle_report(p_ref),
+            curvature_check(p_ref).rmin,
+        ),
+        row(
+            f"{rad2deg(p_start.Δφ):.0f}" * " (initial)",
+            p_start,
+            cycle_report(p_start),
+            curvature_check(p_start).rmin,
+        ),
+        "    \\bottomrule",
+        "\\end{tabular}",
+        "\\end{table}",
+    ]
     return join(lines, "\n")
 end
 
@@ -1004,10 +1329,27 @@ end
 `tables/numbers_optimization.tex`: every number the text of the optimization section quotes, as
 LaTeX macros, so that the text cannot drift from the generated tables and figures.
 """
-function numbers_tex(; p_start, p_ref, opt_iter, winds, sweep, dtheta, dtheta_opt, dtheta_lost, ms, land, glide, dphi, ldrag)
+function numbers_tex(;
+    p_start,
+    p_ref,
+    opt_iter,
+    winds,
+    sweep,
+    dtheta,
+    dtheta_opt,
+    dtheta_lost,
+    ms,
+    land,
+    glide,
+    dphi,
+    ldrag,
+)
     s0, s1 = cycle_report(p_start), cycle_report(p_ref)
-    ok = [isassigned(sweep.opt, i) && isassigned(sweep.no_opt, i) && isassigned(sweep.theta, i)
-          for i in eachindex(winds)]
+    ok = [
+        isassigned(sweep.opt, i) &&
+            isassigned(sweep.no_opt, i) &&
+            isassigned(sweep.theta, i) for i in eachindex(winds)
+    ]
     w = collect(winds)[ok]
     P(v) = getproperty.(v, :P)
     o, fx = sweep.opt[ok], sweep.no_opt[ok]
@@ -1016,14 +1358,33 @@ function numbers_tex(; p_start, p_ref, opt_iter, winds, sweep, dtheta, dtheta_op
     dT = maximum(100 .* (getproperty.(fx, :Tmax) ./ getproperty.(o, :Tmax) .- 1))
     Tmin = minimum(min.(getproperty.(o, :Tmin), getproperty.(fx, :Tmin)))
     # captions of the wind-sweep figures
-    claim(iloss == 1, "in relative value, the fixed design loses the most power at the lowest wind speed"; losses)
-    claim(P(o)[end] - P(fx)[end] > P(o)[1] - P(fx)[1], "the power curves separate (in absolute value) at high wind speeds")
-    claim(fx[end].Tmax > o[end].Tmax, "at high wind speeds the fixed design has the larger maximum tension")
+    claim(
+        iloss == 1,
+        "in relative value, the fixed design loses the most power at the lowest wind speed";
+        losses,
+    )
+    claim(
+        P(o)[end] - P(fx)[end] > P(o)[1] - P(fx)[1],
+        "the power curves separate (in absolute value) at high wind speeds",
+    )
+    claim(
+        fx[end].Tmax > o[end].Tmax,
+        "at high wind speeds the fixed design has the larger maximum tension",
+    )
     claim(Tmin > 0, "the lines remain taut over the sweep")
     θs = sweep.theta[ok]
     par(k) = [θ[findfirst(==(k), SYMS)] for θ in θs]
-    claim(all(diff(par(:b)) .> 0) && all(diff(par(:l)) .< 0) && all(diff(par(:I)) .< 0) && all(diff(par(:Δφ)) .< 0),
-        "along the sweep b increases, ℓ, I and Δφ decrease"; b=par(:b), l=par(:l), I=par(:I), dphi=par(:Δφ))
+    claim(
+        all(diff(par(:b)) .> 0) &&
+            all(diff(par(:l)) .< 0) &&
+            all(diff(par(:I)) .< 0) &&
+            all(diff(par(:Δφ)) .< 0),
+        "along the sweep b increases, ℓ, I and Δφ decrease";
+        b=par(:b),
+        l=par(:l),
+        I=par(:I),
+        dphi=par(:Δφ),
+    )
     # tension against the structural limit T_s S of the PTO estimate (section 2)
     Fs = PTO_TS * p_start.S
     iTs = findfirst(x -> x.Tmax > Fs, o)
@@ -1037,22 +1398,34 @@ function numbers_tex(; p_start, p_ref, opt_iter, winds, sweep, dtheta, dtheta_op
     Pfix, Popt = P(dtheta) ./ dtheta[i0].P, P(dtheta_opt) ./ dtheta[i0].P
     # the caption claims: Θ fixed peaks at the nominal; re-optimized decreases
     # steadily above the nominal
-    claim(argmax(Pfix) == i0, "Δθ caption: with Θ fixed the power peaks at the nominal angle")
-    claim(all(isfinite, Popt[i0:end]) && all(diff(Popt[i0:end]) .< 0),
-        "Δθ caption: the re-optimized power decreases steadily above the nominal angle")
+    claim(
+        argmax(Pfix) == i0, "Δθ caption: with Θ fixed the power peaks at the nominal angle"
+    )
+    claim(
+        all(isfinite, Popt[i0:end]) && all(diff(Popt[i0:end]) .< 0),
+        "Δθ caption: the re-optimized power decreases steadily above the nominal angle",
+    )
     # below the nominal angle, the continuation is fragile: depending on the host, it is
     # lost near 4° (CI runs 46139319516, 45912488604) or reaches 2° with a peak at 4°
     # (run 46137278622). The caption fragment `DthetaBelow` states what this run gives.
     ibest = argmax(i -> isfinite(Popt[i]) ? Popt[i] : -Inf, eachindex(Popt))  # an index
     below = if isfinite(dtheta_lost)
-        "below the nominal angle, the continuation is lost at \\(" * f"{dtheta_lost:.1f}" *
+        "below the nominal angle, the continuation is lost at \\(" *
+        f"{dtheta_lost:.1f}" *
         "^\\circ\\), so that no re-optimized value is shown at smaller angles"
     else
         claim(all(isfinite, Popt), "Δθ caption: re-optimized values at every angle"; Popt)
-        where = ibest == 1 ? "is largest at the lower end of the range, \\(" : "peaks, among the sampled angles, at \\("
-        "the continuation reaches the whole range, and the re-optimized power " * where *
-        f"{ang[ibest]:.1f}" * "^\\circ\\), " *
-        f"{100 * (Popt[ibest] - 1):.1f}" * "\\,\\% above its nominal value"
+        where = if ibest == 1
+            "is largest at the lower end of the range, \\("
+        else
+            "peaks, among the sampled angles, at \\("
+        end
+        "the continuation reaches the whole range, and the re-optimized power " *
+        where *
+        f"{ang[ibest]:.1f}" *
+        "^\\circ\\), " *
+        f"{100 * (Popt[ibest] - 1):.1f}" *
+        "\\,\\% above its nominal value"
     end
     r1(x) = f"{x:.1f}"
     r2(x) = f"{x:.2f}"
@@ -1063,88 +1436,239 @@ function numbers_tex(; p_start, p_ref, opt_iter, winds, sweep, dtheta, dtheta_op
     if isfinite(Popt[1]) && isfinite(Popt[i0])
         acc = getproperty.(dtheta_opt, :amax)
         gain, ratio = Popt[1] - 1, acc[1] / acc[i0]
-        claim(0 < gain < 0.1 && ratio > 1.3, "Δθ: at the lowest angle the re-optimized kite gains little power and accelerates much harder"; ang, Popt, acc)
+        claim(
+            0 < gain < 0.1 && ratio > 1.3,
+            "Δθ: at the lowest angle the re-optimized kite gains little power and accelerates much harder";
+            ang,
+            Popt,
+            acc,
+        )
         at = "at \\(" * f"{ang[1]:g}" * "^\\circ\\), "
-        lowtext = "Below it, the gain is small: " * at * "the re-optimized power is only \\(" * r1(100 * gain) *
-                  "\\%\\) above its nominal value, whereas the maximum acceleration of the kite is \\(" * r1(ratio) *
-                  "\\) times larger. The maximum tension at this angle is \\SI{" * r1(dtheta_opt[1].Tmax / 1000) *
-                  "}{\\kilo\\newton}, against \\SI{" * r2(s1.Tmax / 1000) * "}{\\kilo\\newton} at the nominal angle."
-        lowcaption = "A" * at[2:end] * "the re-optimized design gains \\(" * r1(100 * gain) *
-                     "\\%\\) of power, but the maximum acceleration is multiplied by \\(" * r1(ratio) * "\\)."
+        lowtext =
+            "Below it, the gain is small: " *
+            at *
+            "the re-optimized power is only \\(" *
+            r1(100 * gain) *
+            "\\%\\) above its nominal value, whereas the maximum acceleration of the kite is \\(" *
+            r1(ratio) *
+            "\\) times larger. The maximum tension at this angle is \\SI{" *
+            r1(dtheta_opt[1].Tmax / 1000) *
+            "}{\\kilo\\newton}, against \\SI{" *
+            r2(s1.Tmax / 1000) *
+            "}{\\kilo\\newton} at the nominal angle."
+        lowcaption =
+            "A" *
+            at[2:end] *
+            "the re-optimized design gains \\(" *
+            r1(100 * gain) *
+            "\\%\\) of power, but the maximum acceleration is multiplied by \\(" *
+            r1(ratio) *
+            "\\)."
     end
     pto = pto_estimate(p_start)
     cc = curvature_check(p_ref)
     # inertia of the lines (modeling section): one third of their mass, then all of it
-    lines3, lines1 = (maximum(abs, line_inertia_effect.((p_start, p_ref), k)) for k in (1 / 3, 1.0))
-    claim(lines3 < 1 && lines1 < 5, "the inertia of the lines hardly changes the power"; lines3, lines1)
+    lines3, lines1 = (
+        maximum(abs, line_inertia_effect.((p_start, p_ref), k)) for k in (1 / 3, 1.0)
+    )
+    claim(
+        lines3 < 1 && lines1 < 5,
+        "the inertia of the lines hardly changes the power";
+        lines3,
+        lines1,
+    )
     # the optimal design of the decoupled estimate (lightest arm), in the full model
-    p_pto = copy(p_start); p_pto.I = pto.I; p_pto.b = pto.b
+    p_pto = copy(p_start)
+    p_pto.I = pto.I
+    p_pto.b = pto.b
     s_pto = cycle_report(p_pto)
-    claim(s_pto.P < s0.P, "in the full model, the lightest arm of the PTO estimate gives less power than the initial guess"; s_pto, s0)
+    claim(
+        s_pto.P < s0.P,
+        "in the full model, the lightest arm of the PTO estimate gives less power than the initial guess";
+        s_pto,
+        s0,
+    )
     fq0, fq1 = floquet(p_start), floquet(p_ref)
     # the arms of the sweep (the lightest one) withstand its largest tension
     Isweep, Tsweep = minimum(par(:I)), maximum(x -> x.Tmax, [o; fx])
     Ineed = arm_inertia_min(Tsweep; a=p_start.a).I + GENERATOR_INERTIA
     # the generator of the bounds covers the sweep: RMS torque sqrt(P b), RMS speed sqrt(P / b)
     Mrms, wrms = sqrt.(P(o) .* b_opt), sqrt.(P(o) ./ b_opt)
-    claim(maximum(Mrms) < GENERATOR.ratio * GENERATOR.M && maximum(wrms) * GENERATOR.ratio < GENERATOR.n * 2π / 60,
-        "the generator covers the RMS torque and speed of the arm over the sweep"; Mrms, wrms)
-    claim(maximum(Mrms) > (GENERATOR.ratio - 1) * GENERATOR.M, "the gear ratio is the smallest one for the sweep"; Mrms)
-    claim(Isweep > Ineed, "the arms of the sweep withstand the largest tension of the sweep"; Isweep, Ineed, Tsweep)
+    claim(
+        maximum(Mrms) < GENERATOR.ratio * GENERATOR.M &&
+            maximum(wrms) * GENERATOR.ratio < GENERATOR.n * 2π / 60,
+        "the generator covers the RMS torque and speed of the arm over the sweep";
+        Mrms,
+        wrms,
+    )
+    claim(
+        maximum(Mrms) > (GENERATOR.ratio - 1) * GENERATOR.M,
+        "the gear ratio is the smallest one for the sweep";
+        Mrms,
+    )
+    claim(
+        Isweep > Ineed,
+        "the arms of the sweep withstand the largest tension of the sweep";
+        Isweep,
+        Ineed,
+        Tsweep,
+    )
     claim(fq1.μ < 1 && fq1.err < 1e-6, "the optimized cycle is attracting"; fq1)
-    claim(fq1.μ > fq0.μ, "the optimized cycle is less strongly attracting than the initial one"; fq0, fq1)
+    claim(
+        fq1.μ > fq0.μ,
+        "the optimized cycle is less strongly attracting than the initial one";
+        fq0,
+        fq1,
+    )
     # §2 against §4: the 1D estimate is an upper bound of the power of the full model
-    claim(pto.pto * p_start.S > s1.P, "the 1D estimate exceeds the power of the full model (upper bound)")
+    claim(
+        pto.pto * p_start.S > s1.P,
+        "the 1D estimate exceeds the power of the full model (upper bound)",
+    )
     Ebound0, Ebound1 = energy_bound(p_start), energy_bound(p_ref)
-    claim(s0.P < 0.55Ebound0 && s1.P < 0.55Ebound1, "the full model gives at most about half of the energy bound"; P0=s0.P, Ebound0, P1=s1.P, Ebound1)
-    claim(1.8 < pto.pto * p_start.S / Ebound0 < 2.2, "the PTO estimate is about twice the energy bound"; Ppto=pto.pto * p_start.S, Ebound0)
+    claim(
+        s0.P < 0.55Ebound0 && s1.P < 0.55Ebound1,
+        "the full model gives at most about half of the energy bound";
+        P0=s0.P,
+        Ebound0,
+        P1=s1.P,
+        Ebound1,
+    )
+    claim(
+        1.8 < pto.pto * p_start.S / Ebound0 < 2.2,
+        "the PTO estimate is about twice the energy bound";
+        Ppto=pto.pto * p_start.S,
+        Ebound0,
+    )
     # lower glide ratio: the optimization is solved again
-    pG = copy(p_start); pG.C_D = pG.C_L / GLIDE_LOW
+    pG = copy(p_start)
+    pG.C_D = pG.C_L / GLIDE_LOW
     claim(isfinite(glide.P), "the optimization at the lower glide ratio converges")
     claim(glide.P < s1.P, "a lower glide ratio gives less power"; PG=glide.P, P1=s1.P)
-    claim(!(glide.P < glide.Pfixed * (1 - 1e-4)), "at the lower glide ratio, the re-optimized design is at least as good as the optimum held fixed"; glide.P, glide.Pfixed)
-    claim(s1.Tmax > Fs, "the optimum exceeds the tension T_s S of the PTO estimate (no tension constraint)"; s1.Tmax, Fs)
-    claim(s1.Tmax < 1.15 * Fs, "the optimum is only slightly past T_s S at the reference wind (within 15%)"; s1.Tmax, Fs)
+    claim(
+        !(glide.P < glide.Pfixed * (1 - 1e-4)),
+        "at the lower glide ratio, the re-optimized design is at least as good as the optimum held fixed";
+        glide.P,
+        glide.Pfixed,
+    )
+    claim(
+        s1.Tmax > Fs,
+        "the optimum exceeds the tension T_s S of the PTO estimate (no tension constraint)";
+        s1.Tmax,
+        Fs,
+    )
+    claim(
+        s1.Tmax < 1.15 * Fs,
+        "the optimum is only slightly past T_s S at the reference wind (within 15%)";
+        s1.Tmax,
+        Fs,
+    )
     bnds = (l=L_BOUNDS, I=I_BOUNDS, b=B_BOUNDS, Δφ=DPHI_BOUNDS)
-    claim(all(k -> bnds[k][1] * (1 + 1e-3) < getproperty(p_ref, k) < bnds[k][2] * (1 - 1e-3), SYMS),
-        "the optimum lies strictly inside the box of Table opt_descr (no parameter on a bound)")
-    claim(all(k -> bnds[k][1] * (1 + 1e-3) < getproperty(glide.p, k) < bnds[k][2] * (1 - 1e-3), SYMS),
-        "the optimum at the lower glide ratio lies strictly inside the box"; Θ=collect(glide.p[SYMS]))
+    claim(
+        all(
+            k -> bnds[k][1] * (1 + 1e-3) < getproperty(p_ref, k) < bnds[k][2] * (1 - 1e-3),
+            SYMS,
+        ),
+        "the optimum lies strictly inside the box of Table opt_descr (no parameter on a bound)",
+    )
+    claim(
+        all(
+            k ->
+                bnds[k][1] * (1 + 1e-3) < getproperty(glide.p, k) < bnds[k][2] * (1 - 1e-3),
+            SYMS,
+        ),
+        "the optimum at the lower glide ratio lies strictly inside the box";
+        Θ=collect(glide.p[SYMS]),
+    )
     # landscape (caption of fig:opt-landscape): maximum at the optimum, most sensitive to ℓ,
     # almost insensitive to b
     lmin = [minimum(y) for y in land.ys]
     il, ib = findfirst(==(:l), land.syms), findfirst(==(:b), land.syms)
-    claim(all(y -> maximum(y) <= 1 + 1e-6, land.ys), "landscape: the power is largest at the optimum along each slice")
-    claim(argmin(lmin) == il && lmin[ib] > 0.99, "landscape: most sensitive to ℓ, almost insensitive to b"; lmin)
+    claim(
+        all(y -> maximum(y) <= 1 + 1e-6, land.ys),
+        "landscape: the power is largest at the optimum along each slice",
+    )
+    claim(
+        argmin(lmin) == il && lmin[ib] > 0.99,
+        "landscape: most sensitive to ℓ, almost insensitive to b";
+        lmin,
+    )
     # multi-start of the reference optimization
-    sciq(x) = (e = floor(Int, log10(x)); f"{x / exp10(e):.1f} \\times 10^{{{e}}}")  # math mode
+    sciq(x) = (e=floor(Int, log10(x)); f"{x / exp10(e):.1f} \\times 10^{{{e}}}")  # math mode
     cnt(k) = count(r -> r.kind == k, ms)
-    nref, nother, nunst, nfail = cnt(:ref), cnt(:other) + cnt(:otherorbit), cnt(:unstable), cnt(:fail)
-    claim(all(r -> !(r.P > s1.P * (1 + 1e-4)), ms), "no start of the multi-start finds more power than the optimum";
-        P=getproperty.(ms, :P))
+    nref, nother, nunst, nfail = cnt(:ref),
+    cnt(:other) + cnt(:otherorbit), cnt(:unstable),
+    cnt(:fail)
+    claim(
+        all(r -> !(r.P > s1.P * (1 + 1e-4)), ms),
+        "no start of the multi-start finds more power than the optimum";
+        P=getproperty.(ms, :P),
+    )
     claim(nref >= 1, "the paper's start reaches the optimum of Table 5")
-    onbound(r) = join([TEX[k][1] * (side == 1 ? " on its lower bound" : " on its upper bound")
-                       for k in SYMS for side in 1:2 if isapprox(r.p[k], bnds[k][side]; rtol=1e-3)], " and ")
-    num(n) = n <= 10 ? ("none", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten")[n+1] : string(n)
-    parts = ["the optimum of Table~\\ref{tab:opt_results} is reached from $(num(nref)) of them"]
+    onbound(r) = join(
+        [
+            TEX[k][1] * (side == 1 ? " on its lower bound" : " on its upper bound") for
+            k in SYMS for side in 1:2 if isapprox(r.p[k], bnds[k][side]; rtol=1e-3)
+        ],
+        " and ",
+    )
+    num(n) = if n <= 10
+        ("none", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten")[n + 1]
+    else
+        string(n)
+    end
+    parts = [
+        "the optimum of Table~\\ref{tab:opt_results} is reached from $(num(nref)) of them"
+    ]
     if nunst > 0
         u = ms[findfirst(r -> r.kind == :unstable, ms)]
-        claim(all(r -> r.kind != :unstable || isapprox(r.P, u.P; rtol=1e-3), ms), "the unstable first-order points of the multi-start are the same point")
+        claim(
+            all(r -> r.kind != :unstable || isapprox(r.P, u.P; rtol=1e-3), ms),
+            "the unstable first-order points of the multi-start are the same point",
+        )
         lows = [TEX[k][1] for k in SYMS if isapprox(u.p[k], bnds[k][1]; rtol=1e-3)]
         ups = [TEX[k][1] for k in SYMS if isapprox(u.p[k], bnds[k][2]; rtol=1e-3)]
-        side(v, w) = isempty(v) ? "" : join(v, " and ") * (length(v) == 1 ? " on its $w bound" : " on their $w bounds")
+        side(v, w) = if isempty(v)
+            ""
+        else
+            join(v, " and ") * (length(v) == 1 ? " on its $w bound" : " on their $w bounds")
+        end
         ob = join(filter(!isempty, [side(lows, "lower"), side(ups, "upper")]), ", and ")
-        push!(parts, "$(num(nunst)) converge to another first-order point, of lower power (\\SI{" * r1(u.P / 1000) * "}{\\kilo\\watt})" *
-            (isempty(ob) ? "" : ", with " * ob) * ", whose periodic orbit is unstable (largest modulus of its Floquet multipliers \\(" *
-            r1(u.fq.μ) * "\\)) and is not the one obtained by settling at that design" *
-            (u.fq.αmax > π / 2 ? ": the arm swings by up to \\(" * f"{rad2deg(u.fq.αmax):.0f}" * "^\\circ\\) and passes the upwind direction" : ""))
+        push!(
+            parts,
+            "$(num(nunst)) converge to another first-order point, of lower power (\\SI{" *
+            r1(u.P / 1000) *
+            "}{\\kilo\\watt})" *
+            (isempty(ob) ? "" : ", with " * ob) *
+            ", whose periodic orbit is unstable (largest modulus of its Floquet multipliers \\(" *
+            r1(u.fq.μ) *
+            "\\)) and is not the one obtained by settling at that design" *
+            (
+                if u.fq.αmax > π / 2
+                    ": the arm swings by up to \\(" *
+                    f"{rad2deg(u.fq.αmax):.0f}" *
+                    "^\\circ\\) and passes the upwind direction"
+                else
+                    ""
+                end
+            ),
+        )
     end
     if nother > 0
         o2 = ms[findfirst(r -> r.kind in (:other, :otherorbit), ms)]
-        push!(parts, "$(num(nother)) reach$(nother == 1 ? "es" : "") another first-order point, with a power of \\SI{" * r2(o2.P / 1000) * "}{\\kilo\\watt}")
+        push!(
+            parts,
+            "$(num(nother)) reach$(nother == 1 ? "es" : "") another first-order point, with a power of \\SI{" *
+            r2(o2.P / 1000) *
+            "}{\\kilo\\watt}",
+        )
     end
     nfail > 0 && push!(parts, "the other $(num(nfail)) stop on the iteration limit")
-    mstext = join(parts[1:end-1], "; ") * (length(parts) > 1 ? "; and " : "") * parts[end] * "; no start gives more power"
+    mstext =
+        join(parts[1:(end - 1)], "; ") *
+        (length(parts) > 1 ? "; and " : "") *
+        parts[end] *
+        "; no start gives more power"
     # power against the half-width of the eight (Table tab:dphi)
     # a solve that did not converge (possible in a fast run) gives NaN, and a failed claim
     nanrep = (; P=NaN, Tmin=NaN, Tmax=NaN, vmax=NaN, amax=NaN, period=NaN)
@@ -1158,21 +1682,53 @@ function numbers_tex(; p_start, p_ref, opt_iter, winds, sweep, dtheta, dtheta_op
     rows = [d for d in dphi if d.p !== nothing]
     rec, d20 = at_dphi(DPHI_REC), at_dphi(20.0)
     Pd = [d.rep.P for d in rows]
-    claim(all(diff(Pd) .> 0) && all(Pd .< s1.P * (1 + 1e-4)), "with Δφ held, the power increases as Δφ decreases, up to the optimum"; Pd)
-    claim(rec.rep.amax < s0.amax && rec.rmin > cc.rmin && rec.rep.P > s0.P, "the recommended design turns more gently than the initial and optimal ones, and gives more power than the initial one"; rec.rep, rmin=rec.rmin)
+    claim(
+        all(diff(Pd) .> 0) && all(Pd .< s1.P * (1 + 1e-4)),
+        "with Δφ held, the power increases as Δφ decreases, up to the optimum";
+        Pd,
+    )
+    claim(
+        rec.rep.amax < s0.amax && rec.rmin > cc.rmin && rec.rep.P > s0.P,
+        "the recommended design turns more gently than the initial and optimal ones, and gives more power than the initial one";
+        rec.rep,
+        rmin=rec.rmin,
+    )
     # reaction of the cone (modeling section, Table tab:dphi)
     cone0, cone1 = cone_reaction(p_start), cone_reaction(p_ref)
     coner = rec.p === nothing ? (; mean=NaN, max=NaN, Fa=1.0) : cone_reaction(rec.p)
-    claim(cone1.mean / cone1.Fa > 2 * cone0.mean / cone0.Fa, "the optimum relies much more on the reaction of the cone than the initial design"; cone0, cone1)
+    claim(
+        cone1.mean / cone1.Fa > 2 * cone0.mean / cone0.Fa,
+        "the optimum relies much more on the reaction of the cone than the initial design";
+        cone0,
+        cone1,
+    )
     # flight regime, against the published envelope of soft kites (conclusion): 300 N/m², 24 m/s
-    claim(all(c -> c.loading > 300 && c.wa > 24, (cone0, cone1)), "the mean wing loading and apparent wind exceed the published envelope for both designs"; cone0, cone1)
+    claim(
+        all(c -> c.loading > 300 && c.wa > 24, (cone0, cone1)),
+        "the mean wing loading and apparent wind exceed the published envelope for both designs";
+        cone0,
+        cone1,
+    )
     r2s(x) = string(Int(round(x; sigdigits=2)))
     # drag of the lines (sensitivity)
     claim(ldrag.best !== nothing, "the optimization with the drag of the lines converges")
     lb = something(ldrag.best, (; p=(; l=NaN, Δφ=NaN), rep=nanrep))
-    claim(isapprox(lb.p.Δφ, DPHI_BOUNDS[1]; rtol=1e-3), "with the drag of the lines, the optimum goes to the lower bound of Δφ"; Δφ=rad2deg(lb.p.Δφ))
-    claim(lb.p.l < p_ref.l && lb.rep.amax > 2 * s1.amax, "with the drag of the lines, the lines are shorter and the turns much sharper"; lb.rep)
-    claim(abs(ldrag.P0 / s0.P - 1) < 0.01, "the drag of the lines, calibrated on the initial lines, leaves the initial power unchanged"; ldrag.P0, s0.P)
+    claim(
+        isapprox(lb.p.Δφ, DPHI_BOUNDS[1]; rtol=1e-3),
+        "with the drag of the lines, the optimum goes to the lower bound of Δφ";
+        Δφ=rad2deg(lb.p.Δφ),
+    )
+    claim(
+        lb.p.l < p_ref.l && lb.rep.amax > 2 * s1.amax,
+        "with the drag of the lines, the lines are shorter and the turns much sharper";
+        lb.rep,
+    )
+    claim(
+        abs(ldrag.P0 / s0.P - 1) < 0.01,
+        "the drag of the lines, calibrated on the initial lines, leaves the initial power unchanged";
+        ldrag.P0,
+        s0.P,
+    )
 
     macros = [
         "WindRef" => string(round(Int, WIND_REF)),
@@ -1180,76 +1736,119 @@ function numbers_tex(; p_start, p_ref, opt_iter, winds, sweep, dtheta, dtheta_op
         "IvpTol" => "10^{$(round(Int, log10(TOL / 10)))}",
         "PostTol" => "10^{$(round(Int, log10(TOL)))}",
         "IpoptIter" => string(opt_iter),
-        "PowerInit" => r2(s0.P / 1000), "PowerOpt" => r2(s1.P / 1000),
+        "PowerInit" => r2(s0.P / 1000),
+        "PowerOpt" => r2(s1.P / 1000),
         "PowerGain" => string(round(Int, 100 * (s1.P / s0.P - 1))),
-        "PeriodInit" => r2(s0.period), "PeriodOpt" => r2(s1.period),
+        "PeriodInit" => r2(s0.period),
+        "PeriodOpt" => r2(s1.period),
         "DthetaFixed" => r1(rad2deg(p_ref.Δθ)),
-        "SweepWindMin" => string(round(Int, first(w))), "SweepWindMax" => string(round(Int, last(w))),
-        "SweepMaxLoss" => r1(loss), "SweepMaxTensionIncrease" => r1(dT),
+        "SweepWindMin" => string(round(Int, first(w))),
+        "SweepWindMax" => string(round(Int, last(w))),
+        "SweepMaxLoss" => r1(loss),
+        "SweepMaxTensionIncrease" => r1(dT),
         "SweepMaxLossWind" => string(round(Int, w[iloss])),
         "SweepLossHigh" => r1(losses[end]),
         "PtoFs" => string(round(Int, Fs / 1000)),
         "SweepTsWind" => iTs === nothing ? "--" : string(round(Int, w[iTs])),
-        "SweepTmaxHigh" => r1(o[end].Tmax / 1000), "SweepTmaxHighFixed" => r1(fx[end].Tmax / 1000),
+        "SweepTmaxHigh" => r1(o[end].Tmax / 1000),
+        "SweepTmaxHighFixed" => r1(fx[end].Tmax / 1000),
         "TensionMaxOpt" => r2(s1.Tmax / 1000),
-        "PtoKitePower" => r1(pto.pto * p_start.S / 1000), "KiteArea" => string(round(Int, p_start.S)),
+        "PtoKitePower" => r1(pto.pto * p_start.S / 1000),
+        "KiteArea" => string(round(Int, p_start.S)),
         # the same powers per unit of surface area of the kite (kW/m²)
         "PtoPowerArea" => r2(pto.pto / 1000),
-        "PowerInitArea" => r2(s0.P / p_start.S / 1000), "PowerOptArea" => r2(s1.P / p_ref.S / 1000),
-        "PtoRatio" => r1(pto.pto * p_start.S / s0.P), "PtoRatioOpt" => r1(pto.pto * p_start.S / s1.P),
-        "EnergyBound" => string(round(Int, Ebound0 / 1000)), "EnergyBoundOpt" => string(round(Int, Ebound1 / 1000)),
+        "PowerInitArea" => r2(s0.P / p_start.S / 1000),
+        "PowerOptArea" => r2(s1.P / p_ref.S / 1000),
+        "PtoRatio" => r1(pto.pto * p_start.S / s0.P),
+        "PtoRatioOpt" => r1(pto.pto * p_start.S / s1.P),
+        "EnergyBound" => string(round(Int, Ebound0 / 1000)),
+        "EnergyBoundOpt" => string(round(Int, Ebound1 / 1000)),
         "PtoVk" => r1(pto.Vk),
-        "AccMaxInit" => string(round(Int, s0.amax)), "AccMaxOpt" => string(round(Int, s1.amax)),
+        "AccMaxInit" => string(round(Int, s0.amax)),
+        "AccMaxOpt" => string(round(Int, s1.amax)),
         "AccMaxOptG" => string(round(Int, s1.amax / 9.81)),
-        "MultiStartCount" => string(length(ms)), "MultiStartText" => mstext,
-        "DphiRec" => string(round(Int, DPHI_REC)), "PowerDphiRec" => r2(rec.rep.P / 1000),
+        "MultiStartCount" => string(length(ms)),
+        "MultiStartText" => mstext,
+        "DphiRec" => string(round(Int, DPHI_REC)),
+        "PowerDphiRec" => r2(rec.rep.P / 1000),
         "DphiRecGain" => ri(100 * (rec.rep.P / s0.P - 1)),
         "DphiRecLoss" => r1(100 * (1 - rec.rep.P / s1.P)),
-        "DphiRecAccG" => ri(rec.rep.amax / 9.81), "DphiRecRadius" => r1(rec.rmin),
+        "DphiRecAccG" => ri(rec.rep.amax / 9.81),
+        "DphiRecRadius" => r1(rec.rmin),
         "AccMaxInitG" => string(round(Int, s0.amax / 9.81)),
-        "DphiTwentyLoss" => r1(100 * (1 - d20.rep.P / s1.P)), "DphiTwentyAccG" => ri(d20.rep.amax / 9.81),
-        "ConeMeanOpt" => r2(cone1.mean / 1000), "ConeMaxOpt" => r2(cone1.max / 1000),
+        "DphiTwentyLoss" => r1(100 * (1 - d20.rep.P / s1.P)),
+        "DphiTwentyAccG" => ri(d20.rep.amax / 9.81),
+        "ConeMeanOpt" => r2(cone1.mean / 1000),
+        "ConeMaxOpt" => r2(cone1.max / 1000),
         "ConeRatioOpt" => string(round(Int, 100 * cone1.mean / cone1.Fa)),
         "ConeRatioInit" => string(round(Int, 100 * cone0.mean / cone0.Fa)),
         "ConeRatioRec" => ri(100 * coner.mean / coner.Fa),
-        "WingLoadingOpt" => r2s(cone1.loading), "WingLoadingInit" => r2s(cone0.loading),
-        "AppWindOpt" => r2s(cone1.wa), "AppWindInit" => r2s(cone0.wa),
-        "LineDragCd" => string(ldrag.cdl), "LineDragGlideKite" => r2(ldrag.Gkite),
-        "LineDragPowerRef" => r2(ldrag.Pref / 1000), "LineDragPower" => r2(lb.rep.P / 1000),
-        "LineDragEll" => r1(lb.p.l), "LineDragDphi" => ri(rad2deg(lb.p.Δφ)),
+        "WingLoadingOpt" => r2s(cone1.loading),
+        "WingLoadingInit" => r2s(cone0.loading),
+        "AppWindOpt" => r2s(cone1.wa),
+        "AppWindInit" => r2s(cone0.wa),
+        "LineDragCd" => string(ldrag.cdl),
+        "LineDragGlideKite" => r2(ldrag.Gkite),
+        "LineDragPowerRef" => r2(ldrag.Pref / 1000),
+        "LineDragPower" => r2(lb.rep.P / 1000),
+        "LineDragEll" => r1(lb.p.l),
+        "LineDragDphi" => ri(rad2deg(lb.p.Δφ)),
         "LineDragAccG" => ri(lb.rep.amax / 9.81),
         "SweepMinTension" => r2(Tmin / 1000),
-        "ExpPower" => r2(slope(P(o))), "ExpTension" => r2(slope(getproperty.(o, :Tmax))),
-        "ExpBrake" => r2(slope(b_opt)), "ExpPeriod" => r2(slope(getproperty.(o, :period))),
+        "ExpPower" => r2(slope(P(o))),
+        "ExpTension" => r2(slope(getproperty.(o, :Tmax))),
+        "ExpBrake" => r2(slope(b_opt)),
+        "ExpPeriod" => r2(slope(getproperty.(o, :period))),
         "CurvMaxRadius" => r1(p_ref.l / c.K_max),
         "GlideRef" => string(round(Int, p_ref.C_L / p_ref.C_D)),
         "PtoIMin" => string(round(Int, pto.I)),
-        "PtoIThreshold" => string(round(Int, pto.Iseq)), "PtoEps" => f"{pto.ε:.3f}",
-        "ArmSweepInertia" => string(round(Int, Ineed)), "SweepInertiaMin" => string(floor(Int, Isweep)), "ArmSafety" => string(round(Int, ARM_SIZING.SF)),
-        "ArmInertia" => string(round(Int, ARM_SIZING.I)), "ExtraMass" => string(round(Int, EXTRA_MASS)),
-        "GenInertia" => r1(GENERATOR.J), "GenRatio" => string(GENERATOR.ratio), "GenInertiaArm" => string(round(Int, GENERATOR_INERTIA)),
-        "GenTorque" => string(round(Int, GENERATOR.M)), "GenSpeed" => string(round(Int, GENERATOR.n)),
-        "GlideLow" => string(GLIDE_LOW), "PowerOptGlideLow" => r2(glide.P / 1000), "PowerGlideLoss" => f"{100 * (1 - glide.P / s1.P):.0f}",
-        "PtoKitePowerGlideLow" => r1(pto_estimate(pG).pto * pG.S / 1000), "EnergyBoundGlideLow" => string(round(Int, energy_bound(pG) / 1000)),
-        "ArmYield" => string(round(Int, ARM_SIZING.σy / 1e6)), "ArmDiameter" => string(round(Int, 1000ARM_SIZING.D)),
-        "ArmWall" => r1(1000ARM_SIZING.wall), "ArmMass" => string(round(Int, ARM_SIZING.m)),
-        "FloquetInit" => sciq(fq0.μ), "FloquetOpt" => sciq(fq1.μ),
+        "PtoIThreshold" => string(round(Int, pto.Iseq)),
+        "PtoEps" => f"{pto.ε:.3f}",
+        "ArmSweepInertia" => string(round(Int, Ineed)),
+        "SweepInertiaMin" => string(floor(Int, Isweep)),
+        "ArmSafety" => string(round(Int, ARM_SIZING.SF)),
+        "ArmInertia" => string(round(Int, ARM_SIZING.I)),
+        "ExtraMass" => string(round(Int, EXTRA_MASS)),
+        "GenInertia" => r1(GENERATOR.J),
+        "GenRatio" => string(GENERATOR.ratio),
+        "GenInertiaArm" => string(round(Int, GENERATOR_INERTIA)),
+        "GenTorque" => string(round(Int, GENERATOR.M)),
+        "GenSpeed" => string(round(Int, GENERATOR.n)),
+        "GlideLow" => string(GLIDE_LOW),
+        "PowerOptGlideLow" => r2(glide.P / 1000),
+        "PowerGlideLoss" => f"{100 * (1 - glide.P / s1.P):.0f}",
+        "PtoKitePowerGlideLow" => r1(pto_estimate(pG).pto * pG.S / 1000),
+        "EnergyBoundGlideLow" => string(round(Int, energy_bound(pG) / 1000)),
+        "ArmYield" => string(round(Int, ARM_SIZING.σy / 1e6)),
+        "ArmDiameter" => string(round(Int, 1000ARM_SIZING.D)),
+        "ArmWall" => r1(1000ARM_SIZING.wall),
+        "ArmMass" => string(round(Int, ARM_SIZING.m)),
+        "FloquetInit" => sciq(fq0.μ),
+        "FloquetOpt" => sciq(fq1.μ),
         "CurvArmRadius" => r2(cc.rmin),
         "CurvPointRadius" => r2(cc.rpt),
-        "CurvAOne" => r2(cc.A1), "CurvATwo" => r2(cc.A2),
+        "CurvAOne" => r2(cc.A1),
+        "CurvATwo" => r2(cc.A2),
         "PtoLEightApprox" => f"{l81_approx(p_start):.3f}",
         "PtoLEightErr" => r1(100 * abs(l81_approx(p_start) / pto.L81 - 1)),
         "DthetaStep" => string(DTHETA_STEP),
         "DthetaMax" => string(round(Int, last(ang))),
         "DthetaFixedLoss" => string(round(Int, 100 * (1 - last(Pfix)))),
-        "LinesThird" => r1(lines3), "LinesAll" => r1(lines1),
+        "LinesThird" => r1(lines3),
+        "LinesAll" => r1(lines1),
         "DthetaBelow" => below,
-        "DthetaLowText" => lowtext, "DthetaLowCaption" => lowcaption,
+        "DthetaLowText" => lowtext,
+        "DthetaLowCaption" => lowcaption,
         "PtoFullPower" => r2(s_pto.P / 1000),
         "DthetaOptLoss" => r1(100 * (1 - last(Popt))),
     ]
-    return join(["% Generated by main.jl (optimization section): numbers quoted in the text.";
-        ["\\newcommand{\\$k}{$v}" for (k, v) in macros]], "\n")
+    return join(
+        [
+            "% Generated by main.jl (optimization section): numbers quoted in the text.";
+            ["\\newcommand{\\$k}{$v}" for (k, v) in macros]
+        ],
+        "\n",
+    )
 end
 
 ## Plots
@@ -1276,19 +1875,50 @@ function plot_wind_sweep(winds, sweep, i_ref, guides)
     ref_style = (; ls=:dot, c=:black)
 
     # Average power
-    f1 = plot(ylabel="Power (kW)", legend=:topleft, xformatter=:plain, xlabel="Wind speed (m/s)", ylims=(0, 60), yticks=0:20:100, widen=true)
+    f1 = plot(;
+        ylabel="Power (kW)",
+        legend=:topleft,
+        xformatter=:plain,
+        xlabel="Wind speed (m/s)",
+        ylims=(0, 60),
+        yticks=0:20:100,
+        widen=true,
+    )
     plot!(f1, winds, power0 ./ 1000; ref_style...)
     plot!(f1, winds, power_vec ./ 1000; c=1)
 
     # Line tension, min–max envelope (lower is better for wearing the lines out)
-    f2 = plot(ylabel="Line tension (kN)", legend=:topleft, xformatter=:plain, xlabel="Wind speed (m/s)", ylims=(0, 40), yticks=0:20:100, widen=true)
+    f2 = plot(;
+        ylabel="Line tension (kN)",
+        legend=:topleft,
+        xformatter=:plain,
+        xlabel="Wind speed (m/s)",
+        ylims=(0, 40),
+        yticks=0:20:100,
+        widen=true,
+    )
     plot!(f2, winds, [max_tension0 ./ 1000, min_tension0 ./ 1000]; ref_style...)
-    plot!(f2, winds, max_tension_vec ./ 1000; fillrange=min_tension_vec ./ 1000, c=1, fillalpha=0.1)
+    plot!(
+        f2,
+        winds,
+        max_tension_vec ./ 1000;
+        fillrange=min_tension_vec ./ 1000,
+        c=1,
+        fillalpha=0.1,
+    )
     plot!(f2, winds, min_tension_vec ./ 1000; c=1)
 
     # Optimized parameters, normalized by their maximum over the wind range
     n = length(syms)
-    f3 = plot(yticks=((0, 1), ("0", "max")), ylim=(0, 1), ylabel="Parameters", xformatter=:plain, xlabel="Wind speed (m/s)", legend=false, widen=true)
+    f3 = plot(;
+        yticks=((0, 1), ("0", "max")),
+        ylim=(0, 1),
+        ylabel="Parameters",
+        xformatter=:plain,
+        xlabel="Wind speed (m/s)",
+        legend=false,
+        widen=true,
+    )
     # plot!(f3, winds, [[p for _ in winds] for p in invert(theta_norm)[i_ref]]; lw=1.5, ref_style...)
     plot!(f3, winds, theta_norm; c=permutedims(collect(1:n)))
 
@@ -1303,25 +1933,44 @@ function plot_wind_sweep(winds, sweep, i_ref, guides)
     # annotations instead of a legend: the braking coefficient at the lower
     # left (its curve is the lowest there), then the other three stacked on the
     # right below the curves, in their vertical order at the last wind speed
-    names = Dict(:l => "Line length", :I => "Arm inertia",
-        :b => "Arm braking coefficient", :Δφ => "Eight half-width")
+    names = Dict(
+        :l => "Line length",
+        :I => "Arm inertia",
+        :b => "Arm braking coefficient",
+        :Δφ => "Eight half-width",
+    )
     ib = findfirst(==(:b), syms)
-    annotate!(f3, first(winds) + 0.25, theta_norm[ib][1] - 0.14,
-        (names[:b], ANNOTATIONFONTSIZE, :left, PALETTE[ib]))
+    annotate!(
+        f3,
+        first(winds) + 0.25,
+        theta_norm[ib][1] - 0.14,
+        (names[:b], ANNOTATIONFONTSIZE, :left, PALETTE[ib]),
+    )
     y = 0.62
     for i in sortperm([theta_norm[i][end] for i in eachindex(syms)]; rev=true)
         i == ib && continue
-        annotate!(f3, last(winds) - 0.25, y,
-            (names[syms[i]], ANNOTATIONFONTSIZE, :right, PALETTE[i]))
+        annotate!(
+            f3,
+            last(winds) - 0.25,
+            y,
+            (names[syms[i]], ANNOTATIONFONTSIZE, :right, PALETTE[i]),
+        )
         y -= 0.10
     end
 
     # three panels of a third of the text height, half text width; the margins
     # leave room for the axis labels (the theme sets margin = 0)
-    fig = plot(f1, f2, f3; layout=(3, 1), size=plot_size(2, 1),
-        leftmargin=10Plots.mm, bottommargin=4Plots.mm)
+    fig = plot(
+        f1,
+        f2,
+        f3;
+        layout=(3, 1),
+        size=plot_size(2, 1),
+        leftmargin=10Plots.mm,
+        bottommargin=4Plots.mm,
+    )
     # the three panels share one x axis: only the bottom panel labels it
-    foreach(i -> plot!(fig, subplot=i, xformatter=x -> "", xlabel=""), (1, 2))
+    foreach(i -> plot!(fig; subplot=i, xformatter=x -> "", xlabel=""), (1, 2))
     return (; fig, panels=(f1, f2, f3))
 end
 
@@ -1353,24 +2002,59 @@ function plot_dtheta(dtheta, dopt, guides, mark)
     # no legend: GR draws legend markers at 0.8 × the legend font size, whatever
     # `markersize`, so with `thickness_scaling` they dwarf the data; the caption
     # gives the encoding instead
-    f1 = plot(ang, Pn; style..., seriestype=:scatter, ms=4, label="",
-        ylabel="P / P*", xlabel="Δθ (deg)", ylims=(0, 1.03max(1, maximum(filter(isfinite, Pn_opt); init=1))),
-        yticks=([0, 0.5, 1], ["0", "0.5", "1"]), legend=false)
+    f1 = plot(
+        ang,
+        Pn;
+        style...,
+        seriestype=:scatter,
+        ms=4,
+        label="",
+        ylabel="P / P*",
+        xlabel="Δθ (deg)",
+        ylims=(0, 1.03max(1, maximum(filter(isfinite, Pn_opt); init=1))),
+        yticks=([0, 0.5, 1], ["0", "0.5", "1"]),
+        legend=false,
+    )
     # markers: a converged angle between two failed ones (NaN) still shows
     plot!(f1, ang, Pn_opt; style..., markershape=:utriangle, ms=4, label="")
 
-    f2 = plot(ang, Tmax0; style..., seriestype=:scatter, ms=4, label="",
-        ylabel="Line tension (kN)", xlabel="Δθ (deg)")
+    f2 = plot(
+        ang,
+        Tmax0;
+        style...,
+        seriestype=:scatter,
+        ms=4,
+        label="",
+        ylabel="Line tension (kN)",
+        xlabel="Δθ (deg)",
+    )
     scatter!(f2, ang, Tmin0; style..., ms=4, label="")
     plot!(f2, ang, Tmax1; style..., label="", fillrange=Tmin1, fillalpha=0.1)
     plot!(f2, ang, Tmin1; style..., label="")
 
-    f3 = plot(ang, [d.amax / 1000 for d in dtheta]; style..., seriestype=:scatter, ms=4, label="",
-        ylabel="Max acceleration (km/s²)", xlabel="Δθ (deg)", ylims=(0, Inf))
-    plot!(f3, ang, [d.amax / 1000 for d in dopt]; style..., markershape=:utriangle, ms=4, label="")
+    f3 = plot(
+        ang,
+        [d.amax / 1000 for d in dtheta];
+        style...,
+        seriestype=:scatter,
+        ms=4,
+        label="",
+        ylabel="Max acceleration (km/s²)",
+        xlabel="Δθ (deg)",
+        ylims=(0, Inf),
+    )
+    plot!(
+        f3,
+        ang,
+        [d.amax / 1000 for d in dopt];
+        style...,
+        markershape=:utriangle,
+        ms=4,
+        label="",
+    )
 
     foreach(f -> vline!(f, [mark]; guides.line...), (f1, f2, f3))
-    foreach(f -> plot!(f, xticks=2:6:20, xlim=extrema(ang)), (f1, f2, f3))
+    foreach(f -> plot!(f; xticks=2:6:20, xlim=extrema(ang)), (f1, f2, f3))
     # the backend draws the series in list order, so moving the band in front of
     # the data keeps it under the curves
     for f in (f1, f2, f3)
@@ -1378,9 +2062,9 @@ function plot_dtheta(dtheta, dopt, guides, mark)
     end
 
     # the margins are per panel (the theme sets margin = 0)
-    plot!(f1, leftmargin=14Plots.mm, bottommargin=10Plots.mm)
-    plot!(f2, leftmargin=8Plots.mm, bottommargin=10Plots.mm)
-    plot!(f3, leftmargin=8Plots.mm, bottommargin=10Plots.mm)
+    plot!(f1; leftmargin=14Plots.mm, bottommargin=10Plots.mm)
+    plot!(f2; leftmargin=8Plots.mm, bottommargin=10Plots.mm)
+    plot!(f3; leftmargin=8Plots.mm, bottommargin=10Plots.mm)
     return plot(f1, f2, f3; layout=(1, 3), size=plot_size(1, 2))
 end
 
@@ -1410,26 +2094,40 @@ function plot_landscape(land, guides)
     panels = [
         begin
             x0 = TEX[syms[i]][3](center[i])  # the optimum, in display units
-            ticks = ([x0 * lo, x0, x0 * hi],
-                [f"-{100window:.0f}%", f"{x0:.2f}", f"+{100window:.0f}%"])
-            plt = plot(; xlims=(x0 * lo, x0 * hi), ylims=(guides.ymin, 1),
-                xticks=ticks, title="$(LABELS[sym])",
+            ticks = (
+                [x0 * lo, x0, x0 * hi],
+                [f"-{100window:.0f}%", f"{x0:.2f}", f"+{100window:.0f}%"],
+            )
+            plt = plot(;
+                xlims=(x0 * lo, x0 * hi),
+                ylims=(guides.ymin, 1),
+                xticks=ticks,
+                title="$(LABELS[sym])",
                 ylabel=(i == 1 ? "P / P*" : ""),
                 # only the leftmost panel labels its two ticks
-                yticks=(i == 1 ? ([guides.ymin, 1], [plain_tick(guides.ymin), "1"]) :
-                        ([guides.ymin, 1], ["", ""])),
-                leftmargin=(i == 1 ? 18 : 3)Plots.mm, rightmargin=4Plots.mm,
-                bottommargin=5Plots.mm, topmargin=2.5Plots.mm)
+                yticks=(
+                    if i == 1
+                        ([guides.ymin, 1], [plain_tick(guides.ymin), "1"])
+                    else
+                        ([guides.ymin, 1], ["", ""])
+                    end
+                ),
+                leftmargin=(i == 1 ? 18 : 3)Plots.mm,
+                rightmargin=4Plots.mm,
+                bottommargin=5Plots.mm,
+                topmargin=2.5Plots.mm,
+            )
             # value of the sampled curve at a factor x, linearly interpolated
-            interp(x) = begin
+            function interp(x)
                 k = clamp(searchsortedlast(xs, x), 1, length(xs) - 1)
-                ys[i][k] + (x - xs[k]) / (xs[k+1] - xs[k]) * (ys[i][k+1] - ys[i][k])
+                return ys[i][k] +
+                       (x - xs[k]) / (xs[k + 1] - xs[k]) * (ys[i][k + 1] - ys[i][k])
             end
             # factors from a to b, with the ends inserted (they need not be samples)
             piece(a, b) = vcat(a, xs[(a .< xs) .& (xs .< b)], b)
             xa, xb = max(box[i][1], lo), min(box[i][2], hi)  # box ∩ window
-            xa < xb && plot!(plt, x0 .* piece(xa, xb), interp.(piece(xa, xb));
-                c=i, ls=:solid)
+            xa < xb &&
+                plot!(plt, x0 .* piece(xa, xb), interp.(piece(xa, xb)); c=i, ls=:solid)
             for (a, b) in ((lo, min(xa, hi)), (max(xb, lo), hi))
                 a < b && plot!(plt, x0 .* piece(a, b), interp.(piece(a, b)); c=i, ls=:dot)
             end
@@ -1447,18 +2145,24 @@ function plot_landscape(land, guides)
         end for (i, sym) in enumerate(syms)
     ]
 
-    return plot(panels...; layout=(1, length(syms)), size=plot_size(1/2, 2),
-        framestyle=:grid, grid=false)
+    return plot(
+        panels...;
+        layout=(1, length(syms)),
+        size=plot_size(1 / 2, 2),
+        framestyle=:grid,
+        grid=false,
+    )
 end
 
 function run_optimization(; fast::Bool=false)
     my_defaults()
     # fast: tiny iteration limits and grids, only to test the workflow (results are not the paper's)
-    it_ref, it_sweep, it_dtheta = fast ? (40, 25, 25) : (MAX_ITER, SWEEP_MAX_ITER, DTHETA_MAX_ITER)
+    it_ref, it_sweep, it_dtheta =
+        fast ? (40, 25, 25) : (MAX_ITER, SWEEP_MAX_ITER, DTHETA_MAX_ITER)
     files = String[]
 
     #region opt_setup
-    p_start = PMP.build_para(w0=WIND_REF)
+    p_start = PMP.build_para(; w0=WIND_REF)
     p_start.b = PMP.optimal_torque_slope(p_start; tol=1e-9, rtol=1e-9, maxiter=50)  # b = I ω
     lower = [first(L_BOUNDS), first(I_BOUNDS), first(B_BOUNDS), first(DPHI_BOUNDS)]
     upper = [last(L_BOUNDS), last(I_BOUNDS), last(B_BOUNDS), last(DPHI_BOUNDS)]
@@ -1475,19 +2179,29 @@ function run_optimization(; fast::Bool=false)
     #endregion
 
     #region opt_wind_sweep
-    winds = range(5, 15, length=fast ? 3 : 11)
+    winds = range(5, 15; length=fast ? 3 : 11)
     i_ref = findfirst(x -> x >= WIND_REF, winds)
     @info "opt: wind sweep, $(length(winds)) speeds from $(first(winds)) to $(last(winds)) m/s"
-    sweep = wind_sweep(SYMS, p_ref, winds, lower, upper, i_ref; iters=it_sweep, strict=!fast)
+    sweep = wind_sweep(
+        SYMS, p_ref, winds, lower, upper, i_ref; iters=it_sweep, strict=!fast
+    )
     #endregion
 
     #region opt_dtheta
-    dtheta_angles = collect(range(DTHETA_RANGE..., length=fast ? 3 : 10))
+    dtheta_angles = collect(range(DTHETA_RANGE...; length=fast ? 3 : 10))
     @info "opt: Δθ sweep with Θ fixed, $(length(dtheta_angles)) angles"
     dtheta = dtheta_study(p_ref, dtheta_angles)
 
-    dsweep = dtheta_opt_sweep(p_ref, SYMS, dtheta_angles, lower, upper;
-        nominal=rad2deg(p_ref.Δθ), iters=it_dtheta, step=fast ? 3.0 : DTHETA_STEP)
+    dsweep = dtheta_opt_sweep(
+        p_ref,
+        SYMS,
+        dtheta_angles,
+        lower,
+        upper;
+        nominal=rad2deg(p_ref.Δθ),
+        iters=it_dtheta,
+        step=fast ? 3.0 : DTHETA_STEP,
+    )
     dtheta_opt, dtheta_lost = dsweep.stats, dsweep.lost_below
     #endregion
 
@@ -1497,7 +2211,9 @@ function run_optimization(; fast::Bool=false)
     @info "opt: reference with the glide ratio $(GLIDE_LOW)"
     glide = glide_study(p_ref, lower, upper; iters=it_dtheta)
     @info "opt: multi-start of the reference optimization"
-    ms = multistart(p_ref, lower, upper; iters=it_ref, starts=fast ? MULTISTARTS[1:2] : MULTISTARTS)
+    ms = multistart(
+        p_ref, lower, upper; iters=it_ref, starts=fast ? MULTISTARTS[1:2] : MULTISTARTS
+    )
     @info "opt: power against the half-width of the eight"
     dphi = dphi_study(p_ref, p_start, lower, upper; iters=it_ref)
     @info "opt: sensitivity to the drag of the lines"
@@ -1509,7 +2225,27 @@ function run_optimization(; fast::Bool=false)
     push!(files, write_table("table2", table_descr), write_table("table3", table_opt))
     push!(files, write_table("table6", pto_table(p_start)))
     push!(files, write_table("table7", dphi_table(dphi, p_ref, p_start)))
-    push!(files, write_table("numbers_optimization", numbers_tex(; p_start, p_ref, opt_iter=opt_ref.iter, winds, sweep, dtheta, dtheta_opt, dtheta_lost, ms, land=LANDSCAPE, glide, dphi, ldrag)))
+    push!(
+        files,
+        write_table(
+            "numbers_optimization",
+            numbers_tex(;
+                p_start,
+                p_ref,
+                opt_iter=opt_ref.iter,
+                winds,
+                sweep,
+                dtheta,
+                dtheta_opt,
+                dtheta_lost,
+                ms,
+                land=LANDSCAPE,
+                glide,
+                dphi,
+                ldrag,
+            ),
+        ),
+    )
     #endregion
 
     ## Figures
@@ -1517,7 +2253,7 @@ function run_optimization(; fast::Bool=false)
     #region fig_wind_sweep
     (; fig, panels) = plot_wind_sweep(winds, sweep, i_ref, GUIDES)
     for (f, panel) in zip(panels, ("power", "tension", "params"))
-        plot!(f, size=plot_size(4 / 3, 2), leftmargin=10Plots.mm, bottommargin=6Plots.mm)  # full text width
+        plot!(f; size=plot_size(4 / 3, 2), leftmargin=10Plots.mm, bottommargin=6Plots.mm)  # full text width
         append!(files, save_figure(f, "optimization_wind_sweep_$(panel)"))
     end
     #endregion
@@ -1540,7 +2276,9 @@ function run_optimization(; fast::Bool=false)
     my_defaults()
     #region fig_timeseries
     sols = map((p_start, p_ref)) do p
-        LC.compute_limit_cycle(PMP.build_vbpara(p); sense=SENSE, tol=TOL, save_everystep=true)
+        return LC.compute_limit_cycle(
+            PMP.build_vbpara(p); sense=SENSE, tol=TOL, save_everystep=true
+        )
     end
     # initial guess (I = 1300, b = Iω; not the PTO optimum of section C) and the same
     # system optimized for average power

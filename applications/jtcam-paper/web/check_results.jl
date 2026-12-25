@@ -22,13 +22,20 @@ const HOST_DEPENDENT = Dict(
 # text fragments that depend on the host: the outcome of each start of the multi-start, and how
 # far the continuation of the Δθ sweep goes below the nominal angle. Another wording is accepted; numbers are still compared
 # when the wording is the same.
-const HOST_DEPENDENT_TEXT = ("MultiStartText", "DthetaBelow", "DthetaLowText", "DthetaLowCaption")
+const HOST_DEPENDENT_TEXT = (
+    "MultiStartText", "DthetaBelow", "DthetaLowText", "DthetaLowCaption"
+)
 
 const NUM = r"[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?"
 
 numbers(s) = [parse(Float64, m.match) for m in eachmatch(NUM, s)]
 skeleton(s) = replace(s, NUM => "#")
-macro_of(s) = (m = match(r"\\newcommand\{\\([A-Za-z]+)\}", s); m === nothing ? nothing : m.captures[1])
+function macro_of(s)
+    return (
+        m=match(r"\\newcommand\{\\([A-Za-z]+)\}", s);
+        m === nothing ? nothing : m.captures[1]
+    )
+end
 
 function compare(file, ref)
     old = try
@@ -38,12 +45,15 @@ function compare(file, ref)
     end
     new = readlines(joinpath(ROOT, file))
     errs = String[]
-    length(old) == length(new) || return ["$file: $(length(old)) lines committed, $(length(new)) regenerated"]
+    length(old) == length(new) ||
+        return ["$file: $(length(old)) lines committed, $(length(new)) regenerated"]
     for (i, (a, b)) in enumerate(zip(old, new))
         a == b && continue
         if skeleton(a) != skeleton(b)
             if macro_of(a) == macro_of(b) && macro_of(a) in HOST_DEPENDENT_TEXT
-                println("  $file:$i: other wording, accepted ($(macro_of(a)))\n  committed:   $a\n  regenerated: $b")
+                println(
+                    "  $file:$i: other wording, accepted ($(macro_of(a)))\n  committed:   $a\n  regenerated: $b",
+                )
                 continue
             end
             push!(errs, "$file:$i: text differs\n  committed:   $a\n  regenerated: $b")
@@ -56,12 +66,19 @@ function compare(file, ref)
         elseif occursin("residual", a)
             # solver residuals: floating-point noise below the tolerance, compare orders of magnitude
             m = "residual"
-            all(abs.(round.(log10.(abs.(x) .+ 1e-300)) .- round.(log10.(abs.(y) .+ 1e-300))) .<= 1)
+            all(
+                abs.(
+                    round.(log10.(abs.(x) .+ 1e-300)) .- round.(log10.(abs.(y) .+ 1e-300)),
+                ) .<= 1,
+            )
         else
             all(isapprox.(x, y; rtol=RTOL))
         end
-        ok ? println("  $file:$i: within tolerance ($(something(m, "numbers")))") :
-             push!(errs, "$file:$i: numbers differ\n  committed:   $a\n  regenerated: $b")
+        if ok
+            println("  $file:$i: within tolerance ($(something(m, "numbers")))")
+        else
+            push!(errs, "$file:$i: numbers differ\n  committed:   $a\n  regenerated: $b")
+        end
     end
     return errs
 end
