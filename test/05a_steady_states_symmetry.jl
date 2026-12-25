@@ -19,6 +19,13 @@ end
 @testset "eight equilibria, closed under σ" begin
     ss = all_steady_states(build_vbpara())
     @test length(ss) == 8
-    @test all(q -> any(x -> isapprox(cos.(x), cos.([-q[1], q[2] - π]); atol=1e-6) &&
-                            isapprox(sin.(x), sin.([-q[1], q[2] - π]); atol=1e-6), ss), ss)
+    @test all(
+        q -> any(
+            x ->
+                isapprox(cos.(x), cos.([-q[1], q[2] - π]); atol=1e-6) &&
+                isapprox(sin.(x), sin.([-q[1], q[2] - π]); atol=1e-6),
+            ss,
+        ),
+        ss,
+    )
 end

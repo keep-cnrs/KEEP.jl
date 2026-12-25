@@ -5,7 +5,7 @@ using KEEP: PointMass4 as PM4
 using KEEP.PointMassPara
 
 p = build_vbpara(build_para())
-u0 = PM4.build_u(α=0.3, τ=0.5, dα=0.4, dτ=1.0)
+u0 = PM4.build_u(; α=0.3, τ=0.5, dα=0.4, dτ=1.0)
 h = 1e-4
 
 # Central difference of the Cartesian kite position along the true flow.
@@ -20,15 +20,23 @@ a_fd = (pos(sol(2h)) - 2pos(sol(h)) + pos(sol(0.0))) / h^2
 ## Appended here because this file already validates the same right-hand side.
 import KEEP: TAU0
 @testset "closed-form dynamics == _dynamics_verified" begin
-    states = vec([PM4.build_u(α, τ, dα, dτ, 0.0)
-                  for α in (-π, -1.0, 0.0, 1.0, 2.5), τ in (0.0, 0.7, 1.9, 3.5),
-                  dα in (-2.0, -0.3, 0.8), dτ in (-1.5, 0.4, 2.0)])
+    states = vec([
+        PM4.build_u(α, τ, dα, dτ, 0.0) for α in (-π, -1.0, 0.0, 1.0, 2.5),
+        τ in (0.0, 0.7, 1.9, 3.5), dα in (-2.0, -0.3, 0.8),
+        dτ in (-1.5, 0.4, 2.0)
+    ])
     # Both forms solve the arm balance for ddα, never for the line tension, so they are
     # regular on the fold curves α = φ(τ), φ(τ) + π, where the lever arm of the lines
     # vanishes (and where all the equilibria lie): include states exactly on them.
     φ(τ) = p.φ0 + p.Δφ * sin(τ)
-    append!(states, [PM4.build_u(φ(τ) + s, τ, dα, dτ, 0.0)
-                     for τ in (0.0, 0.7, 1.9, 3.5), s in (0.0, π), dα in (-0.3, 0.0, 0.8), dτ in (-1.5, 0.0, 2.0)])
+    append!(
+        states,
+        [
+            PM4.build_u(φ(τ) + s, τ, dα, dτ, 0.0) for τ in (0.0, 0.7, 1.9, 3.5),
+            s in (0.0, π), dα in (-0.3, 0.0, 0.8),
+            dτ in (-1.5, 0.0, 2.0)
+        ],
+    )
     push!(states, PM4.build_u(α=0.0, τ=TAU0, dα=0.0, dτ=1.0))
     err = 0.0
     for u in states
