@@ -68,12 +68,11 @@ function param_table(p)
         Parameter(:d_l, raw"d_\ell", "Line diameter", raw"\meter", nothing),
         Parameter(:S, "S", "Kite surface area", raw"\square\meter", nothing),
         Parameter(:C_L, "C_L", "Kite lift coefficient", "", nothing),
-        Parameter(:C_D, "C_D", "Kite drag coefficient", "", "C_L / $(round(Int, p.C_L / p.C_D))"),
+        Parameter(:C_D, "C_D", "Kite and lines drag coefficient", "", "C_L / $(round(Int, p.C_L / p.C_D))"),
         # the key is unused when the value is given (last field)
         Parameter(:a, "n", "Number of lines", "", string(PMP.NB_LINES)),
         Parameter(:a, raw"m_\ell", "Line mass", raw"\kg",
             f"{PMP.NB_LINES * π * p.l * p.ρ_l * p.d_l^2 / 4:.3g}"),
-        # Parameter(:C_D_l, raw"C_{D,\ell}", "Line drag coefficient", "", nothing),  # Zero
         Parameter(:ρ_l, raw"\rho_\ell", "Line density", raw"\kg\per\cubic\meter", nothing),
         Parameter(:g, "g", "Gravity", raw"\meter\per\square\second", nothing),
         Parameter(:z0, "z_0", "Wind reference altitude", raw"\meter", nothing),

@@ -51,7 +51,7 @@ const DPHI_REC = 30.0                         # half-width (deg) of the design r
 const SENSE = +
 const SYMS = [:l, :I, :b, :Δφ]  # ℓ, I, b and the half-width
 # TODO(confidence=5): align L_BOUNDS, GENERATOR, B_BOUNDS, ARM_SIZING, I_BOUNDS, DPHI_BOUNDS
-# with KEEP.Optimization.default_bounds: I ∈ [113, 4000] kg m², b ∈ [1e-3, 1e6] N m s/rad,
+# with KEEP.Optimization.default_bounds: I ∈ [113 (cf. src/Optimization.jl:38), 4000] kg m², b ∈ [1e-3, 1e6] N m s/rad,
 # Δφ ∈ [10°, 45°], ℓ ∈ [15, 200] m (prototype inertia, wide b bound)
 const L_BOUNDS = (15.0, 200.0)               # line length ℓ (m)
 """
