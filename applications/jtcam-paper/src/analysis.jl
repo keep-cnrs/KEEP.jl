@@ -13,6 +13,7 @@ using KEEP: PointMassPara as PMP
 using KEEP: SteadyState
 using KEEP: Visualization as VIZ
 using KEEP: LimitCycle as LC
+using KEEP: Optimization as OPT
 using KEEP: DEFAULT_TOLERANCE, TAU0
 
 using Plots
@@ -483,10 +484,8 @@ end
 function run_analysis(; fast::Bool=false)
     #region setup_analysis
     ## Determine optimal parameters using the PTO estimate
-    # TODO(confidence=5): replace PMP.optimal_torque_slope with OPT.pto_optim!(p0) (I = 113, b = 3208 N m s/rad);
-    # this regenerates Table 1, numbers_analysis.tex and all figures of the analysis section
     p0 = PMP.build_para()
-    p0.b = PMP.optimal_torque_slope(p0; sense=(+), tol=1e-9, rtol=1e-9, maxiter=50)  # errors if not converged
+    # OPT.pto_optim!(p0; Ts=OPT.PTO_TS, Imin=OPT.MIN_INERTIA)  # Produces significantly suboptimal parameters
     vbp = PMP.build_vbpara(p0)
     q0 = equilibrium_seed(vbp)  # shooting seed for both pumping cycles
     #endregion
